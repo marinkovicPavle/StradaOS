@@ -1,0 +1,5 @@
+Nuevo tema de pago «Cristal»: mapa a pantalla completa y paneles de vidrio (Android 4.1 o más nuevo).
+
+Solo en Cristal y con Android 9 o más nuevo: abre cualquier app, no solo Waze o Google Maps, en una ventana en el lugar del mapa. La pantalla debe permitir ventanas libres.
+
+Arreglos: el mapa ya no parpadea si el archivo sin conexión no abre, y StradaOS Link ya no se queda en «Conectando…» al ampliar.

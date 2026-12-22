@@ -93,7 +93,7 @@ Quitar la foto	Remove the photo
 Elegir foto	Choose photo
 Foto del vehículo	Vehicle photo
 ¿De dónde sacamos la foto?	Where should we get the photo from?
-Consejo: usa una foto del carro de lado o de frente con fondo liso (blanco, gris o cielo). El fondo se quita solo.	Tip: use a side or front photo of the car on a plain background (white, gray or sky). The background is removed automatically.
+Consejo: usa una foto del carro de lado o de frente. Se usa tal cual, así que se ve mejor recortada (PNG sin fondo) o con un fondo liso.	Tip: use a side or front photo of the car. It's used as is, so it looks best cropped (PNG without background) or on a plain background.
 Memoria / USB	Storage / USB
 Galería	Gallery
 Elige la foto	Choose the photo
@@ -1261,7 +1261,7 @@ Este equipo no tiene Bluetooth	This device has no Bluetooth
 No se pudo conectar	Couldn't connect
 Motor sobrecalentado: {}	Engine overheating: {}
 Refrigerante alto: {}	Coolant high: {}
-El refrigerante sube rápido: {} °C	Coolant rising fast: {} °C
+El refrigerante sube rápido: {}	Coolant rising fast: {}
 Voltaje alto: {}	Voltage high: {}
 Voltaje bajo: {}	Voltage low: {}
 RPM muy altas: {}	RPM very high: {}
@@ -1845,6 +1845,613 @@ leída: «{}» — {} · {}/{} s · {}	read: «{}» — {} · {}/{} s · {}
 sonando	playing
 en pausa	paused
 estado ?	state ?
+Gris magnético	Magnetic gray
+Blanco perla	Pearl white
+Negro profundo	Deep black
+Gris platino	Platinum gray
+Grafito	Graphite
+Rojo carrera	Racing red
+Azul ártico	Arctic blue
+Beige moderno	Modern beige
+Próximo mantenimiento	Next service
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	The Carbono theme car, seen from above. You can also change it with a long press on the car.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Clean cards on a textured carbon background with a soft light from below (or pearl gray in light mode). Your vehicle up large with the speedometer and the two nearest services, the map with the player and weather floating on top, and a pill-shaped app bar.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	RPM next to the speedometer
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	A small tachometer beside it, with the RPM from the OBD scanner (only while it's connected)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Odometer
+Kilometraje del auto (escáner OBD)	Car mileage (OBD scanner)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	The car's odometer is {} and the oil change is due (every {}).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	In the center card
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Map and video: swipe the card to go from the map to the videos on the memory and USB drives
+Mapa y video	Map and video
+Carpeta de videos	Video folder
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Tap to choose. If you don't choose one, it searches the whole memory and the USB drives
+Todas	All
+Video en movimiento	Video while moving
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Above 5 km/h. The law forbids watching video while driving
+Tapar siempre	Always cover
+Sin permiso de almacenamiento no se pueden buscar videos	Without storage permission videos can't be searched
+Buscando videos…	Searching for videos…
+videos	videos
+No se puede reproducir aquí	Can't play here
+ábrelo en pantalla completa	open it in full screen
+Buscando videos en la memoria y las USB…	Searching for videos in the memory and USB drives…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	No videos. Copy videos (MP4 or MKV) to the memory or a USB drive, or choose the folder in Settings → Map & weather.
+Ver en pantalla completa	Watch in full screen
+No hay una app de video para la pantalla completa	No video app for full screen
+¿Quieres seguir viendo el video?	Do you want to keep watching the video?
+Imagen en pausa mientras manejas · el audio sigue	Picture paused while driving · audio keeps playing
+Solo se muestra con el carro detenido	Only shown when the car is stopped
+Sin GPS ni escáner no se sabe si el carro va andando	Without GPS or scanner, it's unknown whether the car is moving
+Elegir video	Choose video
+Cuidado al manejar	Careful while driving
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Keep your eyes on the road. Watching video while driving is dangerous and illegal in many countries. If you continue, you do so at your own risk.
+Seguir viendo	Keep watching
+Almacenamientos	Storage
+No hay videos en esta carpeta	No videos in this folder
+Sin videos	No videos
+Reproduciendo	Playing
+Miniatura en curso: se abre igual	Thumbnail in progress: opening anyway
+Abrir	Open
+reintento	retry
+Preparado	Ready
+Primer cuadro	First frame
+sin imagen	no picture
+La pantalla no puede mostrar la imagen de este video	The screen can't show the picture of this video
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Press and hold the full-screen button to open it in VLC or another app
+Ningún video de la lista se pudo abrir	None of the videos in the list could be opened
+sin video	no video
+Diagnóstico del video	Video diagnostics
+Formato de cada video y lo que decodifica la pantalla	Format of each video and what the screen can decode
+Decodificadores de video	Video decoders
+Últimos videos	Latest videos
+Todavía no se ha abierto ningún video	No video has been opened yet
+Se guarda en StradaDiag/video.txt	Saved to StradaDiag/video.txt
+se leen con el video detenido	read with the video stopped
+la pantalla no tiene decodificador	the screen has no decoder for
+pide más de lo que decodifica la pantalla	asks for more than the screen can decode
+No compatible con esta pantalla	Not compatible with this screen
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Convert it to H.264 at 720p or 1080p landscape, 30 frames per second
+Sin miniatura	No thumbnail
+Leer varios datos por consulta	Read several values per request
+Tu escáner no lo entiende: StradaOS lee de a un dato. Actívalo para volver a probar	Your scanner doesn't support it: StradaOS reads one value at a time. Turn it on to try again
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Faster. Turn it off if your scanner keeps disconnecting
+Miniatura tomada del video	Thumbnail taken from the video
+Enorme	Huge
+«Muy grande» y «Enorme» también agrandan los nombres	«Extra large» and «Huge» also make the names bigger
+Buscar carátulas en internet	Find album art online
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	If a song arrives without album art (e.g. over Bluetooth), it is looked up on MusicBrainz and Cover Art Archive and, if not found, on iTunes or Deezer. Only the title and artist are sent
+Borrar carátulas guardadas	Delete saved album art
+Las que se bajaron de internet y se guardaron en el equipo	Covers downloaded from the internet and saved on this unit
+Carátulas borradas	Album art deleted
+Probando…	Testing…
+Probar la búsqueda de carátulas	Test the album art search
+Prueba cada servidor con la canción que suena y muestra el error exacto	Tests each server with the song that's playing and shows the exact error
+Prueba de carátulas	Album art test
+Se guarda en StradaDiag/caratulas.txt	Saved to StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Navigate here
+Posición del carro	Car position
+Centro	Center
+Abajo	Bottom
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Welcome at startup
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	A light glides behind the logo and the name, everything lights up and it greets you (about 7 seconds). Tap it to skip
+Saludo por voz	Voice greeting
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Uses the screen's voice, no internet needed. If there's no voice for your language, only the text appears
+Ver la bienvenida	Watch the welcome
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	To be greeted by name, enter it in Your vehicle → Your name
+No se encontró una voz en esta pantalla	No voice was found on this screen
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	There's no voice for this language on this screen: only the text is shown
+Exportar la app de Bluetooth de fábrica	Export the factory Bluetooth app
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que StradaOS aprenda a leerla. Sin ADB	If Bluetooth music doesn't show on the home screen: save that app to a .zip file (on the screen or a USB drive) so you can send it and StradaOS can learn to read it. No ADB needed
+Exportar app Bluetooth	Export Bluetooth app
+No se encontraron apps de Bluetooth de fábrica	No factory Bluetooth apps were found
+Todas las de Bluetooth y música de fábrica (recomendado)	All factory Bluetooth and music apps (recommended)
+detectada	detected
+¿Qué app exportar?	Which app should be exported?
+¿Dónde guardar el archivo?	Where should the file be saved?
+No se pudo exportar	Couldn't export
+No se pudo guardar el archivo	Couldn't save the file
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Attach that .zip file to your GitHub report (or to the message where you were asked for it). If it's larger than 25 MB, upload it to Google Drive and share the link.
+Exportación lista	Export ready
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Clean cards in three columns with your accent color: a tall player with big cover art (it slides away to one side and the map grows), the map with your city, a large clock, the weather for the coming days and your next maintenance with three app shortcuts. The app bar goes at the bottom or on one side.
+Acceso directo	Shortcut
+Cambiar la app	Change app
+Quitar el acceso	Remove shortcut
+No se pudo abrir la app. Déjala presionada para elegir otra.	Couldn't open the app. Long-press it to choose another one.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	It's hidden in App bar → Bar layout. On the sides, the cards reach all the way down.
+A los costados, las tarjetas llegan hasta abajo.	On the sides, the cards reach all the way down.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	A pill-shaped dashboard with your accent color: the sporty speedometer and the map in circles with the logo in the middle, plus the time, weather and date on its tab. Swipe the pill to enlarge the map or watch a video. Below, the player with round cover art and your upcoming maintenance (swap their sides). The app bar goes on one side or at the bottom.
+Próximos mantenimientos	Upcoming maintenance
+Los mantenimientos van del otro lado.	Maintenance goes on the other side.
+A un costado o abajo de todo.	On one side or along the bottom.
+Está oculta en Barra de apps → Diseño de la barra.	It's hidden in App bar → Bar layout.
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	Edit icon
+El mismo en los dos temas	Same for both themes
+Uno para cada tema	One for each theme
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Tap an icon to change it. A square PNG with a transparent background works best
+Ícono para los dos temas	Icon for both themes
+Ícono para el tema claro	Icon for the light theme
+Ícono para el tema oscuro	Icon for the dark theme
+Ícono original	Original icon
+Elige la imagen	Choose the image
+Buscando imágenes…	Looking for images…
+Abriendo la imagen…	Opening the image…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	No images found (.png/.jpg). Copy them to the USB drive or to Download.
+No se pudo guardar el ícono	Couldn't save the icon
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	Map mode
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Separate from the interface theme. Auto: by schedule. System: follows the screen's dark mode
+Igual que la interfaz	Same as the interface
+Mapa oscuro desde	Dark map from
+Mapa claro desde	Light map from
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Your dashboard's unit, for oil and maintenance (e.g. an imported car that shows miles)
+Como la velocidad	Same as speed
+Reproducir al abrir	Play when opened
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Asks the app to start playing. Almost all music apps accept it; some factory radios don't
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	You didn't choose an image: the icon stays as it was. Tap Light or Dark to choose one
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	Beware of scams
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS is free and not for sale. stradaos.com and similar sites are not ours: don't pay or download anything there. The only official sources are:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	If there is ever a new website, we'll announce it here and wherever we've always promoted StradaOS.
+Descarga oficial	Official download
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS is free. Only download it from GitHub or from our website
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS is free and not for sale. The only official sources are GitHub (github.com/lordnordic-debug/StradaOS) and our website:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	In {} the player sits on the map
+Con {} las tarjetas tienen un lugar fijo	In {} the cards have a fixed place
+{} siempre muestra tu vehículo	{} always shows your vehicle
+{} no tiene tarjeta del vehículo	{} has no vehicle card
+{} tiene su propio velocímetro	{} has its own speedometer
+Con {} se navega con «Ir a…» del mapa	In {} you navigate with “Go to…” on the map
+La barra de {} no tiene espacio para los nombres	The {} bar has no room for names
+{} tiene su propia tarjeta de mantenimientos	{} has its own maintenance card
+Tema en uso: {}	Theme in use: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Dimmed options don't change anything with this theme. They work again if you change themes.
+Cambiar tema	Change theme
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	With a premium theme, the bar is either shown or hidden. Its side is below if the theme allows it
+Visible	Shown
+Lado de la barra	Bar position
+Del lado del conductor (volante a la derecha: Derecha)	On the driver's side (right-hand drive: Right)
+Con {}, Muy grande y Enorme se ven como Grande	In {}, Extra large and Huge look like Large
+Botones del mapa	Map buttons
+Ajustes de {}	{} settings
+Pantalla	Display
+Tu carro	Your car
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation of 5 USD, or 8 USD for two themes. All StradaOS features remain free.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are unlocked with a donation. All StradaOS features remain free.
+Quitar	Remove
+Ver más	More
+Vista del mapa	Map view
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: the map tilts so you see more road ahead (best with «Direction of travel»). If the screen gets slow, go back to 2D
+Nombre de la calle	Street name
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Below the car, like in Waze. With the offline map it comes from the .map file; otherwise it is looked up online
+Mapa en 3D (inclinado) y nombre de la calle	3D (tilted) map and street name
+nombre de la calle desde el mapa sin conexión	street name from the offline map
+nombre de la calle por internet (Photon)	street name online (Photon)
+# 2.44: pantalla del celular (StradaOS Link)
+Pantalla del celular	Phone screen
+Ampliar	Enlarge
+Ajustes de la pantalla del celular	Phone screen settings
+Apagada en Ajustes → Conexión	Off in Settings → Connection
+Buscando celulares en la red…	Looking for phones on the network…
+Esta pantalla: %s	This screen: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	See and use your phone here: maps, music or any app you like
+Sin red: conecta la pantalla al Wi-Fi	No network: connect the screen to Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: not for now. With iPhone use CarPlay (adapter); with Android you can also use Android Auto.
+Instala StradaOS Link	Install StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	On your Android phone (5 or newer): scan the code or go to the StradaOS website.
+Conecta los dos a la misma red	Connect both to the same network
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	Easiest: the screen connects to the phone's hotspot.
+Toca «Transmitir» en el celular	Tap “Cast” on the phone
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android asks for permission every time. Sound keeps going through the car's Bluetooth.
+Versión de StradaOS Link distinta: actualiza las dos apps	Different StradaOS Link version: update both apps
+Esa app no es StradaOS Link oficial	That app is not the official StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	See your Android phone here with the StradaOS Link app, over Wi-Fi
+Abrir el panel del celular	Open the phone panel
+También con la pestaña del borde o un botón «Celular» en la barra	Also with the edge tab or a “Phone” button on the bar
+Del lado contrario al panel del vehículo	On the side opposite the vehicle panel
+Dirección de esta pantalla	This screen's address
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	In case the phone doesn't find it by itself: type it in StradaOS Link
+Sin red	No network
+Descargar StradaOS Link	Download StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	The free app for your phone (Android 5 or newer)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Install StradaOS Link on your Android phone to see its screen here.
+Celular conectado: ábrelo con la pestaña del borde	Phone connected: open it with the edge tab
+Enciende «Pantalla del celular» para usar StradaOS Link	Turn on “Phone screen” to use StradaOS Link
+Tarjetas junto al celular	Cards next to the phone
+Clima, velocidad y accesos directos al lado del video	Weather, speed and shortcuts next to the video
+Pasar el sonido al Bluetooth	Switch sound to Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	When the phone connects, briefly opens “Bluetooth Audio” so the sound plays through the car
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	While driving, use the phone screen only for maps, music and calls. Don't watch videos or play games: it's dangerous and illegal in many countries.
+Atrás	Back
+Inicio	Home
+Recientes	Recents
+Actualiza StradaOS Link para tocar el celular desde aquí	Update StradaOS Link to control your phone from here
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Your phone needs Android 7 or newer to be controlled from here
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	To control your phone from here, turn on touch control in StradaOS Link
+Girar el celular	Rotate phone
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	To rotate your phone from here, allow “Display over other apps” in StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Phone in landscape: apps that only work in portrait may look odd
+Celular como estaba	Phone back to normal
+Sin celular	No phone
+Fondo de Mirage Glass	Mirage Glass wallpaper
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	It shows behind the glass. Pick one of ours or your own image.
+Líquido	Liquid
+Boreal	Boreal
+Océano	Ocean
+Dunas	Dunes
+Neón	Neon
+Bosque	Forest
+Tu imagen	Your image
+Memoria o USB	Storage or USB
+Elegir imagen…	Choose image…
+Vidrio	Glass
+Suave	Soft
+Fuerte	Strong
+Oscurecer el fondo	Darken the wallpaper
+Un poco	A little
+Fondo	Wallpaper
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Behind the glass. Also by long-pressing an empty spot on the home screen
+Ventana del celular	Phone window
+Sin celular conectado muestra el mapa en vivo	With no phone connected it shows the live map
+Con {} la ventana muestra el mapa o tu celular	In {} the window shows the map or your phone
+Máx	High
+Mín	Low
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Glass cards over the wallpaper you choose (9 included or your own image). The StradaOS Link phone window sits on one side and, with no phone, shows the live map. The time, the weather, the speedometer in its three styles and the player with the album art behind the glass. Long-press an empty spot of the wallpaper to change it.
+Aurora y Cobalto son gratis. Los demás se compran una sola vez en Google Play. Todas las funciones de StradaOS siguen siendo gratis.	Aurora and Cobalto are free. The others are a one-time purchase on Google Play. All StradaOS features stay free.
+StradaOS es gratis. Descárgalo solo desde Google Play, GitHub o nuestra página	StradaOS is free. Download it only from Google Play, GitHub or our website
+Las únicas fuentes oficiales de StradaOS son Google Play, GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página. Esta es StradaOS en Google Play:	The only official sources of StradaOS are Google Play, GitHub (github.com/lordnordic-debug/StradaOS) and our website. This is StradaOS on Google Play:
+Si te gusta usar StradaOS, dale una estrella en GitHub.	If you enjoy StradaOS, give it a star on GitHub.
+Para instalarlo, abre «{}» con el administrador de archivos de la pantalla.	To install it, open “{}” with the screen's file manager.
+Agregar carpeta…	Add folder…
+Elige la carpeta de tus videos (en la memoria o en una USB) en Ajustes → Mapa y clima → Carpeta de videos.	Choose your videos folder (in the memory or on a USB drive) in Settings → Map & weather → Video folder.
+Toca para elegir la carpeta de tus videos (en la memoria o en una USB)	Tap to choose your videos folder (in the memory or on a USB drive)
+No se pudo abrir la carpeta	Couldn't open the folder
+Restaurar compras de Google Play	Restore Google Play purchases
+Tu pago está pendiente. Cuando Google lo confirme, el tema se desbloquea solo.	Your payment is pending. When Google confirms it, the theme unlocks by itself.
+Revisar ahora	Check now
+Conectando con Google Play…	Connecting to Google Play…
+Compra {} una sola vez con Google Play. Es tuyo para siempre en todas las pantallas y celulares con tu cuenta de Google.	Buy {} once with Google Play. It's yours forever on every screen and phone with your Google account.
+Todas las funciones de StradaOS siguen siendo gratis.	All StradaOS features are still free.
+Comprar · {}	Buy · {}
+Comprar	Buy
+Restaurar compras	Restore purchases
+Pago pendiente	Payment pending
+{} es tuyo. Gracias por apoyar StradaOS.	{} is yours. Thanks for supporting StradaOS.
+Buscando tus compras en Google Play…	Looking for your purchases on Google Play…
+No encontramos temas comprados con esta cuenta de Google.	We didn't find any themes bought with this Google account.
+Listo: tienes 1 tema comprado.	Done: you have 1 theme purchased.
+Listo: tienes {} temas comprados.	Done: you have {} themes purchased.
+Este tema todavía no está a la venta en Google Play. Inténtalo más tarde.	This theme isn't on sale on Google Play yet. Try again later.
+No hay conexión con Google Play. Revisa el internet e inténtalo de nuevo.	No connection to Google Play. Check the internet and try again.
+Google Play no está disponible en este dispositivo o en esta cuenta. Abre Play Store, inicia sesión y vuelve a intentarlo.	Google Play isn't available on this device or account. Open Play Store, sign in and try again.
+Google Play no pudo completar la compra. Inténtalo de nuevo; no se te cobró nada.	Google Play couldn't complete the purchase. Try again; you weren't charged.
+Detalle	Details
+En tu celular Android (5 o más nuevo): escanea el código o búscala en Google Play.	On your Android phone (5 or newer): scan the code or search for it on Google Play.
+Quitar una carpeta…	Remove a folder…
+StradaOS dejará de ver los videos de esta carpeta. Los videos no se borran.	StradaOS will stop seeing the videos in this folder. The videos are not deleted.
+Esta pantalla no trae Android Auto integrado.\n\nInstala la app «Open Headunit»: está en Google Play y también gratis en su página de GitHub. Luego conecta el celular por cable USB.	This screen doesn't have built-in Android Auto.\n\nInstall the “Open Headunit” app: it's on Google Play and also free on its GitHub page. Then connect your phone with a USB cable.
+Ver la página	View the page
+Descárgala e instálala en esta pantalla.	Download it and install it on this screen.
+Guarda información de las apps de audio en la carpeta Download	Saves information about the audio apps in the Download folder
+Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS	Every time you change something, a copy is updated in the Download/StradaOS folder
+Estado de la luz del motor y monitores	Check-engine light and monitor status
+Estado del sistema de combustible	Fuel system status
+Carga del motor (%)	Engine load (%)
+Temperatura del refrigerante (°C)	Coolant temperature (°C)
+Corrección corta de mezcla, banco 1 (%)	Short-term fuel trim, bank 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Long-term fuel trim, bank 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Short-term fuel trim, bank 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Long-term fuel trim, bank 2 (%)
+Presión de combustible (kPa)	Fuel pressure (kPa)
+Presión del múltiple de admisión MAP (kPa)	Intake manifold pressure MAP (kPa)
+Velocidad (km/h)	Speed (km/h)
+Avance del encendido (°)	Ignition timing advance (°)
+Temperatura del aire de admisión (°C)	Intake air temperature (°C)
+Flujo de aire MAF (g/s)	MAF air flow (g/s)
+Posición del acelerador (%)	Throttle position (%)
+Sensores de oxígeno presentes	Oxygen sensors present
+Sensor de oxígeno 1 (banco 1)	Oxygen sensor 1 (bank 1)
+Sensor de oxígeno 2 (banco 1)	Oxygen sensor 2 (bank 1)
+Sensor de oxígeno 3	Oxygen sensor 3
+Sensor de oxígeno 4	Oxygen sensor 4
+Norma OBD del vehículo	Vehicle OBD standard
+Tiempo desde el arranque (s)	Time since engine start (s)
+Distancia con la luz del motor encendida (km)	Distance with check-engine light on (km)
+Presión del riel de combustible (kPa)	Fuel rail pressure (kPa)
+Sensor de oxígeno de banda ancha 1	Wideband oxygen sensor 1
+EGR comandada (%)	Commanded EGR (%)
+Purga EVAP comandada (%)	Commanded EVAP purge (%)
+Nivel de combustible (%)	Fuel level (%)
+Arranques desde que se borraron los códigos	Warm-ups since codes were cleared
+Distancia desde que se borraron los códigos (km)	Distance since codes were cleared (km)
+Presión de vapor EVAP (Pa)	EVAP vapor pressure (Pa)
+Presión barométrica (kPa)	Barometric pressure (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Wideband oxygen sensor 1 (current)
+Temperatura del catalizador, banco 1 (°C)	Catalyst temperature, bank 1 (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Catalyst temperature, bank 1 sensor 2 (°C)
+Estado de los monitores en este ciclo	Monitor status this drive cycle
+Voltaje del computador (V)	Control module voltage (V)
+Carga absoluta (%)	Absolute load (%)
+Relación aire/combustible comandada	Commanded air/fuel ratio
+Posición relativa del acelerador (%)	Relative throttle position (%)
+Temperatura exterior (°C)	Ambient air temperature (°C)
+Posición absoluta del acelerador B (%)	Absolute throttle position B (%)
+Posición del pedal D (%)	Accelerator pedal position D (%)
+Posición del pedal E (%)	Accelerator pedal position E (%)
+Acelerador comandado (%)	Commanded throttle (%)
+Tiempo con la luz del motor encendida (min)	Time with check-engine light on (min)
+Tiempo desde que se borraron los códigos (min)	Time since codes were cleared (min)
+Tipo de combustible	Fuel type
+Porcentaje de etanol (%)	Ethanol percentage (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Short-term secondary O2 sensor trim, bank 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Long-term secondary O2 sensor trim, bank 1 (%)
+Posición relativa del pedal (%)	Relative pedal position (%)
+Batería híbrida (%)	Hybrid battery (%)
+Temperatura del aceite del motor (°C)	Engine oil temperature (°C)
+Avance de inyección (°)	Fuel injection timing (°)
+Consumo de combustible (L/h)	Fuel consumption (L/h)
+Torque pedido (%)	Driver demand torque (%)
+Torque real (%)	Actual engine torque (%)
+Torque de referencia (Nm)	Reference engine torque (Nm)
+Odómetro (km)	Odometer (km)
+%d códigos	%d codes
+lazo abierto (motor frío)	open loop (cold engine)
+lazo cerrado (normal)	closed loop (normal)
+lazo abierto (carga o freno motor)	open loop (load or engine braking)
+lazo abierto por falla	open loop due to a fault
+lazo cerrado con falla de sensor	closed loop with a sensor fault
+OBD y OBD-II	OBD and OBD-II
+EOBD (Europa)	EOBD (Europe)
+EOBD y OBD-II	EOBD and OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD and OBD-II
+JOBD (Japón)	JOBD (Japan)
+tipo	type
+Informe OBD-II de StradaOS	StradaOS OBD-II report
+Voltaje en el conector	Voltage at the connector
+el auto no lo entrega	the car doesn't provide it
+Datos estándar que entrega el auto (modo 01)	Standard data your car provides (mode 01)
+sin respuesta	no response
+%d datos estándar.	%d standard data items.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Emission monitors (✓ ready, ✗ incomplete)
+Información (modo 09)	Information (mode 09)
+PIDs disponibles	Available PIDs
+Calibración	Calibration
+Nombre del computador	ECU name
+Datos propios de la marca (crudos)	Manufacturer-specific data (raw)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	To find a value (for example the transmission oil temperature), compare these bytes with what Torque shows.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(The car doesn't use CAN: these readings aren't tried with this protocol.)
+motor	engine
+caja automática	automatic transmission
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Missing the “Display over other apps” permission: tap to allow it
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	For screens that always start on their factory menu. On Android 10 or newer it asks for “Display over other apps”
+Para pantallas que siempre arrancan en su menú de fábrica	For screens that always start on their factory menu
+Volver a StradaOS al tocar Inicio	Return to StradaOS on Home
+Falta activar la Accesibilidad de StradaOS: toca para abrirla	StradaOS Accessibility isn't on yet: tap to open it
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher. Usa la Accesibilidad de StradaOS	For screens that go back to their factory menu even when StradaOS is the launcher. Uses StradaOS Accessibility
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Since Android 10, an app can only open by itself at startup if it has the “Display over other apps” permission. StradaOS uses it only for that.\n\nIn the window that opens, find StradaOS and turn it on.
+Abrir el ajuste	Open the setting
+Esta pantalla no tiene ese ajuste	This screen doesn't have that setting
+Algunas pantallas abren su menú de fábrica al encender o al tocar Inicio aunque StradaOS sea el launcher. Con esto, StradaOS vuelve solo cuando aparece ese menú.\n\nPara verlo, Android pide activar la Accesibilidad de StradaOS («Carátula de Android Auto»). No lee lo que escribes ni guarda ni envía nada. Para entrar al menú de fábrica: Ajustes → Sistema → Abrir el launcher de fábrica.	Some screens open their factory menu at startup or when you tap Home, even when StradaOS is the launcher. With this, StradaOS comes back by itself when that menu appears.\n\nTo see it, Android asks you to turn on StradaOS Accessibility (“Android Auto album art”). It doesn't read what you type and saves or sends nothing. To get into the factory menu: Settings → System → Open the factory launcher.
+Abrir Accesibilidad	Open Accessibility
+Pantalla TW (com.tw.bt): no aplica	TW screen (com.tw.bt): not applicable
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}	TW screen (com.tw.bt): requests {} · messages {}
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}, el último hace {} s: {}	TW screen (com.tw.bt): requests {} · messages {}, the last one {} s ago: {}
+botones por el servicio del equipo: {}	buttons through the unit's service: {}
+no disponible	not available
+sin permiso	no permission
+TW: botón {} por el servicio del equipo	TW: {} button through the unit's service
+NWD: botón {} por el servicio del equipo	NWD: {} button through the unit's service
+siguiente	next
+anterior	previous
+play/pausa	play/pause
+Inicio: apareció {} y se volvió a StradaOS	Home: {} appeared and StradaOS came back
+luz encendida	light on
+luz apagada	light off
+1 código	1 code
+Abajo: ves más camino por delante, con o sin ruta (con el mapa según tu dirección)	Bottom: see more of the road ahead, with or without a route (with the map in direction of travel)
+Satélites: el GPS no ha informado ninguno	Satellites: the GPS hasn't reported any
+Satélites: {} a la vista · {} en uso	Satellites: {} in view · {} in use
+Satélites: {} a la vista · {} en uso (hace {} s)	Satellites: {} in view · {} in use ({} s ago)
+Alerta de velocidad	Speed alert
+Aviso rojo en la pantalla al llegar a esta velocidad, con o sin ruta	Red warning on screen when you reach this speed, with or without a route
+Sonido de la alerta	Alert sound
+Un pitido al pasarla y cada 15 s mientras sigas por encima	A beep when you pass it and every 15 s while you stay above
+Más de {}	Over {}
+Límites y alertas de vía	Road speed limits and alerts
+Límite de velocidad de la vía	Road speed limit
+La señal con el límite de la calle por donde vas, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, no sale	The sign with the speed limit of the street you're on, with or without a route. The data comes from OpenStreetMap and needs internet the first time you drive a road; if the road has no limit mapped, it doesn't show
+Sonido al pasarte del límite	Sound when over the limit
+La señal se pone roja al pasarte	The sign turns red when you go over
+Sin sonido	No sound
+Un pitido	One beep
+Un pitido y luego repetido	One beep, then repeated
+Pitido repetido desde	Repeated beep from
+Cada 5 s mientras vayas así de rápido por encima del límite	Every 5 s while you're this far over the limit
+Alertas de vía	Road alerts
+Un aviso antes de llegar a radares, pasos de tren y otros puntos de la vía, con o sin ruta (OpenStreetMap, con internet)	A warning before speed cameras, railway crossings and other points on the road, with or without a route (OpenStreetMap, needs internet)
+Radares de velocidad	Speed cameras
+Pasos a nivel (tren)	Level crossings (railway)
+Reductores de velocidad	Speed bumps
+Peajes	Tolls
+Túneles	Tunnels
+Solo cuando vas a más de 25 km/h	Only when you're going faster than 25 km/h
+Solo cuando vas a más de 15 mph	Only when you're going faster than 15 mph
+Cómo avisar	How to warn
+El aviso siempre sale en la pantalla	The warning always shows on screen
+Solo en la pantalla	Only on screen
+Con un pitido	With a beep
+Con voz	With voice
+Cuándo avisar	When to warn
+Según tu velocidad: unos segundos antes de llegar	Based on your speed: a few seconds before you get there
+Antes	Earlier
+Vías guardadas	Saved roads
+Para usarlas sin internet. Toca para borrarlas	To use them without internet. Tap to delete them
+1 zona	1 area
+{} zonas	{} areas
+Radar de velocidad	Speed camera
+Paso a nivel	Level crossing
+Reductor de velocidad	Speed bump
+Peaje	Toll
+Túnel	Tunnel
+Paso a nivel adelante	Level crossing ahead
+Reductor de velocidad adelante	Speed bump ahead
+Peaje adelante	Toll ahead
+Túnel adelante	Tunnel ahead
+# 2.49
+Calles que cruzan	Cross streets
+Globos con el nombre de las calles que vas a cruzar, como en Google Maps. Salen del archivo .map o, sin él, de OpenStreetMap por internet	Labels with the names of the streets you are about to cross, like in Google Maps. They come from the .map file or, without it, from OpenStreetMap over the internet
+Usar el mapa de internet si hay conexión	Use the internet map when connected
+El archivo .map queda de respaldo para cuando no hay internet. Apagado: dentro del área del archivo se usa siempre el archivo	The .map file is kept as a backup for when there is no internet. Off: inside the file's area the file is always used
+# 2.49 r2
+Alejar con la velocidad	Zoom out with speed
+Automático: en mapas pequeños o en 3D se aleja poco y solo en carretera. Siempre: como antes. Nunca: el mapa queda cerca	Automatic: on small maps or in 3D it zooms out a little and only on the highway. Always: as before. Never: the map stays close
+Siempre	Always
+Nunca	Never
+Música de la pantalla	Screen's music
+# 2.49 r3
+Cómo suenan los pitidos	How beeps sound
+Como la navegación: baja la música o la radio un momento y luego sigue. Si no oyes el pitido o la radio se calla, prueba la otra	Like navigation: lowers the music or radio for a moment and then it continues. If you don't hear the beep or the radio goes silent, try the other one
+Como la navegación	Like navigation
+Como notificación (antes)	Like a notification (before)
+Probar el pitido	Test the beep
+Suena como al pasarte del límite	Sounds like when you go over the limit
+Estilo del mapa de día	Daytime map style
+Cuando el mapa está claro. Limpio: casi sin colores. Contraste: calles y nombres más marcados	When the map is light. Clean: almost no colors. Contrast: bolder streets and names
+Estilo del mapa de noche	Night map style
+Cuando el mapa está oscuro. Medianoche: casi negro, sin brillos. Contraste: calles y nombres más marcados	When the map is dark. Midnight: almost black, no glare. Contrast: bolder streets and names
+Limpio	Clean
+Medianoche	Midnight
+Contraste	Contrast
+Quitar la alerta	Hide the alert
+Se quita sola (y deja de pitar) tras este tiempo por encima; vuelve si bajas y la pasas otra vez	It goes away on its own (and stops beeping) after this long above it; it comes back if you slow down and pass it again
+No, mientras sigas por encima	No, while you stay above it
+A los 30 s	After 30 s
+Al minuto	After 1 minute
+Cobalto con tu color de acento	Cobalto with your accent color
+El brillo, el vidrio de las tarjetas y la barra toman este color en vez del azul	The glow, the glass of the cards and the bar take this color instead of blue
+Sonido del saludo	Greeting sound
+Si el saludo no suena, prueba «Como la navegación» y toca «Ver la bienvenida»	If the greeting doesn't play, try “Like navigation” and tap “Watch the welcome”
+Última vez: {}	Last time: {}
+empezó	started
+terminó	finished
+error del motor de voz	voice engine error
+enviada al motor de voz, sin respuesta	sent to the voice engine, no answer
+Como la música	Like music
+Bluetooth con la misma canción de otra fuente: {}	Bluetooth with the same song as another source: {}
+Nombres siempre al derecho	Names always upright
+Calles, barrios y lugares se leen derechos al girar o inclinar el mapa. Si la pantalla va lenta, apágalo	Streets, neighborhoods and places stay upright when the map turns or tilts. If the screen gets slow, turn it off
+Nombres al derecho: {} ms por cuadro	Upright names: {} ms per frame
+# 2.51: probar un tema de pago con un anuncio en el celular
+Puedes probar un tema con el carro detenido.	You can try a theme while the car is stopped.
+Probar {}	Try {}
+Ya probaste {} hoy en esta pantalla. Puedes probar cada tema 1 vez al día.	You already tried {} today on this screen. You can try each theme once a day.
+Mira un anuncio corto en tu celular y prueba {} gratis durante {1} minutos en esta pantalla. Así apoyas a StradaOS sin pagar.	Watch a short ad on your phone and try {} for free for {1} minutes on this screen. It's a way to support StradaOS without paying.
+Solo hay anuncio cuando tú lo pides: StradaOS nunca muestra anuncios en la pantalla principal.	There's only an ad when you ask for it: StradaOS never shows ads on the home screen.
+El anuncio lo pone Google en tu celular. StradaOS no recibe tus datos.	The ad is shown by Google on your phone. StradaOS doesn't receive your data.
+Puedes probar cada tema 1 vez al día. Los minutos solo cuentan con la pantalla encendida.	You can try each theme once a day. Minutes only count while the screen is on.
+Ver el anuncio en el celular	Watch the ad on my phone
+1. Escanea el código con la cámara de tu celular.	1. Scan the code with your phone's camera.
+2. Mira el anuncio en la página que se abre.	2. Watch the ad on the page that opens.
+3. {} se activa solo en esta pantalla si tiene internet. Si no tiene, toca «Escribir el código».	3. {} turns on by itself on this screen if it has internet. If not, tap «Type the code».
+Esperando el anuncio…	Waiting for the ad…
+Escribir el código	Type the code
+Esta pantalla no tiene internet: cuando el celular te dé el código, toca «Escribir el código».	This screen has no internet: when your phone gives you the code, tap «Type the code».
+Es el código de 8 letras y números que te muestra el celular después del anuncio.	It's the 8-character code your phone shows after the ad.
+Escribe el código de la prueba	Enter the trial code
+No se pudo activar	Couldn't activate it
+El código venció. Vuelve a tocar «Probar» para pedir uno nuevo.	The code expired. Tap «Try» again to get a new one.
+Ese código no es el de esta prueba. Revisa que esté bien escrito y que sea el del último código QR.	That code isn't for this trial. Check that it's typed correctly and that it's from the latest QR code.
+Ver el código QR	Show the QR code
+¡Listo! Prueba de {} por {1} minutos.	Done! {} trial for {1} minutes.
+Quedan 2 minutos de la prueba de {}.	2 minutes left in the {} trial.
+La prueba de {} terminó. El tema cambia cuando el carro se detenga.	The {} trial is over. The theme changes when the car stops.
+Terminó la prueba de {}	The {} trial is over
+Gracias por probarlo. Si te gustó, puedes tenerlo para siempre en esta pantalla.	Thanks for trying it. If you liked it, you can keep it forever on this screen.
+Prueba · {} min	Trial · {} min
+Probar {} min gratis	Try free for {} min
+Quedan {} min de prueba · Comprar	{} min of trial left · Buy
+Prueba: el código no coincide	Test: the code doesn't match
+Ver el anuncio en esta pantalla	Watch the ad on this screen
+No se pudo abrir el navegador de esta pantalla.	Couldn't open this screen's browser.
+Consumo instantáneo	Instant consumption
+Consumo promedio	Average consumption
+Nivel de combustible	Fuel level
+Encendida	On
+Datos del motor en la barra	Engine data in the top bar
+Datos del motor arriba	Engine data at the top
+Datos del motor ocultos	Engine data hidden
+En pantalla	On screen
+Hasta 4 datos del motor en vivo arriba, en cualquier tema	Up to 4 live engine readings at the top, in any theme
+Para los datos del escáner, los gráficos y las alertas	For the scanner data, charts and alerts
+Automáticas	Automatic
+Automáticas: como el resto de StradaOS	Automatic: like the rest of StradaOS
+Métricas	Metric
+EE. UU.	US
+Reino Unido	UK
+Esperando datos del escáner	Waiting for scanner data
+En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	In the top bar of any theme. Tap them to open the vehicle panel
+Botón en la barra	Button in the bar
+Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	Next to Wi-Fi: tap it to show or hide the data; hold it to come here
+Datos (hasta 4)	Readings (up to 4)
+Lugar {}	Position {}
+Ya hay {}: quita uno para elegir este	There are already {}: remove one to pick this
+Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	They appear in the order you pick them. If they don't all fit on your screen at once, they take turns every few seconds
+Reiniciar el consumo promedio	Reset average consumption
+También vuelve a cero solo al encender el auto si estuvo apagado más de 30 minutos	It also starts from zero on its own when you start the car after it was off for more than 30 minutes
+Consumo promedio en cero	Average consumption reset
+Reiniciar el escáner al conectar	Reset the scanner when connecting
+Tu escáner se desconectaba al reiniciarlo: StradaOS se conecta sin reiniciarlo. Actívalo para volver a probar	Your scanner disconnected when reset: StradaOS connects without resetting it. Turn it on to try again
+Lo normal. Apágalo si tu escáner se conecta y se desconecta sin parar	The usual. Turn it off if your scanner keeps connecting and disconnecting
+# 2.53: Cristal y mapa del inicio
+Acercar	Zoom in
+Alejar	Zoom out
+Centrar	Center
+Anterior	Previous
+Mostrar el panel	Show the panel
+Ocultar el panel	Hide the panel
+Pasar el panel al otro lado	Move the panel to the other side
+También deslizándolo con el dedo hacia el otro lado	You can also swipe it to the other side
+Vidrio en vivo	Live glass
+El mapa se desenfoca cuadro a cuadro detrás del vidrio. Apágalo si tu pantalla va lenta	The map is blurred frame by frame behind the glass. Turn it off if your head unit feels slow
+Con {} el mapa llena toda la pantalla	With {}, the map fills the whole screen
+El mapa a pantalla completa con vidrio líquido encima. Un panel grande con cinco pestañas: el reproductor con la carátula grande y la línea de tiempo en ola, tus mantenimientos, el clima, doce accesos a tus apps y la velocidad con los datos del motor. Pásalo de lado o escóndelo con el dedo y todo se reacomoda. Abajo, un velocímetro de rayas con el límite de la vía, y a un costado la barra de apps con la hora. En Android 9 o más nuevo también puedes ver Waze, Google Maps u otra app en el lugar del mapa.	The map in full screen with liquid glass on top. A large panel with five tabs: the player with big cover art and a wave timeline, your maintenance, the weather, twelve shortcuts to your apps, and your speed with the engine data. Swipe it to the other side or hide it and everything rearranges. Below, a tick speedometer with the road’s speed limit, and on one side the app bar with the time. On Android 9 or newer you can also show Waze, Google Maps or another app in place of the map.
+Mapa del inicio	Home screen map
+Mapa de StradaOS	StradaOS map
+Qué mapa se ve	Which map is shown
+El de StradaOS o una app como Waze o Google Maps, que se abre sola al encender	The StradaOS map or an app like Waze or Google Maps, which opens by itself at startup
+Para poner otra app hace falta Android 9 o más nuevo	Showing another app here needs Android 9 or newer
+Falta encender las ventanas libres	Free-form windows are turned off
+Toca para ver cómo	Tap to see how
+Para ver otra app en el lugar del mapa, Android tiene que permitir ventanas libres. Se enciende una sola vez:\n\n1. En los ajustes de la pantalla → Acerca de, toca 7 veces «Número de compilación».\n2. Vuelve y entra a «Opciones de desarrollador».\n3. Enciende «Habilitar ventanas de forma libre» (o «Ventanas flotantes»).\n4. Apaga y enciende la pantalla.\n\nAlgunas pantallas no traen esa opción: ahí se queda el mapa de StradaOS.	To show another app in place of the map, Android must allow free-form windows. You only turn it on once:\n\n1. In the head unit’s settings → About, tap “Build number” 7 times.\n2. Go back and open “Developer options”.\n3. Turn on “Enable freeform windows” (or “Floating windows”).\n4. Restart the head unit.\n\nSome head units don’t have this option: there, the StradaOS map stays.
+Opciones de desarrollador	Developer options
+Probar de todas formas	Try anyway
+Botón para cambiar de mapa	Button to switch maps
+Tócalo para cambiar entre nuestro mapa y la app, arrástralo para moverlo, déjalo presionado para elegir otra	Tap it to switch between our map and the app, drag it to move it, hold it to choose another app
+Restablecer su lugar	Reset its position
+La app se abrió a pantalla completa. Ciérrala en Recientes y vuelve a intentarlo desde StradaOS	The app opened in full screen. Close it in Recents and try again from StradaOS
+Para poder moverla y esconderla, cierra la app del mapa en Recientes y ábrela otra vez desde StradaOS	To be able to move and hide it, close the map app in Recents and open it again from StradaOS
+Columnas	Columns
+Tamaño del cajón de apps	App drawer size
+Textos de sus notificaciones: {}	Text in their notifications: {}
+Avisos de Z-Link / NowaLink: {}	Z-Link / NowaLink events: {}
+Bluetooth NWD (com.bt): {}	NWD Bluetooth (com.bt): {}
+Música del celular	Music from the phone
+Ojo: Waze, Google Maps u otra app se abren en una ventana en el espacio libre junto al panel, no a pantalla completa debajo del vidrio como el mapa de StradaOS. Necesita Android 9 o más nuevo con ventanas libres.	Note: Waze, Google Maps or another app opens in a window in the free space next to the panel, not full screen under the glass like the StradaOS map. Requires Android 9 or newer with free-form windows.
+# 2.55: tema Arco (#88)
+Mantenimientos · próximos primero	Maintenance · soonest first
+Vencido	Overdue
+Tu foto	Your photo
+Un velocímetro grande en arco con tu color de acento: al acelerar deja una estela de luz y cada 20 km/h suelta un anillo. Deslízalo a un lado y el mapa se abre en círculo; el velocímetro queda chico encima, en la esquina que quieras y del tamaño que quieras. Debajo, tus mantenimientos (los más próximos primero, con flechas) y el reproductor con la carátula y la línea de tiempo en ola. A la derecha, Android Auto y CarPlay, el volumen y la foto de tu vehículo. Una sola barra de apps a un costado.	A big arc speedometer in your accent color: it leaves a trail of light as you speed up and sends out a ring every 20 km/h. Swipe it aside and the map opens in a circle; the speedometer stays small on top, in any corner and at any size you like. Below, your maintenance (soonest first, with arrows) and the player with the cover art and a wavy timeline. On the right, Android Auto and CarPlay, the volume and the photo of your vehicle. A single app bar on one side.
+Con {} el reproductor va debajo del velocímetro	With {} the player goes below the speedometer
+El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	The car shown until you add your vehicle's photo (the «Your photo» button on the card).
+Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Returns it to its size and to the bottom-left corner. On the map you can drag it and make it bigger or smaller with its handle
 # točkić u kolima (Rotary)
 Perilla y teclas del carro	Car knob and keys
 Aprender la perilla	Learn the knob

@@ -1,0 +1,1 @@
+Cross streets like in Google Maps, faster street name, beeps you can hear (radio lowered for a moment), less zoom-out on small screens, music on FYT screens, switch to use the internet map when connected, the offline map no longer shows up blank at startup and the Home button goes back to the dashboard.

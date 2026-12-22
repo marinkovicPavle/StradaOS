@@ -1,0 +1,5 @@
+New paid theme “Cristal”: full-screen map and glass panels (Android 4.1 or newer).
+
+Cristal only, on Android 9 or newer: open any app, not just Waze or Google Maps, in a window in place of the map. The screen must allow free-form windows.
+
+Fixes: the map no longer flickers if the offline file can't be opened, and StradaOS Link no longer gets stuck on “Connecting…” when enlarged.

@@ -159,9 +159,10 @@ class ObdDialogs {
             try { a.startActivity(new android.content.Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)); } catch (Throwable e) { toast("El Bluetooth está apagado"); }
             return;
         }
-        // Android 6+: buscar equipos Bluetooth pide el permiso de ubicación
-        if (!Modern.hasPermissions(a, android.Manifest.permission.ACCESS_FINE_LOCATION)) {
-            Modern.requestPermissions(a, REQ_BT_SCAN, android.Manifest.permission.ACCESS_FINE_LOCATION);
+        // Android 6+: buscar equipos Bluetooth pide el permiso de ubicación (versión Play en Android 12+: «Dispositivos cercanos»)
+        String scan = Canal.PLAY && android.os.Build.VERSION.SDK_INT >= 31 ? "android.permission.BLUETOOTH_SCAN" : android.Manifest.permission.ACCESS_FINE_LOCATION;
+        if (!Modern.hasPermissions(a, scan)) {
+            Modern.requestPermissions(a, REQ_BT_SCAN, scan);
             return;
         }
         found.clear();
@@ -290,13 +291,21 @@ class ObdDialogs {
     static String limits(Obd.Sensor s) {
         if (!s.enabled) return I18n.t("Apagada");
         StringBuilder b = new StringBuilder();
-        if (!Float.isNaN(s.hi1)) b.append(num(s.hi1)).append(" / ").append(num(s.hi2)).append(' ').append(s.unit);
-        if (!Float.isNaN(s.lo1)) { if (b.length() > 0) b.append(" · "); b.append("< ").append(num(s.lo1)).append(" / ").append(num(s.lo2)).append(' ').append(s.unit); }
+        if (!Float.isNaN(s.hi1)) b.append(thr(s, s.hi1)).append(" / ").append(thr(s, s.hi2)).append(' ').append(s.dunit());
+        if (!Float.isNaN(s.lo1)) { if (b.length() > 0) b.append(" · "); b.append("< ").append(thr(s, s.lo1)).append(" / ").append(thr(s, s.lo2)).append(' ').append(s.dunit()); }
         if (!Float.isNaN(s.abs1)) { if (b.length() > 0) b.append(" · "); b.append("±").append(num(s.abs1)).append(" / ±").append(num(s.abs2)).append(" %"); }
         return b.toString();
     }
 
     static String num(float v) { return v == Math.round(v) ? I18n.integer(Math.round(v)) : String.format(I18n.num, "%.1f", v); }
+
+    /** 2.52 (#115): un umbral (guardado en métricas) en la unidad que se ve; los °F, enteros. */
+    static String thr(Obd.Sensor s, float v) {
+        if (Float.isNaN(v)) return "—";
+        float d = s.disp(v);
+        if (Units.converts(s.unit)) d = "°C".equals(s.unit) ? Math.round(d) : Math.round(d * 10f) / 10f;
+        return num(d);
+    }
 
     /** Encender o apagar la alerta de un dato y cambiar sus umbrales. */
     void editAlert(final Obd.Sensor s) {
@@ -309,7 +318,11 @@ class ObdDialogs {
         final String[] sufs = {"hi1", "hi2", "lo1", "lo2", "abs1", "abs2"};
         List<String> labels = new ArrayList<String>();
         labels.add(I18n.t("Vigilar") + ": " + I18n.t(s.enabled ? "Sí" : "No"));
-        for (String[] f : fields) labels.add(I18n.t(f[1]) + ": " + num(cur[java.util.Arrays.asList(sufs).indexOf(f[0])]) + " " + s.unit);
+        for (String[] f : fields) {
+            boolean pct = f[0].startsWith("abs");
+            float cv = cur[java.util.Arrays.asList(sufs).indexOf(f[0])];
+            labels.add(I18n.t(f[1]) + ": " + (pct ? num(cv) + " %" : thr(s, cv) + " " + s.dunit()));
+        }
         labels.add(I18n.t("Valores de fábrica"));
         tb().raw().wide().setTitle(I18n.t(s.label))
             .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
@@ -317,9 +330,11 @@ class ObdDialogs {
                 else if (w <= fields.size()) {
                     final String[] f = fields.get(w - 1);
                     final float v = cur[java.util.Arrays.asList(sufs).indexOf(f[0])];
-                    askText(I18n.t(f[1]) + " (" + s.unit + ")", num(v).replace(" ", ""), "", new TextCb() { public void on(String t) {
+                    final boolean pct = f[0].startsWith("abs");
+                    askText(I18n.t(f[1]) + " (" + (pct ? "%" : s.dunit()) + ")", (pct ? num(v) : thr(s, v)).replace(" ", ""), "", new TextCb() { public void on(String t) {
                         try {
                             float nv = Float.parseFloat(t.trim().replace(',', '.'));
+                            if (!pct) nv = Units.from(s.unit, nv);       // se guarda en métricas
                             prefs.edit().putFloat("obd_thr_" + s.key + "_" + f[0], nv).apply();
                             applyAlerts();
                         } catch (Throwable e) { toast("Escribe un número"); }
@@ -354,7 +369,7 @@ class ObdDialogs {
             m.append(I18n.t("Datos del motor cuando se registró la falla")).append(":\n");
             for (java.util.Map.Entry<Integer, byte[]> f : Obd.freeze.entrySet()) {
                 String v = Scan.value(f.getKey(), f.getValue());
-                if (v != null) m.append("· ").append(I18n.t(Scan.name(f.getKey()))).append(": ").append(v).append('\n');
+                if (v != null) m.append("· ").append(Scan.label(f.getKey())).append(": ").append(v).append('\n');
             }
             m.append('\n');
         } else if (Obd.running() && !Obd.freezeDone) Obd.requestFreeze();

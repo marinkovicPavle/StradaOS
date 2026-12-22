@@ -1,0 +1,1 @@
+Engine data in the top bar: up to 4 live readings (battery, coolant, instant and trip average consumption, RPM and more), in any theme, with a button to show or hide them. Imperial units in the scanner (°F, mph, psi, mpg). Fix for Wi-Fi scanners that kept connecting and disconnecting.

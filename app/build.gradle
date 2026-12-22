@@ -6,18 +6,39 @@ plugins {
 // queda sin firmar (así lo necesita F-Droid, que firma con su propia clave).
 def ksPath = System.getenv('STRADAOS_KEYSTORE')
 
+// Versión de Google Play: se compila SOLO con -Pplay (play.yml: bundleRelease -Pplay para Play, assembleDebug -Pplay para la
+// «StradaOS Play Prueba»). Sin -Pplay todo queda exactamente como antes: GitHub, F-Droid y todos los workflows no cambian.
+// Play pide targetSdk 36 y la librería de cobro de Google (minSdk 23); las pantallas Android 4.x siguen con la versión de GitHub.
+def play = project.hasProperty('play')
+
+// 2.51: llave de la prueba de temas con anuncio. Sale de la contraseña de la llave de publicación con HMAC (la misma
+// cuenta que hace worker.yml para el servicio de Cloudflare), así no se escribe en ningún archivo del repositorio.
+// Sin la contraseña (F-Droid, una compilación local o la regresión) queda vacía y la app no ofrece la prueba.
+def trialKey = ''
+def trialPw = System.getenv('STRADAOS_KEY_PASSWORD')
+if (trialPw) {
+    def mac = javax.crypto.Mac.getInstance('HmacSHA256')
+    mac.init(new javax.crypto.spec.SecretKeySpec(trialPw.getBytes('UTF-8'), 'HmacSHA256'))
+    trialKey = mac.doFinal('stradaos-trial-1'.getBytes('UTF-8')).encodeHex().toString()
+}
+def trialDir = new File(layout.buildDirectory.get().asFile, 'generated/trialkey')
+def trialFile = new File(trialDir, 'com/stradaos/launcher/TrialKey.java')
+trialFile.parentFile.mkdirs()
+def trialSrc = "package com.stradaos.launcher;\n\n/** Generado por app/build.gradle: no se edita ni se sube al repositorio. */\nfinal class TrialKey {\n    private TrialKey() { }\n    static final String K = \"" + trialKey + "\";\n}\n"
+if (!trialFile.exists() || trialFile.text != trialSrc) trialFile.text = trialSrc
+
 android {
     namespace 'com.stradaos.launcher'
-    compileSdk 35
+    compileSdk play ? 36 : 35
 
     defaultConfig {
         applicationId 'com.stradaos.launcher'
         // Android 4.1+: el objetivo del proyecto es revivir pantallas de carro antiguas.
-        minSdk 16
-        // 28 a propósito: mantiene el comportamiento probado en pantallas viejas y nuevas.
-        targetSdk 28
-        versionCode 69
-        versionName '2.32.0'
+        minSdk play ? 23 : 16
+        // 28 a propósito: mantiene el comportamiento probado en pantallas viejas y nuevas (Play exige 36).
+        targetSdk play ? 36 : 28
+        versionCode 95
+        versionName '2.55.1'
         manifestPlaceholders = [appLabel: 'StradaOS']
     }
 
@@ -44,8 +65,19 @@ android {
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-prueba'
-            manifestPlaceholders = [appLabel: 'StradaOS Prueba']
+            manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
             if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+
+    // Canal.java dice en qué versión se está (GitHub o Play); el manifiesto de Play se mezcla encima del principal
+    // (quita lo que Play no permite y agrega lo que pide targetSdk 36).
+    sourceSets {
+        main.java.srcDirs += play ? 'src/play/java' : 'src/github/java'
+        main.java.srcDirs += trialDir   // TrialKey.java (2.51)
+        if (play) {
+            release.manifest.srcFile 'src/play/AndroidManifest.xml'
+            debug.manifest.srcFile 'src/play/AndroidManifest.xml'
         }
     }
 
@@ -67,7 +99,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.outputs.configureEach {
-            outputFileName = "StradaOS-${variant.versionName}.apk"
+            outputFileName = play ? "StradaOS-Play-${variant.versionName}.apk" : "StradaOS-${variant.versionName}.apk"
         }
     }
 }
@@ -106,5 +138,12 @@ def legacyJar = tasks.register('legacyRcJar', Jar) {
 tasks.named('preBuild') { dependsOn legacyJar }
 
 dependencies {
+    // P4: cobro de Google para los temas de pago, SOLO en la versión de Play (la de GitHub sigue sin librerías).
+    // Necesita -Pandroid.useAndroidX=true (lo pasan play.yml y regresion-play.yml).
+    if (play) {
+        implementation 'com.android.billingclient:billing:9.1.0'
+        // la librería trae kotlin-stdlib 1.8 y, por otra dependencia, kotlin-stdlib-jdk8 1.6 (clases repetidas): se alinean
+        implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    }
     implementation files(layout.buildDirectory.file('intermediates/hiddenapi/stradaos-legacy-rc.jar')).builtBy(legacyJar)
 }

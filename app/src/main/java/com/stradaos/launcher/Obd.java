@@ -45,17 +45,24 @@ public class Obd {
         float value = Float.NaN;
         int level = OK;
         long badSince;
-        final float[] hist = new float[120];
-        int histN;
         /** Cuántas lecturas van: la pantalla redibuja la tarjeta solo cuando cambia. */
         volatile long pushes;
         /** Hora (SystemClock.elapsedRealtime) de la última lectura: para no mostrar un dato viejo si el escáner se calla. */
         volatile long at;
-        /** Historial largo con la hora de cada lectura (~30 min con una lectura cada 0,7 s), para los gráficos grandes. */
-        static final int LONG = 2700;
+        /**
+         * Historial largo con la hora de cada lectura, para los gráficos grandes: guarda como mucho una cada 0,6 s
+         * (~30 min) aunque el escáner lea más rápido.
+         */
+        static final int LONG = 3000;
         private final float[] lv = new float[LONG];
         private final long[] lt = new long[LONG];
         private int lHead, lN;
+        private long lLast;
+        /** Historial corto con todas las lecturas (~4 min con la lectura agrupada), para los gráficos de 15 s y 1 min. */
+        static final int SHORT = 1200;
+        private final float[] sv = new float[SHORT];
+        private final long[] st = new long[SHORT];
+        private int sHead, sN;
 
         Sensor(String key, String label, String unit, int pid, boolean fast, float min, float max) {
             this.key = key; this.label = label; this.unit = unit; this.pid = pid; this.fast = fast; this.min = min; this.max = max;
@@ -83,32 +90,56 @@ public class Obd {
         void push(float v) {
             value = v;
             at = android.os.SystemClock.elapsedRealtime();
-            System.arraycopy(hist, 1, hist, 0, hist.length - 1);
-            hist[hist.length - 1] = v;
-            if (histN < hist.length) histN++;
             pushes++;
+            long now = System.currentTimeMillis();
             synchronized (this) {
+                sv[sHead] = v;
+                st[sHead] = now;
+                sHead = (sHead + 1) % SHORT;
+                if (sN < SHORT) sN++;
+                if (now - lLast < 600) return;
+                lLast = now;
                 lv[lHead] = v;
-                lt[lHead] = System.currentTimeMillis();
+                lt[lHead] = now;
                 lHead = (lHead + 1) % LONG;
                 if (lN < LONG) lN++;
             }
         }
 
-        /** Copia las lecturas desde «since» (de la más antigua a la más nueva). Devuelve cuántas copió. */
+        /**
+         * Copia las lecturas desde «since» (de la más antigua a la más nueva). Devuelve cuántas copió. Si el historial
+         * corto alcanza a cubrir todo el período usa ese (todas las lecturas); si no, el largo.
+         */
         synchronized int since(long since, float[] vo, long[] to) {
+            // el corto sirve si todavía no se llenó (tiene todo desde la conexión) o si su lectura más vieja ya alcanza
+            boolean shortOk = sN > 0 && (sN < SHORT || st[sHead] <= since);
+            float[] v = shortOk ? sv : lv;
+            long[] t = shortOk ? st : lt;
+            int size = shortOk ? SHORT : LONG, head = shortOk ? sHead : lHead, count = shortOk ? sN : lN;
             int n = 0;
-            for (int i = 0; i < lN; i++) {
-                int at = (lHead - lN + i + LONG) % LONG;
-                if (lt[at] < since) continue;
-                vo[n] = lv[at];
-                to[n] = lt[at];
+            for (int i = 0; i < count; i++) {
+                int at = (head - count + i + size) % size;
+                if (t[at] < since) continue;
+                vo[n] = v[at];
+                to[n] = t[at];
                 n++;
             }
             return n;
         }
 
-        synchronized void clearHistory() { lN = 0; lHead = 0; histN = 0; }
+        /** Valor de hace unos «ms» (la primera lectura del historial largo desde ese momento); NaN si no hay. */
+        synchronized float ago(long ms, long[] when) {
+            long from = System.currentTimeMillis() - ms;
+            for (int i = 0; i < lN; i++) {
+                int at = (lHead - lN + i + LONG) % LONG;
+                if (lt[at] < from) continue;
+                when[0] = lt[at];
+                return lv[at];
+            }
+            return Float.NaN;
+        }
+
+        synchronized void clearHistory() { lN = 0; lHead = 0; lLast = 0; sN = 0; sHead = 0; }
 
         /** Nivel del valor actual según los umbrales, sin esperar el hold. */
         int rawLevel() {
@@ -123,12 +154,30 @@ public class Obd {
             return OK;
         }
 
-        String text() {
-            if (!has()) return "—";
-            if (oneDecimal || "V".equals(unit) || pid == -2 || pid == -3) return String.format(I18n.num, "%.1f", value);
-            if (!Float.isNaN(abs1)) return String.format(I18n.num, "%+.0f", value);
-            return I18n.integer(Math.round(value));
+        /** true si es un dato calculado por StradaOS (consumo, consumo por hora, consumo promedio): no se le pide al auto. */
+        boolean calc() { return pid == -2 || pid == -3 || pid == -4; }
+
+        /** 2.52 (#115): la unidad que se ve (°F, mph, psi, mpg… según Ajustes); el valor se guarda siempre en métricas. */
+        String dunit() { return Units.unit(unit); }
+
+        /** Un valor de este dato (en métricas) pasado a la unidad que se ve. */
+        float disp(float v) { return Units.to(unit, v); }
+
+        /** Con un decimal (voltaje, consumo, psi, avance…). */
+        boolean decimals() { return oneDecimal || "V".equals(unit) || calc() || Units.oneDecimal(unit); }
+
+        String text() { return has() ? fmt(value) : "—"; }
+
+        /** Un valor (en métricas) como se ve, sin la unidad. */
+        String fmt(float v) {
+            float d = disp(v);
+            if (decimals()) return String.format(I18n.num, "%.1f", d);
+            if (!Float.isNaN(abs1)) return String.format(I18n.num, "%+.0f", d);
+            return I18n.integer(Math.round(d));
         }
+
+        /** «88 °C», «14,1 V», «mph»… o «—» sin dato. */
+        String full() { return has() ? text() + (dunit().length() > 0 ? " " + dunit() : "") : "—"; }
     }
 
     static final Sensor COOLANT = new Sensor("coolant", "Refrigerante", "°C", 0x05, true, 0, 130).high(100, 106).hold(3);
@@ -176,9 +225,19 @@ public class Obd {
     static final Sensor CONSUMPTION = new Sensor("consumption", "Consumo", "L/100 km", -2, true, 0, 30);
     /** Calculado en litros por hora; también se usa para el combustible del viaje. */
     static final Sensor FUEL_H = new Sensor("fuel_h", "Consumo por hora", "L/h", -3, true, 0, 40);
-    static final Sensor[] ALL = {COOLANT, VOLT, RPM, SPEED, LOAD, THROTTLE, INTAKE, FUEL, STFT, LTFT, MAF, MAP, CONSUMPTION, FUEL_H, OILT, AMBIENT, FUEL_RATE,
+    /**
+     * Odómetro del auto (PID A6, #52). Pocos autos lo entregan (sobre todo desde 2019); si lo hace, StradaOS usa ese
+     * kilometraje exacto para los mantenimientos. Cambia despacio: se lee cada ~15 s.
+     */
+    static final Sensor ODO = new Sensor("odo", "Odómetro", "km", 0xA6, false, 0, 2000000);
+    /**
+     * 2.52 (#105): consumo promedio del viaje, calculado con el consumo por hora y la distancia del escáner. El viaje
+     * empieza de nuevo si el auto estuvo apagado (sin datos) más de {@link #TRIP_GAP_MS}, o a mano desde Ajustes.
+     */
+    static final Sensor AVG = new Sensor("avg_cons", "Consumo promedio", "L/100 km", -4, true, 0, 30);
+    static final Sensor[] ALL = {COOLANT, VOLT, RPM, SPEED, LOAD, THROTTLE, INTAKE, FUEL, STFT, LTFT, MAF, MAP, CONSUMPTION, FUEL_H, AVG, OILT, AMBIENT, FUEL_RATE,
         TIMING, O2_1, O2_2, RUN_TIME, MIL_DIST, EGR, WARMUPS, CLEAR_DIST, BARO, CAT1, CAT2, ABS_LOAD, LAMBDA, THROTTLE_REL, THROTTLE_B, PEDAL_D, PEDAL_E,
-        THROTTLE_CMD, MIL_TIME, CLEAR_TIME, O2_TRIM_1, O2_TRIM_2};
+        THROTTLE_CMD, MIL_TIME, CLEAR_TIME, O2_TRIM_1, O2_TRIM_2, ODO};
 
     /** Todos los demás datos estándar que el auto entrega (PID → bytes), leídos de a poco para no frenar las alertas. */
     static final java.util.TreeMap<Integer, byte[]> extra = new java.util.TreeMap<Integer, byte[]>();
@@ -194,6 +253,7 @@ public class Obd {
     static void reloadPrefs(Context c) {
         SharedPreferences p = prefs(c);
         for (Sensor s : ALL) s.load(p);
+        Units.load(p);
     }
 
     /** Alerta activa o reciente, para la lista de la pantalla. */
@@ -236,7 +296,7 @@ public class Obd {
 
     private static final List<Listener> listeners = new ArrayList<Listener>();
     private static final Handler ui = new Handler(Looper.getMainLooper());
-    private static Thread thread;
+    private static volatile Thread thread;
     private static volatile boolean running, clearRequested, scanRequested;
     /** Último informe de «Escanear todo» y dónde se guardó. */
     static volatile String report, reportPath;
@@ -254,8 +314,13 @@ public class Obd {
     static void addListener(Listener l) { synchronized (listeners) { if (!listeners.contains(l)) listeners.add(l); } }
     static void removeListener(Listener l) { synchronized (listeners) { listeners.remove(l); } }
 
+    /** Hay un aviso a la pantalla esperando: con la lectura agrupada (~5 vueltas por segundo) no se encolan de más. */
+    private static final java.util.concurrent.atomic.AtomicBoolean posted = new java.util.concurrent.atomic.AtomicBoolean();
+
     private static void changed() {
+        if (!posted.compareAndSet(false, true)) return;     // ya va uno en camino: leerá los valores más nuevos
         ui.post(new Runnable() { public void run() {
+            posted.set(false);
             List<Listener> copy;
             synchronized (listeners) { copy = new ArrayList<Listener>(listeners); }
             for (Listener l : copy) try { l.onObd(); } catch (Throwable ignored) { }
@@ -263,6 +328,7 @@ public class Obd {
     }
 
     static void log(String m) {
+        try { android.util.Log.i("StradaOBD", m); } catch (Throwable ignored) { }
         synchronized (LOG) {
             LOG.add(new java.text.SimpleDateFormat("HH:mm:ss", Locale.US).format(new java.util.Date()) + " " + m);
             while (LOG.size() > 40) LOG.remove(0);
@@ -272,6 +338,140 @@ public class Obd {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("launcher", Context.MODE_PRIVATE); }
 
     static boolean running() { return running; }
+
+    // ── 2.54: reconectar solo ──
+    // Antes el monitor se encendía una sola vez, al abrir StradaOS. Si la pantalla dormía y despertaba, si la radio
+    // cerraba el servicio o si la conexión Bluetooth se quedaba colgada, había que entrar al menú y tocar «Reconectar».
+    // Main llama a nudge() al volver, al encenderse la pantalla, al encenderse el Bluetooth y cada minuto.
+
+    /** Número del ciclo actual: cada arranque usa uno nuevo y el ciclo anterior se apaga solo al ver que ya no es el suyo. */
+    private static volatile int gen;
+    /** Última señal de vida del ciclo (elapsedRealtime): cada consulta, cada vuelta y cada intento de conexión. */
+    private static volatile long beat;
+    /** La misma señal en uptimeMillis, que no corre con la pantalla en reposo: un reposo largo no parece un ciclo colgado. */
+    private static volatile long beatUp;
+    /** Sin señales de vida por este tiempo, el ciclo está colgado. Ningún paso normal pasa de 30 s sin darlas. */
+    static final long STUCK_MS = 45000;
+    /** Límite de un intento de conexión Bluetooth: BluetoothSocket.connect() no trae uno y a veces no vuelve nunca. */
+    static final long BT_LIMIT_MS = 20000;
+    private static final Object WAIT = new Object();
+    private static boolean waiting, woken;
+    private static long waitFrom, wokenAt;
+    /** Ciclos vivos, contando los colgados: con más de {@link #MAX_LOOPS} no se abren más (no se llena la memoria de hilos). */
+    private static final java.util.concurrent.atomic.AtomicInteger loops = new java.util.concurrent.atomic.AtomicInteger();
+    private static final int MAX_LOOPS = 4;
+    private static Handler aux;
+
+    private static boolean alive(int g) { return running && g == gen; }
+
+    /** El ciclo actual sigue trabajando (los colgados de antes no cuentan). */
+    static void beat() { if (Thread.currentThread() == thread) beatNow(); }
+
+    private static void beatNow() {
+        beat = android.os.SystemClock.elapsedRealtime();
+        beatUp = android.os.SystemClock.uptimeMillis();
+    }
+
+    /** Reloj de los límites de tiempo. Lo que pueda tardar va en {@link #aside}. */
+    static synchronized Handler aux() {
+        if (aux == null) {
+            android.os.HandlerThread t = new android.os.HandlerThread("StradaOBDAux");
+            t.setDaemon(true);
+            t.start();
+            aux = new Handler(t.getLooper());
+        }
+        return aux;
+    }
+
+    /** Algo que puede tardar o no volver nunca (cerrar un Bluetooth colgado), en su propio hilo. */
+    static void aside(Runnable r) {
+        Thread t = new Thread(null, r, "StradaOBDCierre", 256 * 1024);
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Se cumple cuando la conexión anterior terminó de cerrarse: el ciclo nuevo la espera antes de conectar otra vez. */
+    private static volatile java.util.concurrent.CountDownLatch closing;
+
+    /** Cierra la conexión sin hacer esperar a la pantalla (cerrar un Bluetooth colgado la trababa). */
+    private static void closeLater(final Elm e) {
+        if (e == null) return;
+        final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+        closing = l;
+        aside(new Runnable() { public void run() { try { e.close(); } finally { l.countDown(); } } });
+    }
+
+    /**
+     * Revisa que el monitor encendido siga vivo: si está colgado lo reinicia y, con «wake», si estaba esperando para
+     * volver a intentar, lo intenta ya. No hace nada si está leyendo bien o en medio de una conexión.
+     */
+    static synchronized void nudge(String why, boolean wake) {
+        if (!running) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        // con «wake» también cuenta el reposo: al despertar después de un rato la conexión vieja ya no sirve, y así no hay
+        // que esperar a que falle
+        if (android.os.SystemClock.uptimeMillis() - beatUp > STUCK_MS || (wake && now - beat > STUCK_MS)) {
+            if (loops.get() >= MAX_LOOPS) { log("conexión colgada (" + why + "): ya hay " + loops.get() + " intentos sin cerrar"); beatNow(); return; }
+            log("sin señales del escáner hace " + (now - beat) / 1000 + " s: se reinicia (" + why + ")");
+            Thread old = thread;
+            gen++;                   // primero deja de ser el ciclo actual: que no anuncie «se perdió la conexión» al cerrarlo
+            closeLater(elm);
+            launch();
+            if (old != null) old.interrupt();
+            return;
+        }
+        if (!wake) return;
+        synchronized (WAIT) {
+            // como mucho una vez cada 10 s: conectar con el escáner también produce el aviso «Bluetooth conectado»
+            if (!waiting || now - waitFrom < 1500 || (wokenAt > 0 && now - wokenAt < 10000)) return;
+            wokenAt = now;
+            woken = true;
+            WAIT.notifyAll();
+        }
+        log("se intenta ya (" + why + ")");
+    }
+
+    /**
+     * Se cuida solo mientras está encendido, aunque solo quede vivo el servicio (StradaOS cerrada): antes de esto una
+     * conexión colgada esperaba a la revisión de cada minuto de Main (hasta 105 s en total).
+     */
+    private static final Runnable watch = new Runnable() { public void run() {
+        if (!running) return;
+        nudge("vigilancia", false);
+        ui.postDelayed(this, 15000);
+    } };
+
+    /** Espera antes del siguiente intento; true si la cortó nudge(). */
+    private static boolean pause(long ms) {
+        synchronized (WAIT) {
+            waiting = true;
+            woken = false;
+            waitFrom = android.os.SystemClock.elapsedRealtime();
+            try {
+                long left;
+                while (!woken && (left = ms - (android.os.SystemClock.elapsedRealtime() - waitFrom)) > 0) WAIT.wait(left);
+            } catch (InterruptedException ignored) { }
+            waiting = false;
+            return woken;
+        }
+    }
+
+    /** Pone a andar un ciclo nuevo. Se llama con el candado de la clase. */
+    private static void launch() {
+        final int g = ++gen;
+        beatNow();
+        // 2.41: pila propia de 512 KB. En Android 4.x los hilos nacen con una pila muy chica y la regresión en 4.2 vio
+        // una vez «double-overflow of stack» en este hilo al volver a la demo (cierre de la app); no cambia nada más.
+        thread = new Thread(null, new Runnable() { public void run() {
+            loops.incrementAndGet();
+            try { loop(g); } finally { loops.decrementAndGet(); }
+        } }, "StradaOBD", 512 * 1024);
+        thread.start();
+    }
+
+    // Solo para la regresión (StradaOS Prueba): el próximo intento de conexión se queda colgado, como un Bluetooth trabado.
+    static volatile boolean testHang;
+    static void testBeat(long ms) { beatNow(); beat -= ms; beatUp -= ms; }
 
     static synchronized void start(Context c) {
         if (running) return;
@@ -283,17 +483,21 @@ public class Obd {
         synchronized (extra) { extra.clear(); }
         status01 = null; freeze = null; freezeCode = null; freezeDone = false;
         reloadPrefs(app);
+        tripLoad();
         initVoice();
-        thread = new Thread(new Runnable() { public void run() { loop(); } }, "StradaOBD");
-        thread.start();
+        wasLive = false;
+        launch();
+        ui.removeCallbacks(watch);
+        ui.postDelayed(watch, 15000);
     }
 
     static synchronized void stop() {
         running = false;
+        ui.removeCallbacks(watch);
+        if (android.os.Build.VERSION.SDK_INT >= 21 && app != null) try { WifiNet.release(app); } catch (Throwable ignored) { }
         if (thread != null) thread.interrupt();
         thread = null;
-        Elm e = elm;
-        if (e != null) e.close();
+        closeLater(elm);
         status = OFF;
         statusMsg = "";
         changed();
@@ -362,32 +566,73 @@ public class Obd {
     /** Borrar los códigos guardados: lo hace el hilo en la siguiente vuelta. */
     static void requestClear() { clearRequested = true; }
 
-    private static void loop() {
+    /** Ya se avisó «Escáner conectado» (queda fuera del ciclo: un reinicio por conexión colgada no repite el aviso). */
+    private static volatile boolean wasLive;
+
+    private static void loop(int g) {
         String addr = prefs(app).getString("obd_addr", "demo");
-        int fails = 0;
-        boolean wasLive = false;
-        while (running) {
+        int fails = 0, resetFails = 0, quickDrops = 0;
+        java.util.concurrent.CountDownLatch before = closing;
+        if (before != null) try { before.await(3, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+        long liveAt = 0;
+        // 2.52 (#137): con un escáner Wi-Fi se le pide a Android que no suelte su red (no tiene internet)
+        if (addr.startsWith("tcp:") && android.os.Build.VERSION.SDK_INT >= 21) try { WifiNet.hold(app); } catch (Throwable ignored) { }
+        while (alive(g)) {
+            beat();
             status = CONNECTING;
             statusMsg = "Conectando con el escáner…";
             changed();
-            elm = new Elm();
+            final Elm elm = new Elm();      // el de este ciclo: uno viejo no debe cerrar el del nuevo
+            Obd.elm = elm;
             elm.protocol(prefs(app).getString("obd_protocol", "auto"));
+            elm.noReset = addr.equals(prefs(app).getString("obd_noreset", ""));
             try {
                 elm.open(addr);
+                if (!alive(g)) break;       // se conectó tarde: ya hay otro ciclo
                 adapterInfo = elm.version + " · " + elm.protocol;
                 log("conectado: " + adapterInfo);
+                addrNow = addr;
+                groupFails = 0;
+                groupTimeouts = 0;
+                // lectura agrupada: apagada a mano (Avanzado) o recordada como no entendida por este escáner (#77)
+                if (elm.multi && !prefs(app).getBoolean("obd_multi", true)) {
+                    elm.multi = false;
+                    log("lectura de a un dato (elegida en Avanzado)");
+                } else if (elm.multi && addr.equals(prefs(app).getString("obd_multi_bad", ""))) {
+                    elm.multi = false;
+                    log("lectura de a un dato: este escáner no entiende varios datos por consulta");
+                }
                 status = LIVE;
                 statusMsg = "Conectado";
                 fails = 0;
+                resetFails = 0;
                 if (!wasLive) say("obd", OK, I18n.t("Escáner conectado. Vigilando el motor."));
                 wasLive = true;
+                liveAt = android.os.SystemClock.elapsedRealtime();
                 changed();
                 try { vin = elm.vin(); } catch (Throwable ignored) { }
-                poll();
+                poll(g);
             } catch (Throwable t) {
-                if (!running) break;
-                log("error: " + t.getMessage());
+                if (!alive(g)) break;
+                log("error: " + t.getMessage() + (elm.step.length() > 0 ? " (paso: " + elm.step + ")" : ""));
                 fails++;
+                // 2.52 (#137): escáneres que se cortan siempre en el mismo punto. Se recuerda para este escáner y la
+                // próxima conexión lo evita (antes se conectaba y se desconectaba sin parar):
+                // 1) se cortó en una consulta de varios datos antes de 90 s de conectado → de ahí en adelante, de a un dato
+                // 2) se cortó dos veces en menos de 90 s de lectura agrupada → lo mismo
+                // 3) se cortó dos veces seguidas en el reinicio ATZ → se conecta sin reiniciarlo (ATD)
+                // (un corte después de un buen rato, como al desenchufar el escáner, no cuenta)
+                boolean quick = liveAt > 0 && android.os.SystemClock.elapsedRealtime() - liveAt < 90000;
+                if (elm.multi && quick && !"demo".equals(addr) && (elm.groupDied || ++quickDrops >= 2)) {
+                    prefs(app).edit().putString("obd_multi_bad", addr).apply();
+                    log("el escáner se corta con varios datos por consulta: se leerán de a uno (queda recordado)");
+                    quickDrops = 0;
+                }
+                if (!wasLive && "ATZ".equals(elm.step) && !elm.noReset && ++resetFails >= 2) {
+                    prefs(app).edit().putString("obd_noreset", addr).apply();
+                    log("el escáner se corta al reiniciarlo (ATZ): se conectará sin reiniciarlo (queda recordado)");
+                }
+                liveAt = 0;
                 status = wasLive ? ERROR : fails > 1 ? ERROR : CONNECTING;
                 statusMsg = t.getMessage() != null ? t.getMessage() : t.toString();
                 if (wasLive) {
@@ -398,20 +643,26 @@ public class Obd {
             } finally {
                 elm.close();
             }
-            sleep(fails > 6 ? 15000 : 5000);
+            if (!alive(g)) break;
+            beat();
+            if (pause(fails > 6 ? 15000 : 5000)) fails = Math.min(fails, 1);   // avisaron que algo cambió: otra vez cada 5 s
         }
     }
 
-    private static void poll() throws java.io.IOException {
+    private static void poll(int g) throws java.io.IOException {
         int round = 0, empty = 0;
         lastDtcCheck = 0;
-        while (running) {
+        while (alive(g)) {
+            beat();
             long t0 = System.currentTimeMillis();
             if (scanRequested) { scanRequested = false; doScan(); }
             if (freezeRequested) { freezeRequested = false; readFreeze(); }
             int got = 0;
-            for (Sensor s : ALL) {
+            boolean grouped = elm.multi;
+            if (grouped) got = readGrouped(round);
+            else for (Sensor s : ALL) {
                 if (!s.fast && round % 4 != 0) continue;
+                if (s == ODO && round % 20 != 0) continue;
                 Float v = read(s);
                 if (v != null) { s.push(v); got++; }
             }
@@ -421,9 +672,14 @@ public class Obd {
                 FUEL_H.push(lph);
                 if (SPEED.has() && SPEED.value > 3)
                     CONSUMPTION.push(Math.min(99, lph / SPEED.value * 100f));
+                tripFuel(lph);
             }
-            // de a dos por vuelta, el resto de los datos que el auto entrega (para «Todos los datos»)
-            readExtra(round);
+            // de a dos por vuelta, el resto de los datos que el auto entrega (para «Todos los datos»); con la lectura
+            // agrupada, de a seis una de cada cuatro vueltas
+            if (!grouped) readExtra(round);
+            else if (round % 4 == 0) readExtraGrouped();
+            trackDistance();
+            tripUpdate();
             round++;
             if (got <= 1) {                       // solo responde el voltaje: contacto apagado
                 if (++empty == 3) { status = WAITING; statusMsg = "Esperando al auto (¿contacto apagado?)"; changed(); }
@@ -442,8 +698,239 @@ public class Obd {
             }
             if (System.currentTimeMillis() - lastDtcCheck > 30000) checkDtcs();
             changed();
-            sleep(Math.max(50, 700 - (System.currentTimeMillis() - t0)));
+            sleep(Math.max(grouped ? 20 : 50, (grouped ? GROUPED_ROUND_MS : 700) - (System.currentTimeMillis() - t0)));
         }
+    }
+
+    // ── distancia recorrida con la velocidad del escáner (#52) ──
+    private static long distAt;
+    private static float distV;
+    private static double distPending;
+    private static final Object DIST = new Object();
+
+    /**
+     * 2.47.2 (#120): hasta cuántos ms entre dos lecturas de velocidad se siguen sumando con el escáner. Antes eran 3 s y
+     * con escáneres lentos (lectura de a un dato, la vuelta larga cada 4, la revisión de códigos cada 30 s) se perdían
+     * tramos enteros: el kilometraje quedaba corto. Main.obdDistOn() usa el mismo plazo, así que pasado este tiempo
+     * sin velocidad la distancia la vuelve a poner el GPS (sin contar dos veces).
+     */
+    static final long DIST_GAP_MS = 15000;
+
+    /**
+     * Suma lo recorrido entre dos lecturas de velocidad (promedio de las dos por el tiempo). Si pasó más de
+     * {@link #DIST_GAP_MS} (escáner callado, reconexión) solo se cuentan esos primeros segundos a la última velocidad:
+     * desde ahí el tramo lo suma el GPS. La pantalla se lo lleva con {@link #takeDistance()}.
+     */
+    private static void trackDistance() {
+        long at = SPEED.at;
+        if (at == 0 || at == distAt) return;
+        float v = SPEED.value;
+        if (distAt != 0) {
+            float dt = (at - distAt) / 1000f, max = DIST_GAP_MS / 1000f;
+            if (dt > 0 && v >= 0 && v < 300 && distV >= 0 && distV < 300) synchronized (DIST) {
+                double m = dt <= max ? (distV + v) / 2f * dt / 3.6f : distV * max / 3.6f;
+                distPending += m;
+                synchronized (TRIP) { tripTouch(); tripKm += m / 1000.0; }
+            }
+        }
+        distAt = at;
+        distV = v;
+    }
+
+    // ── 2.52 (#105): consumo promedio del viaje ──
+    /** Sin datos del auto más de este tiempo (auto apagado), el viaje siguiente empieza de cero. */
+    static final long TRIP_GAP_MS = 30 * 60000L;
+    private static final Object TRIP = new Object();
+    private static double tripL, tripKm;
+    private static long tripFuelAt, tripLast, tripSaved;
+
+    /** El viaje que iba (si el auto se apagó hace menos de {@link #TRIP_GAP_MS}, sigue; si no, empieza de cero). */
+    private static void tripLoad() {
+        synchronized (TRIP) {
+            SharedPreferences p = prefs(app);
+            long t = p.getLong("obd_trip_t", 0), now = System.currentTimeMillis();
+            boolean keep = t > 0 && now - t >= 0 && now - t < TRIP_GAP_MS;
+            tripL = keep ? p.getFloat("obd_trip_l", 0) : 0;
+            tripKm = keep ? p.getFloat("obd_trip_km", 0) : 0;
+            tripLast = keep ? t : 0;
+            tripFuelAt = 0;
+            tripSaved = android.os.SystemClock.elapsedRealtime();
+        }
+    }
+
+    /** Llegó un dato del viaje: si el auto estuvo apagado mucho rato, el viaje empieza de nuevo. Dentro de TRIP. */
+    private static void tripTouch() {
+        long now = System.currentTimeMillis();
+        if (tripLast > 0 && (now - tripLast > TRIP_GAP_MS || now < tripLast)) {
+            tripL = 0; tripKm = 0; tripFuelAt = 0;
+            AVG.value = Float.NaN;
+            AVG.clearHistory();
+            log("viaje nuevo: el consumo promedio empieza de cero");
+        }
+        tripLast = now;
+    }
+
+    /** Suma lo que gastó el motor desde la vuelta anterior (litros por hora × tiempo; huecos de más de 5 s no cuentan). */
+    private static void tripFuel(float lph) {
+        if (lph < 0 || lph > 100) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        synchronized (TRIP) {
+            tripTouch();
+            if (tripFuelAt > 0) {
+                float dt = (now - tripFuelAt) / 1000f;
+                if (dt > 0 && dt <= 5) tripL += lph * dt / 3600f;
+            }
+            tripFuelAt = now;
+        }
+    }
+
+    /** Pone el promedio al día (desde 300 m recorridos) y lo guarda cada 20 s por si la pantalla se apaga. */
+    private static void tripUpdate() {
+        synchronized (TRIP) {
+            if (tripKm >= 0.3 && tripL > 0) AVG.push((float) Math.min(99, tripL / tripKm * 100.0));
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - tripSaved > 20000 && tripLast > 0 && app != null) {
+                tripSaved = now;
+                prefs(app).edit().putFloat("obd_trip_l", (float) tripL).putFloat("obd_trip_km", (float) tripKm)
+                    .putLong("obd_trip_t", tripLast).apply();
+            }
+        }
+    }
+
+    /** Kilómetros del viaje (para Ajustes). */
+    static double tripKm() { synchronized (TRIP) { return tripKm; } }
+
+    /** «Reiniciar el promedio» (Ajustes). */
+    static void tripReset(Context c) {
+        synchronized (TRIP) {
+            tripL = 0; tripKm = 0; tripFuelAt = 0; tripLast = 0;
+            AVG.value = Float.NaN;
+            AVG.clearHistory();
+            AVG.pushes++;
+            prefs(c).edit().remove("obd_trip_l").remove("obd_trip_km").remove("obd_trip_t").apply();
+        }
+        changed();
+    }
+
+    /** Metros recorridos según el escáner desde la última vez que se pidieron. */
+    static double takeDistance() {
+        synchronized (DIST) { double d = distPending; distPending = 0; return d; }
+    }
+
+    /** Vuelta mínima con la lectura agrupada: el escáner da ~5 vueltas por segundo; esto solo evita saturar uno muy rápido. */
+    static final int GROUPED_ROUND_MS = 100;
+    /**
+     * Con la lectura agrupada también van en cada vuelta: la mezcla corta, la sonda O2 delantera y el pedal. Son los que
+     * cambian en menos de un segundo y los que distinguen una falta de combustible de una desaceleración.
+     */
+    private static final Sensor[] QUICK = {STFT, O2_1, PEDAL_D};
+    private static int slowAt, groupFails, groupTimeouts;
+    /** Dirección del escáner de la conexión actual (para recordar si no entiende la lectura agrupada). */
+    private static String addrNow = "";
+
+    private static boolean quick(Sensor s) {
+        if (s.fast) return true;
+        for (Sensor q : QUICK) if (q == s) return true;
+        return false;
+    }
+
+    /** PID que se le pide al auto para este dato (el voltaje, el del computador si lo entrega); -1 si no se pide agrupado. */
+    private static int groupPid(Sensor s) {
+        int pid = s.pid == -1 && elm.supports(0x42) ? 0x42 : s.pid;
+        return pid > 0 && elm.supports(pid) && Elm.groupable(pid) ? pid : -1;
+    }
+
+    /**
+     * Una vuelta con la lectura agrupada: los datos rápidos (y los de {@link #QUICK}) en consultas de 6 PIDs y, de los
+     * lentos, el siguiente grupo de 6 (cada uno se lee cada ~4 vueltas, casi 1 s). Si una consulta no trae nada, ese
+     * grupo se lee de a un PID; si fallan 5 seguidas, el escáner no entiende la consulta agrupada y se vuelve a la de
+     * siempre.
+     */
+    private static int readGrouped(int round) throws java.io.IOException {
+        List<Sensor> fast = new ArrayList<Sensor>(), slow = new ArrayList<Sensor>();
+        int got = 0;
+        for (Sensor s : ALL) {
+            if (s.calc()) continue;
+            if (s == ODO) {                       // no se agrupa (PID A6) y cambia despacio: cada ~40 vueltas
+                if (round % 40 == 0) { Float v = read(s); if (v != null) { s.push(v); got++; } }
+                continue;
+            }
+            if (groupPid(s) < 0) {
+                // los que no se pueden agrupar (el voltaje del escáner, PIDs sin largo conocido) van sueltos
+                if (quick(s) || round % 4 == 0) { Float v = read(s); if (v != null) { s.push(v); got++; } }
+            } else (quick(s) ? fast : slow).add(s);
+        }
+        for (int i = 0; i < fast.size(); i += 6) got += readGroup(fast.subList(i, Math.min(fast.size(), i + 6)));
+        if (!slow.isEmpty()) {
+            List<Sensor> next = new ArrayList<Sensor>();
+            for (int k = 0; k < Math.min(6, slow.size()); k++) next.add(slow.get((slowAt + k) % slow.size()));
+            slowAt = (slowAt + next.size()) % slow.size();
+            got += readGroup(next);
+        }
+        return got;
+    }
+
+    private static int readGroup(List<Sensor> group) throws java.io.IOException {
+        int[] pids = new int[group.size()];
+        for (int i = 0; i < pids.length; i++) pids[i] = groupPid(group.get(i));
+        java.util.Map<Integer, byte[]> r = elm.pids(pids);
+        if (r.isEmpty() && elm.lastSilent) return 0;      // contacto apagado: no es culpa de la consulta agrupada
+        if (r.isEmpty()) {
+            boolean timeout = elm.lastTimeout;
+            int got = 0;
+            for (Sensor s : group) { Float v = read(s); if (v != null) { s.push(v); got++; } }
+            // #77: la consulta agrupada se quedó sin respuesta, pero los mismos datos de a uno sí llegan → es el escáner
+            // el que no la entiende. A la segunda vez se deja (y se recuerda para este escáner). Si de a uno tampoco
+            // llega nada, el auto está callado (contacto apagado) y no se cuenta
+            if (timeout && got > 0 && ++groupTimeouts >= 2 && elm.multi) {
+                elm.multi = false;
+                prefs(app).edit().putString("obd_multi_bad", addrNow).apply();
+                log("el escáner se queda callado con varios datos por consulta: se leen de a uno (queda recordado)");
+            } else if (!timeout && ++groupFails >= 5 && elm.multi) {
+                elm.multi = false;
+                log("el escáner no entiende varios datos por consulta: se leen de a uno");
+            }
+            return got;
+        }
+        groupFails = 0;
+        groupTimeouts = 0;
+        // si el escáner cortó la respuesta (el número de tramas no le calzó), se deja de indicar
+        if (r.size() < pids.length && elm.counted) {
+            elm.counted = false;
+            log("respuesta incompleta: se deja de indicar el número de tramas");
+        }
+        int got = 0;
+        for (int i = 0; i < pids.length; i++) {
+            byte[] b = r.get(pids[i]);
+            Float v = b != null ? decode(pids[i], b) : null;
+            if (v != null) { group.get(i).push(v); got++; }
+        }
+        return got;
+    }
+
+    /** Los demás datos estándar que el auto entrega (para «Todos los datos»), de a seis. */
+    private static void readExtraGrouped() throws java.io.IOException {
+        List<Integer> todo = new ArrayList<Integer>();
+        for (int pid = 2; pid <= 0xE0; pid++) {
+            if (pid % 0x20 == 0 || !elm.supports(pid)) continue;
+            boolean known = false;
+            for (Sensor s : ALL) if (s.pid == pid) known = true;
+            if (!known) todo.add(pid);
+        }
+        if (todo.isEmpty()) return;
+        List<Integer> group = new ArrayList<Integer>();
+        for (int i = 0; i < todo.size() && group.size() < 6; i++) {
+            int pid = todo.get(extraAt++ % todo.size());
+            if (group.contains(pid)) break;
+            if (Elm.groupable(pid)) group.add(pid);
+            else { byte[] b = elm.pid(pid); if (b != null) synchronized (extra) { extra.put(pid, b); } }
+        }
+        if (group.isEmpty()) return;
+        int[] pids = new int[group.size()];
+        for (int i = 0; i < pids.length; i++) pids[i] = group.get(i);
+        java.util.Map<Integer, byte[]> r = elm.pids(pids);
+        if (r.isEmpty()) for (int pid : pids) { byte[] b = elm.pid(pid); if (b != null) r.put(pid, b); }
+        synchronized (extra) { extra.putAll(r); }
     }
 
     private static int extraAt;
@@ -485,7 +972,7 @@ public class Obd {
     }
 
     private static Float read(Sensor s) throws java.io.IOException {
-        if (s.pid == -2 || s.pid == -3) return null;          // calculados, no se le piden al auto
+        if (s.calc()) return null;                            // calculados, no se le piden al auto
         if (s.pid < 0) {
             // voltaje: el que mide el computador del motor (PID 42) si lo entrega; el del escáner (ATRV) solo si no.
             // Los ELM327 clon suelen medir casi 1 V de menos (Kia Sorento: ATRV 11,3 V con el computador en 12,2 V).
@@ -497,28 +984,11 @@ public class Obd {
             try { return Float.parseFloat(r); } catch (Throwable e) { return null; }
         }
         if (!elm.supports(s.pid)) return null;
-        byte[] b = elm.pid(s.pid);
-        if (b == null || b.length == 0) return null;
-        int a = b[0] & 0xFF, c = b.length > 1 ? b[1] & 0xFF : 0;
-        switch (s.pid) {
-            case 0x04: case 0x11: case 0x2E: case 0x2F: case 0x45: case 0x47: case 0x49: case 0x4A: case 0x4C:
-                return a * 100f / 255f;
-            case 0x43: return (a * 256 + c) * 100f / 255f;
-            case 0x05: case 0x0F: case 0x46: case 0x5C: return a - 40f;
-            case 0x06: case 0x07: case 0x55: case 0x56: return (a - 128) * 100f / 128f;
-            case 0x0B: case 0x30: case 0x33: return (float) a;
-            case 0x0C: return (a * 256 + c) / 4f;
-            case 0x0D: return (float) a;
-            case 0x0E: return a / 2f - 64f;
-            case 0x10: return (a * 256 + c) / 100f;
-            case 0x14: case 0x15: return a / 200f;
-            case 0x1F: case 0x21: case 0x31: case 0x4D: case 0x4E: return (float) (a * 256 + c);
-            case 0x3C: case 0x3E: return (a * 256 + c) / 10f - 40f;
-            case 0x44: return (a * 256 + c) / 32768f;
-            case 0x5E: return (a * 256 + c) / 20f;
-            default: return null;
-        }
+        return decode(s.pid, elm.pid(s.pid));
     }
+
+    /** Valor de un PID del modo 01 a partir de sus bytes de datos (ver {@link Elm#value}). */
+    static Float decode(int pid, byte[] b) { return Elm.value(pid, b); }
 
     /** Decide las alertas con los valores actuales. */
     private static void evaluate() {
@@ -540,18 +1010,20 @@ public class Obd {
             if (a != null) synchronized (alerts) { a.label = s.label; }
         }
         // subida rápida del refrigerante: avisa antes de llegar al límite (cuestas largas, ventilador que no prende)
-        if (COOLANT.histN > 80) {
-            float rise = COOLANT.value - COOLANT.hist[COOLANT.hist.length - 80];   // ~1 minuto atrás
-            float perMin = rise * 60f / (80 * 0.7f);
-            if (perMin >= 4 && COOLANT.value >= 95 && COOLANT.level == OK && prefs(app).getBoolean("obd_alert_coolant_rise", true))
-                raise("coolant_rise", WARN, "El refrigerante sube rápido: " + I18n.integer(Math.round(COOLANT.value)) + " °C",
+        long[] when = new long[1];
+        float before = COOLANT.ago(60000, when);                  // ~1 minuto atrás, con su hora real
+        if (!Float.isNaN(before) && now - when[0] > 45000) {
+            float perMin = (COOLANT.value - before) * 60000f / (now - when[0]);
+            // desde 99 °C: el Sorento sano, detenido, sube de 90 a 96 °C a ~5 °C/min hasta que entra el ventilador
+            if (perMin >= 4 && COOLANT.value >= 99 && COOLANT.level == OK && prefs(app).getBoolean("obd_alert_coolant_rise", true))
+                raise("coolant_rise", WARN, "El refrigerante sube rápido: " + COOLANT.full(),
                     "Baja la exigencia: usa una marcha más baja, apaga el aire acondicionado y vigila que el electroventilador encienda.");
         }
     }
 
     /** Título de la alerta, en español (se traduce al mostrarlo). */
     private static String title(Sensor s, int lvl) {
-        String v = s.text() + " " + s.unit;
+        String v = s.full();
         if (s == COOLANT) return (lvl == CRIT ? "Motor sobrecalentado: " : "Refrigerante alto: ") + v;
         if (s == VOLT) return (s.value >= s.hi1 ? "Voltaje alto: " : "Voltaje bajo: ") + v;
         if (s == RPM) return "RPM muy altas: " + I18n.integer(Math.round(s.value));

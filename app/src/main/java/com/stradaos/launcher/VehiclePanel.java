@@ -354,7 +354,7 @@ class VehiclePanel extends FrameLayout implements Obd.Listener {
         for (int i = 0; i < minis.getChildCount(); i++) {
             TextView val = (TextView) ((LinearLayout) minis.getChildAt(i)).getChildAt(1);
             Obd.Sensor s = (Obd.Sensor) val.getTag();
-            String t = s.has() ? s.text() + " " + s.unit : "—";
+            String t = s.full();
             if (!t.contentEquals(val.getText())) val.setText(t);
             val.setTextColor(s.level == Obd.CRIT ? ObdDialogs.DANGER : s.level == Obd.WARN ? ObdDialogs.AMBER : Main.TEXT);
         }
@@ -532,7 +532,7 @@ class VehiclePanel extends FrameLayout implements Obd.Listener {
             txt.setTypeface(Typeface.DEFAULT);
             txt.setColor(Main.MUTED);
             txt.setTextSize(px(12) * Main.FONT);
-            c.drawText(s.unit, w / 2, h / 2 + px(28), txt);
+            c.drawText(s.dunit(), w / 2, h / 2 + px(28), txt);
         }
     }
 

@@ -1,0 +1,1 @@
+Datos del motor en la barra de arriba: hasta 4 en vivo (batería, refrigerante, consumo instantáneo y promedio del viaje, RPM y más), en cualquier tema, con un botón para mostrarlos u ocultarlos. Unidades imperiales en el escáner (°F, mph, psi, mpg). Arreglo para escáneres Wi-Fi que se conectaban y desconectaban sin parar.

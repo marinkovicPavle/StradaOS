@@ -1,0 +1,15 @@
+# Servicio de códigos de la prueba de temas (2.51). Lo instala .github/workflows/worker.yml:
+# crea (o encuentra) el KV «stradaos-pruebas», pone su id en lugar de KV_ID y sube TRIAL_KEY como secreto.
+name = "stradaos-pruebas"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+THEMES = "faro,carbono,cards,cockpit,mirage,cristal"
+MINUTES = "30"
+HOURS = "20"
+
+[[kv_namespaces]]
+binding = "PRUEBAS"
+id = "KV_ID"

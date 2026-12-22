@@ -93,7 +93,7 @@ Quitar la foto	Fotó eltávolítása
 Elegir foto	Fotó választása
 Foto del vehículo	Jármű fotója
 ¿De dónde sacamos la foto?	Honnan vegyük a fotót?
-Consejo: usa una foto del carro de lado o de frente con fondo liso (blanco, gris o cielo). El fondo se quita solo.	Tipp: használj oldalról vagy elölről készült fotót az autóról, egyszínű háttérrel (fehér, szürke vagy ég). A háttér automatikusan eltávolításra kerül.
+Consejo: usa una foto del carro de lado o de frente. Se usa tal cual, así que se ve mejor recortada (PNG sin fondo) o con un fondo liso.	Tipp: használj oldalról vagy elölről készült fotót az autóról. Úgy kerül felhasználásra, ahogy van, ezért kivágva (háttér nélküli PNG) vagy egyszínű háttérrel mutat a legjobban.
 Memoria / USB	Tárhely / USB
 Galería	Galéria
 Elige la foto	Válaszd ki a fotót
@@ -1322,7 +1322,7 @@ Este equipo no tiene Bluetooth	Ennek az eszköznek nincs Bluetooth-a
 No se pudo conectar	Nem sikerült csatlakozni
 Motor sobrecalentado: {}	A motor túlmelegedett: {}
 Refrigerante alto: {}	Magas hűtőfolyadék-hőmérséklet: {}
-El refrigerante sube rápido: {} °C	A hűtőfolyadék gyorsan melegszik: {} °C
+El refrigerante sube rápido: {}	A hűtőfolyadék gyorsan melegszik: {}
 Voltaje alto: {}	Magas feszültség: {}
 Voltaje bajo: {}	Alacsony feszültség: {}
 RPM muy altas: {}	Nagyon magas fordulatszám: {}
@@ -1826,3 +1826,610 @@ leída: «{}» — {} · {}/{} s · {}	beolvasva: «{}» — {} · {}/{} mp · {
 sonando	szól
 en pausa	szünetel
 estado ?	állapot ?
+Gris magnético	Mágneses szürke
+Blanco perla	Gyöngyház fehér
+Negro profundo	Mélyfekete
+Gris platino	Platinaszürke
+Grafito	Grafit
+Rojo carrera	Versenypiros
+Azul ártico	Sarkvidéki kék
+Beige moderno	Modern bézs
+Próximo mantenimiento	Következő karbantartás
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	A Carbono téma autója felülnézetből. Az autón hosszan nyomva is megváltoztathatod.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Letisztult kártyák texturált karbon háttéren, alulról jövő lágy fénnyel (világos módban gyöngyszürke). A járműved nagyban a sebességmérővel és a két legközelebbi karbantartással, a térkép a lejátszóval és az időjárással felette, és egy kapszula alakú alkalmazássáv.
+# cuentarrevoluciones junto al velocímetro (Tach)
+Revoluciones junto al velocímetro	Fordulatszám a sebességmérő mellett
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Kis fordulatszámmérő mellette, az OBD-szkenner fordulatszámával (csak amíg csatlakoztatva van)
+# kilometraje con el escáner OBD (#52)
+Odómetro	Kilométeróra
+Kilometraje del auto (escáner OBD)	Az autó futásteljesítménye (OBD-szkenner)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Az autó kilométeróra-állása {}, és esedékes az olajcsere ({} gyakorisággal).
+# video en lugar del mapa (VideoCard)
+En la tarjeta del centro	A középső kártyán
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Térkép és videó: húzd el a kártyát, hogy a térképről a memória és az USB-meghajtók videóira válts
+Mapa y video	Térkép és videó
+Carpeta de videos	Videómappa
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Koppints a választáshoz. Ha nem választasz, a teljes memóriában és a pendrive-okon keres
+Todas	Összes
+Video en movimiento	Videó menet közben
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	5 km/h felett. A törvény tiltja a videónézést vezetés közben
+Tapar siempre	Mindig takarja
+Sin permiso de almacenamiento no se pueden buscar videos	Tárhely-engedély nélkül nem lehet videókat keresni
+Buscando videos…	Videók keresése…
+videos	videó
+No se puede reproducir aquí	Itt nem játszható le
+ábrelo en pantalla completa	nyisd meg teljes képernyőn
+Buscando videos en la memoria y las USB…	Videók keresése a memóriában és a pendrive-okon…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Nincsenek videók. Másolj videókat (MP4 vagy MKV) a memóriába vagy egy pendrive-ra, vagy válaszd ki a mappát itt: Beállítások → Térkép és időjárás.
+Ver en pantalla completa	Megtekintés teljes képernyőn
+No hay una app de video para la pantalla completa	Nincs videóalkalmazás a teljes képernyőhöz
+¿Quieres seguir viendo el video?	Szeretnéd tovább nézni a videót?
+Imagen en pausa mientras manejas · el audio sigue	Kép szüneteltetve vezetés közben · a hang szól tovább
+Solo se muestra con el carro detenido	Csak álló autónál látható
+Sin GPS ni escáner no se sabe si el carro va andando	GPS és szkenner nélkül nem tudni, hogy az autó halad-e
+Elegir video	Videó kiválasztása
+Cuidado al manejar	Vigyázz vezetés közben
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Figyeld az utat. Vezetés közben videót nézni veszélyes, és sok országban tilos. Ha folytatod, a saját felelősségedre teszed.
+Seguir viendo	Tovább nézem
+Almacenamientos	Tárolók
+No hay videos en esta carpeta	Ebben a mappában nincs videó
+Sin videos	Nincs videó
+Reproduciendo	Lejátszás
+Miniatura en curso: se abre igual	Bélyegkép készül: megnyitás mégis
+Abrir	Megnyitás
+reintento	újrapróbálás
+Preparado	Kész
+Primer cuadro	Első képkocka
+sin imagen	nincs kép
+La pantalla no puede mostrar la imagen de este video	A kijelző nem tudja megjeleníteni ennek a videónak a képét
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Tartsd lenyomva a teljes képernyő gombot, hogy VLC-ben vagy más alkalmazásban nyisd meg
+Ningún video de la lista se pudo abrir	A lista egyik videóját sem sikerült megnyitni
+sin video	nincs videó
+Diagnóstico del video	Videó diagnosztika
+Formato de cada video y lo que decodifica la pantalla	Az egyes videók formátuma és amit a kijelző dekódolni tud
+Decodificadores de video	Videó dekóderek
+Últimos videos	Legutóbbi videók
+Todavía no se ha abierto ningún video	Még nem nyílt meg videó
+Se guarda en StradaDiag/video.txt	Mentve: StradaDiag/video.txt
+se leen con el video detenido	leállított videónál olvasva
+la pantalla no tiene decodificador	a kijelzőnek nincs dekódere ehhez:
+pide más de lo que decodifica la pantalla	többet kér, mint amit a kijelző dekódolni tud
+No compatible con esta pantalla	Nem kompatibilis ezzel a kijelzővel
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Alakítsd át H.264 formátumba, 720p vagy 1080p fekvő, 30 képkocka/másodperc
+Sin miniatura	Nincs bélyegkép
+Leer varios datos por consulta	Több adat lekérése egyszerre
+Tu escáner no lo entiende: StradaOS lee de a un dato. Actívalo para volver a probar	A szkenner nem támogatja: a StradaOS egyesével olvassa az adatokat. Kapcsold be az újrapróbáláshoz
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Gyorsabb. Kapcsold ki, ha a szkenner folyton lecsatlakozik
+Miniatura tomada del video	Bélyegkép a videóból
+Enorme	Óriási
+«Muy grande» y «Enorme» también agrandan los nombres	Az «Extra nagy» és az «Óriási» a neveket is felnagyítja
+Buscar carátulas en internet	Albumborító keresése az interneten
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Ha a dal borító nélkül érkezik (pl. Bluetooth-on), a MusicBrainz és a Cover Art Archive oldalon, ha ott nincs, az iTunes-ban vagy a Deezeren keresi meg. Csak a cím és az előadó kerül elküldésre
+Borrar carátulas guardadas	Mentett borítók törlése
+Las que se bajaron de internet y se guardaron en el equipo	Az internetről letöltött és az eszközön mentett borítók
+Carátulas borradas	Borítók törölve
+Probando…	Tesztelés…
+Probar la búsqueda de carátulas	Borítókeresés tesztelése
+Prueba cada servidor con la canción que suena y muestra el error exacto	Minden szervert tesztel az éppen szóló dallal, és megmutatja a pontos hibát
+Prueba de carátulas	Borítóteszt
+Se guarda en StradaDiag/caratulas.txt	Mentve ide: StradaDiag/caratulas.txt
+# mapa: navegar hasta aquí y posición del carro (#68)
+Navegar hasta aquí	Navigálás ide
+Posición del carro	Az autó helyzete
+Centro	Középen
+Abajo	Lent
+# 2.38: bienvenida (#80, #48) y exportar la app Bluetooth de fábrica (#79)
+Bienvenida al encender	Üdvözlés indításkor
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Egy fény suhan el a logó és a név mögött, minden kivilágosodik, és köszönt (kb. 7 másodperc). Koppints a kihagyáshoz
+Saludo por voz	Hangos köszöntés
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	A kijelző hangjával, internet nélkül. Ha nincs hang a nyelvedhez, csak a szöveg jelenik meg
+Ver la bienvenida	Üdvözlés megtekintése
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Hogy a neveden köszöntsön, írd be: Járműved → A neved
+No se encontró una voz en esta pantalla	Ezen a kijelzőn nem található hang
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	Ehhez a nyelvhez nincs hang ezen a kijelzőn: csak a szöveg látszik
+Exportar la app de Bluetooth de fábrica	Gyári Bluetooth-alkalmazás exportálása
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que StradaOS aprenda a leerla. Sin ADB	Ha a Bluetooth-zene nem jelenik meg a kezdőképernyőn: mentsd az alkalmazást egy .zip fájlba (a kijelzőre vagy pendrive-ra), küldd el, és a StradaOS megtanulja olvasni. ADB nélkül
+Exportar app Bluetooth	Bluetooth-alkalmazás exportálása
+No se encontraron apps de Bluetooth de fábrica	Nem található gyári Bluetooth-alkalmazás
+Todas las de Bluetooth y música de fábrica (recomendado)	Minden gyári Bluetooth- és zenealkalmazás (ajánlott)
+detectada	észlelve
+¿Qué app exportar?	Melyik alkalmazást exportáljam?
+¿Dónde guardar el archivo?	Hová mentsem a fájlt?
+No se pudo exportar	Nem sikerült exportálni
+No se pudo guardar el archivo	Nem sikerült menteni a fájlt
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Csatold ezt a .zip fájlt a GitHub-bejelentésedhez (vagy ahhoz az üzenethez, amelyben kérték). Ha nagyobb 25 MB-nál, töltsd fel a Google Drive-ra, és oszd meg a linket.
+Exportación lista	Az exportálás kész
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Letisztult kártyák három oszlopban a kiemelőszíneddel: magas lejátszó nagy borítóval (oldalra elrejthető, és a térkép megnő), a térkép a városoddal, nagy óra, a következő napok időjárása és a következő karbantartás három alkalmazás-parancsikonnal. Az alkalmazássáv alul vagy oldalt kap helyet.
+Acceso directo	Parancsikon
+Cambiar la app	Alkalmazás cseréje
+Quitar el acceso	Parancsikon eltávolítása
+No se pudo abrir la app. Déjala presionada para elegir otra.	Nem sikerült megnyitni az alkalmazást. Tartsd lenyomva, és válassz másikat.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	El van rejtve: Alkalmazássáv → Sáv elrendezése. Oldalt a kártyák egészen lenyúlnak.
+A los costados, las tarjetas llegan hasta abajo.	Oldalt a kártyák egészen lenyúlnak.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Tabletta alakú műszerfal a kiemelőszíneddel: a sportos sebességmérő és a térkép körökben, középen a logóval, a lapján pedig az idő, az időjárás és a dátum. Húzd el a tablettát a térkép nagyításához vagy egy videóhoz. Alul a lejátszó kerek borítóval és a következő karbantartásaid (oldaluk felcserélhető). Az alkalmazássáv oldalt vagy alul lehet.
+Próximos mantenimientos	Következő karbantartások
+Los mantenimientos van del otro lado.	A karbantartások a másik oldalra kerülnek.
+A un costado o abajo de todo.	Oldalt vagy legalul.
+Está oculta en Barra de apps → Diseño de la barra.	El van rejtve: Alkalmazássáv → Sáv elrendezése.
+# ícono propio de cada app: el mismo para los dos temas o uno para cada tema
+Editar ícono	Ikon szerkesztése
+El mismo en los dos temas	Ugyanaz mindkét témában
+Uno para cada tema	Mindegyik témához külön
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Koppints egy ikonra a cseréjéhez. Legjobb egy négyzet alakú, átlátszó hátterű PNG-kép
+Ícono para los dos temas	Ikon mindkét témához
+Ícono para el tema claro	Ikon a világos témához
+Ícono para el tema oscuro	Ikon a sötét témához
+Ícono original	Eredeti ikon
+Elige la imagen	Válaszd ki a képet
+Buscando imágenes…	Képek keresése…
+Abriendo la imagen…	Kép megnyitása…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Nem található kép (.png/.jpg). Másold őket a pendrive-ra vagy a Download mappába.
+No se pudo guardar el ícono	Nem sikerült menteni az ikont
+# 2.41: modo del mapa aparte (#86), unidad de los mantenimientos (#87) y reproducir al encender (#60)
+Modo del mapa	Térkép módja
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	A felület témájától külön. Auto: időbeosztás szerint. Rendszer: a kijelző sötét módját követi
+Igual que la interfaz	Mint a felület
+Mapa oscuro desde	Sötét térkép ettől
+Mapa claro desde	Világos térkép ettől
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	A műszerfalad egysége, az olajhoz és a karbantartásokhoz (pl. mérföldet mutató importautó)
+Como la velocidad	Mint a sebesség
+Reproducir al abrir	Lejátszás megnyitáskor
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Megkéri az alkalmazást, hogy kezdjen lejátszani. Szinte minden zenealkalmazás elfogadja; néhány gyári rádió nem
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Nem választottál képet: az ikon marad a régi. Koppints a Világos vagy Sötét gombra, hogy válassz egyet
+# 2.41: aviso contra páginas falsas (stradaos.com)
+Cuidado con las estafas	Vigyázz a csalásokkal
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	A StradaOS ingyenes, és nem eladó. A stradaos.com és a hasonló oldalak nem a mieink: ne fizess és ne tölts le onnan semmit. Az egyetlen hivatalos források:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Ha egyszer lesz új weboldal, itt jelentjük be, és ott, ahol mindig is népszerűsítettük a StradaOS-t.
+Descarga oficial	Hivatalos letöltés
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	A StradaOS ingyenes. Csak a GitHubról vagy a weboldalunkról töltsd le
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	A StradaOS ingyenes, és nem eladó. Az egyetlen hivatalos források a GitHub (github.com/lordnordic-debug/StradaOS) és a weboldalunk:
+# 2.42 (Bloque 28): opciones según el tema, Personalización y Ajustes en grupos
+Con {} el reproductor va sobre el mapa	A(z) {} témában a lejátszó a térképen van
+Con {} las tarjetas tienen un lugar fijo	A(z) {} témában a kártyák helye rögzített
+{} siempre muestra tu vehículo	A(z) {} mindig mutatja a járművedet
+{} no tiene tarjeta del vehículo	A(z) {} témában nincs járműkártya
+{} tiene su propio velocímetro	A(z) {} témának saját sebességmérője van
+Con {} se navega con «Ir a…» del mapa	A(z) {} témában a térkép „Ugrás ide…” mezőjével navigálsz
+La barra de {} no tiene espacio para los nombres	A(z) {} sávjában nincs hely a neveknek
+{} tiene su propia tarjeta de mantenimientos	A(z) {} témának saját karbantartási kártyája van
+Tema en uso: {}	Használt téma: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	A halványított beállítások ennél a témánál nem változtatnak semmit. Témaváltás után újra működnek.
+Cambiar tema	Téma cseréje
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	Prémium témánál a sáv vagy látszik, vagy rejtve van. Az oldala lent van, ha a téma engedi
+Visible	Látható
+Lado de la barra	A sáv oldala
+Del lado del conductor (volante a la derecha: Derecha)	A vezető oldalán (jobbkormányos autó: Jobb)
+Con {}, Muy grande y Enorme se ven como Grande	A(z) {} témában a Nagyon nagy és az Óriási úgy néz ki, mint a Nagy
+Botones del mapa	Térkép gombjai
+Ajustes de {}	{} beállításai
+Pantalla	Kijelző
+Tu carro	Az autód
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi 5 USD adománnyal, vagy két téma esetén 8 USD-vel oldható fel. A StradaOS minden funkciója ingyenes marad.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többi adománnyal oldható fel. A StradaOS minden funkciója ingyenes marad.
+Quitar	Eltávolítás
+Ver más	Bővebben
+Vista del mapa	Térképnézet
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: a térkép megdől, és több utat látsz magad előtt (legjobb a «Haladási irány» beállítással). Ha a kijelző lelassul, válts vissza 2D-re
+Nombre de la calle	Utcanév
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Az autó alatt, mint a Waze-ben. Offline térképpel a .map fájlból jön, különben interneten kérdezi le
+Mapa en 3D (inclinado) y nombre de la calle	3D (döntött) térkép és utcanév
+nombre de la calle desde el mapa sin conexión	utcanév az offline térképből
+nombre de la calle por internet (Photon)	utcanév interneten (Photon)
+# 2.44: pantalla del celular (StradaOS Link)
+Pantalla del celular	Telefon képernyője
+Ampliar	Nagyítás
+Ajustes de la pantalla del celular	Telefon képernyő beállításai
+Apagada en Ajustes → Conexión	Kikapcsolva: Beállítások → Kapcsolat
+Buscando celulares en la red…	Telefonok keresése a hálózaton…
+Esta pantalla: %s	Ez a képernyő: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Lásd és használd itt a telefonodat: térkép, zene vagy bármely alkalmazás
+Sin red: conecta la pantalla al Wi-Fi	Nincs hálózat: csatlakoztasd a képernyőt Wi-Fi-hez
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: egyelőre nem. iPhone-nal használd a CarPlayt (adapter); Androiddal az Android Auto is jó.
+Instala StradaOS Link	Telepítsd a StradaOS Linket
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	Android telefonodon (5 vagy újabb): olvasd be a kódot, vagy nyisd meg a StradaOS oldalát.
+Conecta los dos a la misma red	Csatlakoztasd mindkettőt ugyanahhoz a hálózathoz
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	A legegyszerűbb: a képernyő a telefon hotspotjára csatlakozik.
+Toca «Transmitir» en el celular	Koppints a telefonon a „Küldés” gombra
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Az Android minden alkalommal engedélyt kér. A hang továbbra is az autó Bluetooth-án szól.
+Versión de StradaOS Link distinta: actualiza las dos apps	Eltérő StradaOS Link-verzió: frissítsd mindkét alkalmazást
+Esa app no es StradaOS Link oficial	Ez az alkalmazás nem a hivatalos StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Lásd itt Android telefonodat a StradaOS Link alkalmazással, Wi-Fin keresztül
+Abrir el panel del celular	Telefonpanel megnyitása
+También con la pestaña del borde o un botón «Celular» en la barra	A szélen lévő füllel vagy a sáv „Telefon” gombjával is
+Del lado contrario al panel del vehículo	A jármű panellel ellentétes oldalon
+Dirección de esta pantalla	A képernyő címe
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Ha a telefon nem találja meg magától: írd be a StradaOS Linkben
+Sin red	Nincs hálózat
+Descargar StradaOS Link	StradaOS Link letöltése
+La app gratis para el celular (Android 5 o más nuevo)	Ingyenes alkalmazás a telefonra (Android 5 vagy újabb)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Telepítsd a StradaOS Linket Android telefonodra, hogy itt lásd a képernyőjét.
+Celular conectado: ábrelo con la pestaña del borde	Telefon csatlakoztatva: nyisd meg a széli füllel
+Enciende «Pantalla del celular» para usar StradaOS Link	Kapcsold be a „Telefon képernyője” opciót a StradaOS Linkhez
+Tarjetas junto al celular	Kártyák a telefon mellett
+Clima, velocidad y accesos directos al lado del video	Időjárás, sebesség és parancsikonok a videó mellett
+Pasar el sonido al Bluetooth	Hang átváltása Bluetoothra
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	A telefon csatlakozásakor rövid időre megnyitja a „Bluetooth audio” alkalmazást, hogy a hang az autóból szóljon
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Vezetés közben a telefon képernyőjét csak térképhez, zenéhez és hívásokhoz használd. Ne nézz videót és ne játssz: veszélyes, és sok országban tilos.
+Atrás	Vissza
+Inicio	Kezdőképernyő
+Recientes	Legutóbbiak
+Actualiza StradaOS Link para tocar el celular desde aquí	Frissítsd a StradaOS Linket, hogy innen vezérelhesd a telefont
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	A telefonnak Android 7 vagy újabb kell ahhoz, hogy innen vezérelhető legyen
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Ha innen szeretnéd vezérelni a telefont, kapcsold be az érintéses vezérlést a StradaOS Linkben
+Girar el celular	Telefon elforgatása
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Ha innen szeretnéd elforgatni a telefont, engedélyezd a StradaOS Linkben a „Megjelenítés más alkalmazások felett” lehetőséget
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Fekvő telefon: a csak álló módban működő appok furcsán nézhetnek ki
+Celular como estaba	Telefon az eredeti állásban
+Sin celular	Nincs telefon
+Fondo de Mirage Glass	Mirage Glass háttérkép
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Az üveg mögött látszik. Válassz egy beépítettet vagy saját képet.
+Líquido	Folyékony
+Boreal	Sarki fény
+Océano	Óceán
+Dunas	Dűnék
+Neón	Neon
+Bosque	Erdő
+Tu imagen	Saját kép
+Memoria o USB	Tárhely vagy USB
+Elegir imagen…	Kép választása…
+Vidrio	Üveg
+Suave	Enyhe
+Fuerte	Erős
+Oscurecer el fondo	Háttér sötétítése
+Un poco	Kicsit
+Fondo	Háttérkép
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Az üveg mögött. Hosszan nyomva a kezdőképernyő egy üres részét is
+Ventana del celular	Telefon ablaka
+Sin celular conectado muestra el mapa en vivo	Csatlakoztatott telefon nélkül az élő térképet mutatja
+Con {} la ventana muestra el mapa o tu celular	A(z) {} ablaka a térképet vagy a telefonodat mutatja
+Máx	Max
+Mín	Min
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Üvegkártyák a választott háttérképen (9 beépített vagy saját kép). A StradaOS Link telefonablaka oldalt van, telefon nélkül az élő térképet mutatja. Az idő, az időjárás, a sebességmérő három stílusban és a lejátszó a borítóval az üveg mögött. Hosszan nyomd meg a háttér egy üres részét a cseréjéhez.
+Aurora y Cobalto son gratis. Los demás se compran una sola vez en Google Play. Todas las funciones de StradaOS siguen siendo gratis.	Az Aurora és a Cobalto ingyenes. A többit egyszer kell megvenni a Google Playen. A StradaOS minden funkciója ingyenes marad.
+StradaOS es gratis. Descárgalo solo desde Google Play, GitHub o nuestra página	A StradaOS ingyenes. Csak a Google Playről, a GitHubról vagy a weboldalunkról töltsd le
+Las únicas fuentes oficiales de StradaOS son Google Play, GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página. Esta es StradaOS en Google Play:	A StradaOS egyetlen hivatalos forrásai a Google Play, a GitHub (github.com/lordnordic-debug/StradaOS) és a weboldalunk. Ez a StradaOS a Google Playen:
+Si te gusta usar StradaOS, dale una estrella en GitHub.	Ha tetszik a StradaOS, adj neki egy csillagot a GitHubon.
+Para instalarlo, abre «{}» con el administrador de archivos de la pantalla.	A telepítéshez nyisd meg a(z) „{}” fájlt a kijelző fájlkezelőjével.
+Agregar carpeta…	Mappa hozzáadása…
+Elige la carpeta de tus videos (en la memoria o en una USB) en Ajustes → Mapa y clima → Carpeta de videos.	Válaszd ki a videóid mappáját (a memóriában vagy egy USB-n) itt: Beállítások → Térkép és időjárás → Videómappa.
+Toca para elegir la carpeta de tus videos (en la memoria o en una USB)	Koppints a videóid mappájának kiválasztásához (a memóriában vagy egy USB-n)
+No se pudo abrir la carpeta	Nem sikerült megnyitni a mappát
+Restaurar compras de Google Play	Google Play-vásárlások visszaállítása
+Tu pago está pendiente. Cuando Google lo confirme, el tema se desbloquea solo.	A fizetésed függőben van. Amikor a Google megerősíti, a téma magától feloldódik.
+Revisar ahora	Ellenőrzés most
+Conectando con Google Play…	Csatlakozás a Google Playhez…
+Compra {} una sola vez con Google Play. Es tuyo para siempre en todas las pantallas y celulares con tu cuenta de Google.	Vásárold meg egyszer a(z) {} témát a Google Playen. Örökre a tiéd minden kijelzőn és telefonon a Google-fiókoddal.
+Todas las funciones de StradaOS siguen siendo gratis.	A StradaOS minden funkciója továbbra is ingyenes.
+Comprar · {}	Vásárlás · {}
+Comprar	Vásárlás
+Restaurar compras	Vásárlások visszaállítása
+Pago pendiente	Függő fizetés
+{} es tuyo. Gracias por apoyar StradaOS.	A(z) {} a tiéd. Köszönjük, hogy támogatod a StradaOS-t.
+Buscando tus compras en Google Play…	Vásárlásaid keresése a Google Playen…
+No encontramos temas comprados con esta cuenta de Google.	Ezzel a Google-fiókkal nem vásároltál témát.
+Listo: tienes 1 tema comprado.	Kész: 1 megvásárolt témád van.
+Listo: tienes {} temas comprados.	Kész: {} megvásárolt témád van.
+Este tema todavía no está a la venta en Google Play. Inténtalo más tarde.	Ez a téma még nem kapható a Google Playen. Próbáld később.
+No hay conexión con Google Play. Revisa el internet e inténtalo de nuevo.	Nincs kapcsolat a Google Playjel. Ellenőrizd az internetet, és próbáld újra.
+Google Play no está disponible en este dispositivo o en esta cuenta. Abre Play Store, inicia sesión y vuelve a intentarlo.	A Google Play nem érhető el ezen az eszközön vagy fiókban. Nyisd meg a Play Áruházat, jelentkezz be, és próbáld újra.
+Google Play no pudo completar la compra. Inténtalo de nuevo; no se te cobró nada.	A Google Play nem tudta befejezni a vásárlást. Próbáld újra; nem lett terhelés.
+Detalle	Részletek
+En tu celular Android (5 o más nuevo): escanea el código o búscala en Google Play.	Android telefonodon (5 vagy újabb): olvasd be a kódot, vagy keresd meg a Google Playen.
+Quitar una carpeta…	Mappa eltávolítása…
+StradaOS dejará de ver los videos de esta carpeta. Los videos no se borran.	A StradaOS nem látja többé a mappában lévő videókat. A videók nem törlődnek.
+Esta pantalla no trae Android Auto integrado.\n\nInstala la app «Open Headunit»: está en Google Play y también gratis en su página de GitHub. Luego conecta el celular por cable USB.	Ennek a kijelzőnek nincs beépített Android Autója.\n\nTelepítsd az „Open Headunit” alkalmazást: megtalálod a Google Playen, és ingyen a GitHub-oldalán is. Utána csatlakoztasd a telefont USB-kábellel.
+Ver la página	Oldal megnyitása
+Descárgala e instálala en esta pantalla.	Töltsd le, és telepítsd erre a kijelzőre.
+Guarda información de las apps de audio en la carpeta Download	Információt ment az audióalkalmazásokról a Download mappába
+Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS	Minden változtatáskor frissül egy másolat a Download/StradaOS mappában
+Estado de la luz del motor y monitores	Motorhiba-lámpa és monitorok állapota
+Estado del sistema de combustible	Üzemanyag-rendszer állapota
+Carga del motor (%)	Motorterhelés (%)
+Temperatura del refrigerante (°C)	Hűtőfolyadék-hőmérséklet (°C)
+Corrección corta de mezcla, banco 1 (%)	Rövid távú keverékkorrekció, 1. hengersor (%)
+Corrección larga de mezcla, banco 1 (%)	Hosszú távú keverékkorrekció, 1. hengersor (%)
+Corrección corta de mezcla, banco 2 (%)	Rövid távú keverékkorrekció, 2. hengersor (%)
+Corrección larga de mezcla, banco 2 (%)	Hosszú távú keverékkorrekció, 2. hengersor (%)
+Presión de combustible (kPa)	Üzemanyagnyomás (kPa)
+Presión del múltiple de admisión MAP (kPa)	Szívócső-nyomás MAP (kPa)
+Velocidad (km/h)	Sebesség (km/h)
+Avance del encendido (°)	Gyújtási előgyújtás (°)
+Temperatura del aire de admisión (°C)	Beszívott levegő hőmérséklete (°C)
+Flujo de aire MAF (g/s)	MAF légtömegáram (g/s)
+Posición del acelerador (%)	Fojtószelep-állás (%)
+Sensores de oxígeno presentes	Meglévő oxigénszenzorok
+Sensor de oxígeno 1 (banco 1)	1. oxigénszenzor (1. hengersor)
+Sensor de oxígeno 2 (banco 1)	2. oxigénszenzor (1. hengersor)
+Sensor de oxígeno 3	3. oxigénszenzor
+Sensor de oxígeno 4	4. oxigénszenzor
+Norma OBD del vehículo	A jármű OBD-szabványa
+Tiempo desde el arranque (s)	Indítás óta eltelt idő (s)
+Distancia con la luz del motor encendida (km)	Megtett táv égő motorhiba-lámpával (km)
+Presión del riel de combustible (kPa)	Üzemanyag-elosztócső nyomása (kPa)
+Sensor de oxígeno de banda ancha 1	1. szélessávú oxigénszenzor
+EGR comandada (%)	Vezérelt EGR (%)
+Purga EVAP comandada (%)	Vezérelt EVAP-öblítés (%)
+Nivel de combustible (%)	Üzemanyagszint (%)
+Arranques desde que se borraron los códigos	Indítások a kódok törlése óta
+Distancia desde que se borraron los códigos (km)	Megtett táv a kódok törlése óta (km)
+Presión de vapor EVAP (Pa)	EVAP-gőznyomás (Pa)
+Presión barométrica (kPa)	Légnyomás (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	1. szélessávú oxigénszenzor (áram)
+Temperatura del catalizador, banco 1 (°C)	Katalizátor-hőmérséklet, 1. hengersor (°C)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Katalizátor-hőmérséklet, 1. hengersor 2. szenzor (°C)
+Estado de los monitores en este ciclo	Monitorok állapota ebben a ciklusban
+Voltaje del computador (V)	Vezérlőegység feszültsége (V)
+Carga absoluta (%)	Abszolút terhelés (%)
+Relación aire/combustible comandada	Vezérelt levegő/üzemanyag arány
+Posición relativa del acelerador (%)	Relatív fojtószelep-állás (%)
+Temperatura exterior (°C)	Külső hőmérséklet (°C)
+Posición absoluta del acelerador B (%)	Abszolút fojtószelep-állás B (%)
+Posición del pedal D (%)	Pedálállás D (%)
+Posición del pedal E (%)	Pedálállás E (%)
+Acelerador comandado (%)	Vezérelt fojtószelep (%)
+Tiempo con la luz del motor encendida (min)	Égő motorhiba-lámpával eltelt idő (min)
+Tiempo desde que se borraron los códigos (min)	A kódok törlése óta eltelt idő (min)
+Tipo de combustible	Üzemanyag típusa
+Porcentaje de etanol (%)	Etanoltartalom (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Másodlagos O2-szonda rövid távú korrekciója, 1. hengersor (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Másodlagos O2-szonda hosszú távú korrekciója, 1. hengersor (%)
+Posición relativa del pedal (%)	Relatív pedálállás (%)
+Batería híbrida (%)	Hibrid akkumulátor (%)
+Temperatura del aceite del motor (°C)	Motorolaj-hőmérséklet (°C)
+Avance de inyección (°)	Befecskendezési előtolás (°)
+Consumo de combustible (L/h)	Üzemanyag-fogyasztás (L/h)
+Torque pedido (%)	Igényelt nyomaték (%)
+Torque real (%)	Tényleges nyomaték (%)
+Torque de referencia (Nm)	Referencianyomaték (Nm)
+Odómetro (km)	Kilométer-számláló (km)
+%d códigos	%d kód
+lazo abierto (motor frío)	nyitott hurok (hideg motor)
+lazo cerrado (normal)	zárt hurok (normál)
+lazo abierto (carga o freno motor)	nyitott hurok (terhelés vagy motorfék)
+lazo abierto por falla	nyitott hurok hiba miatt
+lazo cerrado con falla de sensor	zárt hurok szenzorhibával
+OBD y OBD-II	OBD és OBD-II
+EOBD (Europa)	EOBD (Európa)
+EOBD y OBD-II	EOBD és OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD és OBD-II
+JOBD (Japón)	JOBD (Japán)
+tipo	típus
+Informe OBD-II de StradaOS	StradaOS OBD-II jelentés
+Voltaje en el conector	Feszültség a csatlakozón
+el auto no lo entrega	az autó nem adja meg
+Datos estándar que entrega el auto (modo 01)	Az autó szabványos adatai (01-es mód)
+sin respuesta	nincs válasz
+%d datos estándar.	%d szabványos adat.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Károsanyag-monitorok (✓ kész, ✗ befejezetlen)
+Información (modo 09)	Információ (09-es mód)
+PIDs disponibles	Elérhető PID-ek
+Calibración	Kalibráció
+Nombre del computador	Vezérlőegység neve
+Datos propios de la marca (crudos)	Gyártóspecifikus adatok (nyers)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Egy adat megtalálásához (például a váltóolaj hőmérséklete) hasonlítsd össze ezeket a bájtokat azzal, amit a Torque mutat.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(Az autó nem CAN-t használ: ezeket a lekérdezéseket ezzel a protokollal nem próbáljuk.)
+motor	motor
+caja automática	automata váltó
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Hiányzik a „Megjelenítés más alkalmazások fölött” engedély: koppints a megadásához
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	Olyan kijelzőkhöz, amelyek mindig a gyári menüvel indulnak. Android 10 vagy újabb esetén a „Megjelenítés más alkalmazások fölött” engedélyt kéri
+Para pantallas que siempre arrancan en su menú de fábrica	Olyan kijelzőkhöz, amelyek mindig a gyári menüvel indulnak
+Volver a StradaOS al tocar Inicio	Visszatérés a StradaOS-hez a Kezdőlap gombbal
+Falta activar la Accesibilidad de StradaOS: toca para abrirla	A StradaOS kisegítő lehetősége még nincs bekapcsolva: koppints a megnyitásához
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher. Usa la Accesibilidad de StradaOS	Olyan kijelzőkhöz, amelyek akkor is a gyári menübe térnek vissza, ha a StradaOS a launcher. A StradaOS kisegítő lehetőségét használja
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Android 10 óta egy alkalmazás csak akkor nyílhat meg magától bekapcsoláskor, ha megvan a „Megjelenítés más alkalmazások fölött” engedélye. A StradaOS csak erre használja.\n\nA megnyíló ablakban keresd meg a StradaOS-t, és kapcsold be.
+Abrir el ajuste	Beállítás megnyitása
+Esta pantalla no tiene ese ajuste	Ennek a kijelzőnek nincs ilyen beállítása
+Algunas pantallas abren su menú de fábrica al encender o al tocar Inicio aunque StradaOS sea el launcher. Con esto, StradaOS vuelve solo cuando aparece ese menú.\n\nPara verlo, Android pide activar la Accesibilidad de StradaOS («Carátula de Android Auto»). No lee lo que escribes ni guarda ni envía nada. Para entrar al menú de fábrica: Ajustes → Sistema → Abrir el launcher de fábrica.	Egyes kijelzők bekapcsoláskor vagy a Kezdőlap gombra a gyári menüt nyitják meg, akkor is, ha a StradaOS a launcher. Ezzel a StradaOS magától visszatér, amikor az a menü megjelenik.\n\nEhhez az Android kéri a StradaOS kisegítő lehetőségének („Android Auto albumborító”) bekapcsolását. Nem olvassa, amit beírsz, és semmit nem ment vagy küld el. A gyári menübe így jutsz: Beállítások → Rendszer → A gyári launcher megnyitása.
+Abrir Accesibilidad	Kisegítő lehetőségek megnyitása
+Pantalla TW (com.tw.bt): no aplica	TW kijelző (com.tw.bt): nem releváns
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}	TW kijelző (com.tw.bt): kérések {} · üzenetek {}
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}, el último hace {} s: {}	TW kijelző (com.tw.bt): kérések {} · üzenetek {}, az utolsó {} mp-e: {}
+botones por el servicio del equipo: {}	gombok a készülék szolgáltatásán át: {}
+no disponible	nem elérhető
+sin permiso	nincs engedély
+TW: botón {} por el servicio del equipo	TW: {} gomb a készülék szolgáltatásán át
+NWD: botón {} por el servicio del equipo	NWD: {} gomb a készülék szolgáltatásán át
+siguiente	következő
+anterior	előző
+play/pausa	lejátszás/szünet
+Inicio: apareció {} y se volvió a StradaOS	Kezdőlap: megjelent a(z) {}, és visszatért a StradaOS
+luz encendida	lámpa ég
+luz apagada	lámpa nem ég
+1 código	1 kód
+Abajo: ves más camino por delante, con o sin ruta (con el mapa según tu dirección)	Lent: több utat látsz magad előtt, útvonallal vagy anélkül (menetirányba forduló térképpel)
+Satélites: el GPS no ha informado ninguno	Műholdak: a GPS még egyet sem jelzett
+Satélites: {} a la vista · {} en uso	Műholdak: {} látható · {} használatban
+Satélites: {} a la vista · {} en uso (hace {} s)	Műholdak: {} látható · {} használatban ({} mp-e)
+Alerta de velocidad	Sebességriasztás
+Aviso rojo en la pantalla al llegar a esta velocidad, con o sin ruta	Piros figyelmeztetés a képernyőn, amikor eléred ezt a sebességet, útvonallal vagy anélkül
+Sonido de la alerta	Riasztás hangja
+Un pitido al pasarla y cada 15 s mientras sigas por encima	Egy sípszó, amikor túlléped, és 15 mp-enként, amíg felette maradsz
+Más de {}	{} felett
+Límites y alertas de vía	Sebességkorlátok és útfigyelmeztetések
+Límite de velocidad de la vía	Az út sebességkorlátja
+La señal con el límite de la calle por donde vas, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, no sale	A tábla annak az utcának a sebességkorlátjával, amelyen haladsz, útvonallal vagy anélkül. Az adatok az OpenStreetMapből származnak, és egy út első bejárásakor internet kell hozzájuk; ha az útnál nincs megadva korlát, nem jelenik meg
+Sonido al pasarte del límite	Hang a korlát túllépésekor
+La señal se pone roja al pasarte	A tábla pirosra vált, ha túllépted
+Sin sonido	Nincs hang
+Un pitido	Egy sípszó
+Un pitido y luego repetido	Egy sípszó, majd ismételve
+Pitido repetido desde	Ismételt sípszó ettől
+Cada 5 s mientras vayas así de rápido por encima del límite	5 mp-enként, amíg ennyivel a korlát felett vagy
+Alertas de vía	Útfigyelmeztetések
+Un aviso antes de llegar a radares, pasos de tren y otros puntos de la vía, con o sin ruta (OpenStreetMap, con internet)	Figyelmeztetés traffipaxok, vasúti átjárók és más útpontok előtt, útvonallal vagy anélkül (OpenStreetMap, internettel)
+Radares de velocidad	Traffipaxok
+Pasos a nivel (tren)	Vasúti átjárók
+Reductores de velocidad	Fekvőrendőrök
+Peajes	Útdíjkapuk
+Túneles	Alagutak
+Solo cuando vas a más de 25 km/h	Csak 25 km/h felett
+Solo cuando vas a más de 15 mph	Csak 15 mph felett
+Cómo avisar	Hogyan figyelmeztessen
+El aviso siempre sale en la pantalla	A figyelmeztetés mindig megjelenik a képernyőn
+Solo en la pantalla	Csak a képernyőn
+Con un pitido	Sípszóval
+Con voz	Hanggal
+Cuándo avisar	Mikor figyelmeztessen
+Según tu velocidad: unos segundos antes de llegar	A sebességed szerint: néhány másodperccel előtte
+Antes	Korábban
+Vías guardadas	Mentett utak
+Para usarlas sin internet. Toca para borrarlas	Internet nélküli használathoz. Koppints a törléshez
+1 zona	1 terület
+{} zonas	{} terület
+Radar de velocidad	Traffipax
+Paso a nivel	Vasúti átjáró
+Reductor de velocidad	Fekvőrendőr
+Peaje	Útdíjkapu
+Túnel	Alagút
+Paso a nivel adelante	Vasúti átjáró előre
+Reductor de velocidad adelante	Fekvőrendőr előre
+Peaje adelante	Útdíjkapu előre
+Túnel adelante	Alagút előre
+# 2.49
+Calles que cruzan	Keresztutcák
+Globos con el nombre de las calles que vas a cruzar, como en Google Maps. Salen del archivo .map o, sin él, de OpenStreetMap por internet	Címkék a hamarosan keresztezett utcák nevével, mint a Google Térképen. A .map fájlból vagy nélküle az OpenStreetMapből jönnek az interneten
+Usar el mapa de internet si hay conexión	Internetes térkép használata, ha van kapcsolat
+El archivo .map queda de respaldo para cuando no hay internet. Apagado: dentro del área del archivo se usa siempre el archivo	A .map fájl tartalék marad, amikor nincs internet. Kikapcsolva: a fájl területén mindig a fájl van használatban
+# 2.49 r2
+Alejar con la velocidad	Távolítás a sebességgel
+Automático: en mapas pequeños o en 3D se aleja poco y solo en carretera. Siempre: como antes. Nunca: el mapa queda cerca	Automatikus: kis térképen vagy 3D-ben csak kicsit és csak országúton távolít. Mindig: mint eddig. Soha: a térkép közel marad
+Siempre	Mindig
+Nunca	Soha
+Música de la pantalla	A kijelző zenéje
+# 2.49 r3
+Cómo suenan los pitidos	Hogyan szólnak a sípolások
+Como la navegación: baja la música o la radio un momento y luego sigue. Si no oyes el pitido o la radio se calla, prueba la otra	Mint a navigáció: egy pillanatra halkítja a zenét vagy a rádiót, aztán folytatódik. Ha nem hallod a sípolást vagy elnémul a rádió, próbáld a másikat
+Como la navegación	Mint a navigáció
+Como notificación (antes)	Mint egy értesítés (korábbi)
+Probar el pitido	Sípolás kipróbálása
+Suena como al pasarte del límite	Úgy szól, mint amikor túlléped a határt
+Estilo del mapa de día	Nappali térképstílus
+Cuando el mapa está claro. Limpio: casi sin colores. Contraste: calles y nombres más marcados	Ha a térkép világos. Letisztult: szinte színek nélkül. Kontraszt: hangsúlyosabb utcák és nevek
+Estilo del mapa de noche	Éjszakai térképstílus
+Cuando el mapa está oscuro. Medianoche: casi negro, sin brillos. Contraste: calles y nombres más marcados	Ha a térkép sötét. Éjfél: majdnem fekete, csillogás nélkül. Kontraszt: hangsúlyosabb utcák és nevek
+Limpio	Letisztult
+Medianoche	Éjfél
+Contraste	Kontraszt
+Quitar la alerta	Figyelmeztetés elrejtése
+Se quita sola (y deja de pitar) tras este tiempo por encima; vuelve si bajas y la pasas otra vez	Ennyi idő után magától eltűnik (és nem sípol tovább); visszajön, ha lassítasz, majd újra túllépi
+No, mientras sigas por encima	Nem, amíg fölötte vagy
+A los 30 s	30 mp után
+Al minuto	1 perc után
+Cobalto con tu color de acento	Cobalto a kiemelőszíneddel
+El brillo, el vidrio de las tarjetas y la barra toman este color en vez del azul	A ragyogás, a kártyák üvege és a sáv ezt a színt veszi fel a kék helyett
+Sonido del saludo	Köszöntés hangja
+Si el saludo no suena, prueba «Como la navegación» y toca «Ver la bienvenida»	Ha a köszöntés nem szól, próbáld a „Mint a navigáció” beállítást, és koppints a „Üdvözlés megtekintése” sorra
+Última vez: {}	Legutóbb: {}
+empezó	elindult
+terminó	befejeződött
+error del motor de voz	beszédmotor-hiba
+enviada al motor de voz, sin respuesta	elküldve a beszédmotornak, nincs válasz
+Como la música	Mint a zene
+Bluetooth con la misma canción de otra fuente: {}	Bluetooth ugyanazzal a dallal, mint egy másik forrás: {}
+Nombres siempre al derecho	Nevek mindig egyenesen
+Calles, barrios y lugares se leen derechos al girar o inclinar el mapa. Si la pantalla va lenta, apágalo	Az utcák, negyedek és helyek nevei egyenesen maradnak, ha a térkép forog vagy dől. Ha a kijelző lelassul, kapcsold ki
+Nombres al derecho: {} ms por cuadro	Egyenes nevek: {} ms képkockánként
+# 2.51: probar un tema de pago con un anuncio en el celular
+Puedes probar un tema con el carro detenido.	Témát akkor próbálhatsz ki, amikor az autó áll.
+Probar {}	{} kipróbálása
+Ya probaste {} hoy en esta pantalla. Puedes probar cada tema 1 vez al día.	A(z) {} témát ma már kipróbáltad ezen a kijelzőn. Minden téma naponta 1 alkalommal próbálható ki.
+Mira un anuncio corto en tu celular y prueba {} gratis durante {1} minutos en esta pantalla. Así apoyas a StradaOS sin pagar.	Nézz meg egy rövid hirdetést a telefonodon, és próbáld ki ingyen a(z) {} témát {1} percig ezen a kijelzőn. Így fizetés nélkül támogatod a StradaOS-t.
+Solo hay anuncio cuando tú lo pides: StradaOS nunca muestra anuncios en la pantalla principal.	Hirdetés csak akkor van, ha te kéred: a StradaOS soha nem jelenít meg hirdetést a kezdőképernyőn.
+El anuncio lo pone Google en tu celular. StradaOS no recibe tus datos.	A hirdetést a Google jeleníti meg a telefonodon. A StradaOS nem kapja meg az adataidat.
+Puedes probar cada tema 1 vez al día. Los minutos solo cuentan con la pantalla encendida.	Minden téma naponta 1 alkalommal próbálható ki. A percek csak bekapcsolt kijelzőnél számítanak.
+Ver el anuncio en el celular	Hirdetés megnézése a telefonon
+1. Escanea el código con la cámara de tu celular.	1. Olvasd be a kódot a telefonod kamerájával.
+2. Mira el anuncio en la página que se abre.	2. Nézd meg a hirdetést a megnyíló oldalon.
+3. {} se activa solo en esta pantalla si tiene internet. Si no tiene, toca «Escribir el código».	3. A(z) {} magától bekapcsol ezen a kijelzőn, ha van internet. Ha nincs, koppints a „Kód beírása” gombra.
+Esperando el anuncio…	Várakozás a hirdetésre…
+Escribir el código	Kód beírása
+Esta pantalla no tiene internet: cuando el celular te dé el código, toca «Escribir el código».	Ezen a kijelzőn nincs internet: amikor a telefon megadja a kódot, koppints a „Kód beírása” gombra.
+Es el código de 8 letras y números que te muestra el celular después del anuncio.	Ez a 8 betűből és számból álló kód, amelyet a telefon a hirdetés után mutat.
+Escribe el código de la prueba	Add meg a próbakódot
+No se pudo activar	Nem sikerült aktiválni
+El código venció. Vuelve a tocar «Probar» para pedir uno nuevo.	A kód lejárt. Koppints újra a „Kipróbálás” gombra egy újért.
+Ese código no es el de esta prueba. Revisa que esté bien escrito y que sea el del último código QR.	Ez a kód nem ehhez a próbához tartozik. Ellenőrizd, hogy jól írtad-e be, és hogy a legutóbbi QR-kódból származik-e.
+Ver el código QR	QR-kód megjelenítése
+¡Listo! Prueba de {} por {1} minutos.	Kész! A(z) {} {1} percig kipróbálható.
+Quedan 2 minutos de la prueba de {}.	Még 2 perc van a(z) {} próbából.
+La prueba de {} terminó. El tema cambia cuando el carro se detenga.	A(z) {} próbája véget ért. A téma akkor vált, amikor az autó megáll.
+Terminó la prueba de {}	A(z) {} próbája véget ért
+Gracias por probarlo. Si te gustó, puedes tenerlo para siempre en esta pantalla.	Köszönjük, hogy kipróbáltad. Ha tetszett, örökre megtarthatod ezen a kijelzőn.
+Prueba · {} min	Próba · {} perc
+Probar {} min gratis	{} perc ingyenes próba
+Quedan {} min de prueba · Comprar	Még {} perc próba · Vásárlás
+Prueba: el código no coincide	Teszt: a kód nem egyezik
+Ver el anuncio en esta pantalla	Hirdetés megnézése ezen a kijelzőn
+No se pudo abrir el navegador de esta pantalla.	Nem sikerült megnyitni a kijelző böngészőjét.
+Consumo instantáneo	Pillanatnyi fogyasztás
+Consumo promedio	Átlagfogyasztás
+Nivel de combustible	Üzemanyagszint
+Encendida	Bekapcsolva
+Datos del motor en la barra	Motoradatok a sávban
+Datos del motor arriba	Motoradatok felül
+Datos del motor ocultos	Motoradatok elrejtve
+En pantalla	A képernyőn
+Hasta 4 datos del motor en vivo arriba, en cualquier tema	Legfeljebb 4 élő motoradat felül, bármelyik témában
+Para los datos del escáner, los gráficos y las alertas	A szkenner adataihoz, a grafikonokhoz és a riasztásokhoz
+Automáticas	Automatikus
+Automáticas: como el resto de StradaOS	Automatikus: mint a StradaOS többi részén
+Métricas	Metrikus
+EE. UU.	USA
+Reino Unido	Egyesült Királyság
+Esperando datos del escáner	Várakozás a szkenner adataira
+En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	Bármelyik téma felső sávjában. Koppints rájuk a járműpanel megnyitásához
+Botón en la barra	Gomb a sávban
+Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	A Wi-Fi mellett: koppints az adatok megjelenítéséhez vagy elrejtéséhez; tartsd lenyomva, hogy ide juss
+Datos (hasta 4)	Adatok (legfeljebb 4)
+Lugar {}	Hely: {}
+Ya hay {}: quita uno para elegir este	Már {} van kiválasztva: vegyél ki egyet, hogy ezt választhasd
+Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	A kiválasztás sorrendjében jelennek meg. Ha nem férnek el egyszerre a képernyőn, néhány másodpercenként váltakoznak
+Reiniciar el consumo promedio	Átlagfogyasztás nullázása
+También vuelve a cero solo al encender el auto si estuvo apagado más de 30 minutos	Magától is nulláról indul, ha az autó több mint 30 percig állt
+Consumo promedio en cero	Átlagfogyasztás nullázva
+Reiniciar el escáner al conectar	Szkenner újraindítása csatlakozáskor
+Tu escáner se desconectaba al reiniciarlo: StradaOS se conecta sin reiniciarlo. Actívalo para volver a probar	A szkenner újraindításkor bontotta a kapcsolatot: a StradaOS újraindítás nélkül csatlakozik. Kapcsold be az újrapróbáláshoz
+Lo normal. Apágalo si tu escáner se conecta y se desconecta sin parar	Alapbeállítás. Kapcsold ki, ha a szkenner folyton csatlakozik és lecsatlakozik
+# 2.53: Cristal y mapa del inicio
+Acercar	Nagyítás
+Alejar	Kicsinyítés
+Centrar	Középre
+Anterior	Előző
+Mostrar el panel	Panel megjelenítése
+Ocultar el panel	Panel elrejtése
+Pasar el panel al otro lado	Panel áthelyezése a másik oldalra
+También deslizándolo con el dedo hacia el otro lado	Ujjal a másik oldalra húzva is
+Vidrio en vivo	Élő üveg
+El mapa se desenfoca cuadro a cuadro detrás del vidrio. Apágalo si tu pantalla va lenta	A térkép képkockánként elmosódik az üveg mögött. Kapcsold ki, ha lassú a kijelződ
+Con {} el mapa llena toda la pantalla	A(z) {} témával a térkép kitölti a teljes képernyőt
+El mapa a pantalla completa con vidrio líquido encima. Un panel grande con cinco pestañas: el reproductor con la carátula grande y la línea de tiempo en ola, tus mantenimientos, el clima, doce accesos a tus apps y la velocidad con los datos del motor. Pásalo de lado o escóndelo con el dedo y todo se reacomoda. Abajo, un velocímetro de rayas con el límite de la vía, y a un costado la barra de apps con la hora. En Android 9 o más nuevo también puedes ver Waze, Google Maps u otra app en el lugar del mapa.	Teljes képernyős térkép, rajta folyékony üveggel. Nagy panel öt füllel: a lejátszó nagy borítóval és hullámzó idővonallal, a karbantartásaid, az időjárás, tizenkét alkalmazás-parancsikon, valamint a sebesség a motoradatokkal. Húzd át a másik oldalra vagy rejtsd el az ujjaddal, és minden átrendeződik. Alul vonalas sebességmérő az út sebességkorlátozásával, oldalt az alkalmazássáv az órával. Android 9-en vagy újabbon a térkép helyén a Waze, a Google Maps vagy más alkalmazás is megjelenhet.
+Mapa del inicio	Kezdőképernyő térképe
+Mapa de StradaOS	StradaOS-térkép
+Qué mapa se ve	Melyik térkép látszik
+El de StradaOS o una app como Waze o Google Maps, que se abre sola al encender	A StradaOS térképe vagy egy alkalmazás, például Waze vagy Google Maps, amely bekapcsoláskor magától megnyílik
+Para poner otra app hace falta Android 9 o más nuevo	Másik alkalmazáshoz Android 9 vagy újabb szükséges
+Falta encender las ventanas libres	A szabad ablakok ki vannak kapcsolva
+Toca para ver cómo	Koppints a lépésekhez
+Para ver otra app en el lugar del mapa, Android tiene que permitir ventanas libres. Se enciende una sola vez:\n\n1. En los ajustes de la pantalla → Acerca de, toca 7 veces «Número de compilación».\n2. Vuelve y entra a «Opciones de desarrollador».\n3. Enciende «Habilitar ventanas de forma libre» (o «Ventanas flotantes»).\n4. Apaga y enciende la pantalla.\n\nAlgunas pantallas no traen esa opción: ahí se queda el mapa de StradaOS.	Ahhoz, hogy a térkép helyén másik alkalmazás látszódjon, az Androidnak engedélyeznie kell a szabad ablakokat. Csak egyszer kell bekapcsolni:\n\n1. A kijelző beállításai → Névjegy menüben koppints 7-szer a „Buildszám” sorra.\n2. Lépj vissza, és nyisd meg a „Fejlesztői beállítások” menüt.\n3. Kapcsold be a „Szabad formájú ablakok engedélyezése” (vagy „Lebegő ablakok”) lehetőséget.\n4. Kapcsold ki, majd be a kijelzőt.\n\nNéhány kijelzőn nincs ilyen lehetőség: ott marad a StradaOS térképe.
+Opciones de desarrollador	Fejlesztői beállítások
+Probar de todas formas	Próbáld meg mégis
+Botón para cambiar de mapa	Térképváltó gomb
+Tócalo para cambiar entre nuestro mapa y la app, arrástralo para moverlo, déjalo presionado para elegir otra	Koppints rá a térképünk és az alkalmazás közti váltáshoz, húzd az áthelyezéshez, tartsd nyomva másik választásához
+Restablecer su lugar	Helyének visszaállítása
+La app se abrió a pantalla completa. Ciérrala en Recientes y vuelve a intentarlo desde StradaOS	Az alkalmazás teljes képernyőn nyílt meg. Zárd be a Legutóbbiak között, és próbáld újra a StradaOS-ből
+Para poder moverla y esconderla, cierra la app del mapa en Recientes y ábrela otra vez desde StradaOS	Hogy áthelyezhető és elrejthető legyen, zárd be a térképalkalmazást a Legutóbbiak között, és nyisd meg újra a StradaOS-ből
+Columnas	Oszlopok
+Tamaño del cajón de apps	Alkalmazásfiók mérete
+Textos de sus notificaciones: {}	Az értesítéseik szövege: {}
+Avisos de Z-Link / NowaLink: {}	Z-Link / NowaLink jelzések: {}
+Bluetooth NWD (com.bt): {}	NWD Bluetooth (com.bt): {}
+Música del celular	Zene a telefonról
+Ojo: Waze, Google Maps u otra app se abren en una ventana en el espacio libre junto al panel, no a pantalla completa debajo del vidrio como el mapa de StradaOS. Necesita Android 9 o más nuevo con ventanas libres.	Figyelem: a Waze, a Google Térkép vagy más alkalmazás a panel melletti szabad területen, ablakban nyílik meg, nem teljes képernyőn az üveg alatt, mint a StradaOS térképe. Android 9 vagy újabb szükséges szabad ablakokkal.
+# 2.55: tema Arco (#88)
+Mantenimientos · próximos primero	Karbantartások · a legközelebbi elöl
+Vencido	Lejárt
+Tu foto	Saját fotó
+Un velocímetro grande en arco con tu color de acento: al acelerar deja una estela de luz y cada 20 km/h suelta un anillo. Deslízalo a un lado y el mapa se abre en círculo; el velocímetro queda chico encima, en la esquina que quieras y del tamaño que quieras. Debajo, tus mantenimientos (los más próximos primero, con flechas) y el reproductor con la carátula y la línea de tiempo en ola. A la derecha, Android Auto y CarPlay, el volumen y la foto de tu vehículo. Una sola barra de apps a un costado.	Nagy, ív alakú sebességmérő a kiemelő színeddel: gyorsításkor fénycsíkot húz, és 20 km/h-nként gyűrűt bocsát ki. Húzd félre, és a térkép körben nyílik ki; a sebességmérő kicsiben a tetején marad, abban a sarokban és akkora méretben, ahogy szeretnéd. Alatta a karbantartásaid (a legközelebbi elöl, nyilakkal) és a lejátszó a borítóval és hullámos idővonallal. Jobbra Android Auto és CarPlay, a hangerő és a járműved fotója. Egyetlen alkalmazássáv az egyik oldalon.
+Con {} el reproductor va debajo del velocímetro	A(z) {} témában a lejátszó a sebességmérő alatt van
+El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	Az autó, amely addig látszik, amíg nem adod meg a járműved fotóját (a kártya «Saját fotó» gombja).
+Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Visszaállítja a méretét és a bal alsó sarokba teszi. A térképen húzható, és a fogantyújával nagyítható vagy kicsinyíthető

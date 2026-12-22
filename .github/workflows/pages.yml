@@ -3,7 +3,9 @@ name: Página web
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/web/**', 'changelogs/**', '.github/scripts/paginas.py', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '23 10 * * *'   # una vez al día: refresca estrellas y descargas (datos.json)
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # guía, preguntas, novedades (de changelogs/), acerca de, sitemap y robots
+      - name: Páginas de contenido
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/paginas.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
