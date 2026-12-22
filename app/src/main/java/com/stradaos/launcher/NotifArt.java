@@ -119,9 +119,17 @@ public class NotifArt extends AccessibilityService {
             boolean on = guardOn(this);
             if (on) {
                 info.eventTypes = AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED | AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-                info.packageNames = null;
                 homes = otherHomes(this);
+                // Android 8 (i još neki) pakete samo dodaje na one iz accessibility_service.xml: sa null bi ostao jedino Open
+                // Headunit i fabrički meni se nikad ne bi video. Zato se navode redom: on, StradaOS i svi drugi launcheri.
+                java.util.HashSet<String> pk = new java.util.HashSet<String>();
+                pk.add("com.andrerinas.headunitrevived");
+                pk.add(getPackageName());
+                for (String h : homes) pk.add(h.substring(0, h.indexOf('/')));
+                info.packageNames = pk.toArray(new String[0]);
+                info.notificationTimeout = 0;   // bez čekanja od 200 ms: fabrički meni se vidi kraće
             } else {
+                info.notificationTimeout = 200;
                 info.eventTypes = AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED;
                 info.packageNames = new String[]{"com.andrerinas.headunitrevived"};
             }
