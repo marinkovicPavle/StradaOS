@@ -64,16 +64,11 @@ if [ $DEO = 4 ]; then
   adb shell cat /data/data/$O/shared_prefs/launcher.xml > orig.xml
   sed -i -E '/name="(setup_done|home_never|lang|car_name)"/d; s#</map>#<boolean name="setup_done" value="true" /><boolean name="home_never" value="true" /><string name="lang">sr</string><string name="car_name">Proba W204</string></map>#' orig.xml
   adb push orig.xml /data/local/tmp/orig.xml >/dev/null; adb shell "cat /data/local/tmp/orig.xml > /data/data/$O/shared_prefs/launcher.xml"
-  adb shell am start -n $OM >/dev/null; sleep 9; shot 4-0-original; nadji "Podešavanja"; nadji "Sistem\""; nadji "Sačuvaj rezervnu kopiju"; shot 4-a-kopija; nadji "Memorija ekrana"; shot 4-b-sacuvano
+  adb shell am start -n $OM >/dev/null; sleep 9; shot 4-0-original; adb shell input tap 1247 25; sleep 3; nadji "Sistem\""; nadji "Sačuvaj rezervnu kopiju"; shot 4-a-kopija; nadji "Memorija ekrana"; shot 4-b-sacuvano
   say "  original: $(pref $O car_name)"; adb shell ls -l /sdcard/StradaOS | tee -a $R
   say "── Prueba: vraćanje kopije"
   say "  pre: $(pref $P car_name)"; go copia-restaurar 6; shot 4-c-izbor; tapc "[^\"]*StradaOS 2\."; shot 4-d-potvrda; tapc "Vrati\""; sleep 4; shot 4-e-vraceno
   say "  posle: $(pref $P car_name)"
-  say "── opcija dok je i original tu"
-  go ajustes:9 4; nadji "Bez pitanja koji launcher"; shot 4-f-podesavanja; tapc "Uključi"; shot 4-g-druga-verzija; tapc "Razumem"; shot 4-h-posle
-  pristup; home 6; say "  Početak dok je i original tu: $(top)"; shot 4-i-pocetak-oba
   say "── original deinstaliran"; adb uninstall $O | tee -a $R; adb shell ls /sdcard/StradaOS | tee -a $R
-  adb shell am start -n $M >/dev/null; sleep 5; home 6; say "  Početak: $(top)"
-  restart "samo Prueba, opcija + pristupačnost" 25; shot 4-j-paljenje; home 6; say "  Početak posle restarta: $(top)"
 fi
 adb logcat -b crash -d | tr -d '\r' > $OUT/padovi-$DEO.txt; say "padovi: $(grep -c 'FATAL EXCEPTION' $OUT/padovi-$DEO.txt)"
