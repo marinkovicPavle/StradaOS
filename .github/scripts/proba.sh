@@ -55,19 +55,22 @@ if [ $DEO = 3 ]; then
 fi
 if [ $DEO = 4 ]; then
   O=com.stradaos.launcher; OM=$O/com.stradaos.launcher.Main
-  ogo() { adb shell am start -n $OM --es prueba "$1" >/dev/null 2>&1; sleep "${2:-3}"; }
   tapc() { adb shell uiautomator dump /data/local/tmp/u.xml >/dev/null 2>&1; local b=$(adb shell cat /data/local/tmp/u.xml | tr '>' '\n' | grep -m1 "text=\"$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); [ -z "$b" ] && { say "  (nema: $1)"; return 1; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; }
+  nadji() { for i in 1 2 3 4 5 6 7 8; do tapc "$1" >/dev/null && { say "  dodir: $1"; return 0; }; adb shell input swipe 750 400 750 200 600; sleep 1; done; say "  (nema ni posle skrolovanja: $1)"; return 1; }
   pref() { adb shell cat /data/data/$1/shared_prefs/launcher.xml | tr -d '\r' | grep "\"$2\"" | sed 's/^ *//'; }
   say "── original: podešavanja i rezervna kopija"
   adb install -r -g original.apk 2>&1 | tail -1 | tee -a $R
-  ogo saltar 9; ogo idioma:sr 4; ogo "pref:car_name=Proba W204" 2; ogo copia-guardar 4; shot 4-a-kopija; tapc "Memorija ekrana"; shot 4-b-sacuvano
+  adb shell am start -n $OM >/dev/null; sleep 10; adb shell am force-stop $O; sleep 1
+  adb shell cat /data/data/$O/shared_prefs/launcher.xml > orig.xml
+  sed -i -E '/name="(setup_done|home_never|lang|car_name)"/d; s#</map>#<boolean name="setup_done" value="true" /><boolean name="home_never" value="true" /><string name="lang">sr</string><string name="car_name">Proba W204</string></map>#' orig.xml
+  adb push orig.xml /data/local/tmp/orig.xml >/dev/null; adb shell "cat /data/local/tmp/orig.xml > /data/data/$O/shared_prefs/launcher.xml"
+  adb shell am start -n $OM >/dev/null; sleep 9; shot 4-0-original; nadji "Podešavanja"; nadji "Sistem\""; nadji "Sačuvaj rezervnu kopiju"; shot 4-a-kopija; nadji "Memorija ekrana"; shot 4-b-sacuvano
   say "  original: $(pref $O car_name)"; adb shell ls -l /sdcard/StradaOS | tee -a $R
   say "── Prueba: vraćanje kopije"
   say "  pre: $(pref $P car_name)"; go copia-restaurar 6; shot 4-c-izbor; tapc "[^\"]*StradaOS 2\."; shot 4-d-potvrda; tapc "Vrati\""; sleep 4; shot 4-e-vraceno
   say "  posle: $(pref $P car_name)"
   say "── opcija dok je i original tu"
-  go ajustes:9 3; adb shell input swipe 800 420 800 200 300; sleep 2; shot 4-f-podesavanja
-  tapc "Bez pitanja koji launcher"; tapc "Uključi"; shot 4-g-druga-verzija; tapc "Razumem"; shot 4-h-posle
+  go ajustes:9 4; nadji "Bez pitanja koji launcher"; shot 4-f-podesavanja; tapc "Uključi"; shot 4-g-druga-verzija; tapc "Razumem"; shot 4-h-posle
   pristup; home 6; say "  Početak dok je i original tu: $(top)"; shot 4-i-pocetak-oba
   say "── original deinstaliran"; adb uninstall $O | tee -a $R; adb shell ls /sdcard/StradaOS | tee -a $R
   adb shell am start -n $M >/dev/null; sleep 5; home 6; say "  Početak: $(top)"
