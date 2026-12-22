@@ -132,11 +132,13 @@ public class PlayerArt extends View {
     }
 
     public void setArt(Bitmap b) {
+        if (b == bitmap) return;
         bitmap = b;
         invalidate();
     }
 
     public void setProgress(float p) {
+        if (p == progress) return;
         progress = p;
         invalidate();
     }

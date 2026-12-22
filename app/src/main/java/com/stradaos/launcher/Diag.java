@@ -45,6 +45,7 @@ public class Diag {
             w.println("Fingerprint: " + Build.FINGERPRINT);
             w.println();
             w.println(NoAsk.report(c));
+            w.println(Aot.report(c));
             List<ApplicationInfo> list = pm.getInstalledApplications(0);
             for (ApplicationInfo ai : list) {
                 String label = String.valueOf(pm.getApplicationLabel(ai));
