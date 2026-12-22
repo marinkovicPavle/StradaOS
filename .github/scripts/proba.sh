@@ -53,4 +53,24 @@ if [ $DEO = 3 ]; then
   for c in 1 3 4 5 6 7 8 9 11; do go ajustes:$c 3; shot 3-podesavanja-$c; [ $c = 7 ] && for k in 1 2 3 4; do adb shell input swipe 800 420 800 100 300; sleep 1; shot 3-mapa-$k; done; done
   go idioma:sr-Cyrl 4; for c in 5 9 11; do go ajustes:$c 3; shot 3-cirilica-$c; done; go inicio 2; shot 3-cirilica
 fi
+if [ $DEO = 4 ]; then
+  O=com.stradaos.launcher; OM=$O/com.stradaos.launcher.Main
+  ogo() { adb shell am start -n $OM --es prueba "$1" >/dev/null 2>&1; sleep "${2:-3}"; }
+  tapc() { adb shell uiautomator dump /data/local/tmp/u.xml >/dev/null 2>&1; local b=$(adb shell cat /data/local/tmp/u.xml | tr '>' '\n' | grep -m1 "text=\"$1" | sed 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/'); [ -z "$b" ] && { say "  (nema: $1)"; return 1; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 3; }
+  pref() { adb shell cat /data/data/$1/shared_prefs/launcher.xml | tr -d '\r' | grep "\"$2\"" | sed 's/^ *//'; }
+  say "── original: podešavanja i rezervna kopija"
+  adb install -r -g original.apk 2>&1 | tail -1 | tee -a $R
+  ogo saltar 9; ogo idioma:sr 4; ogo "pref:car_name=Proba W204" 2; ogo copia-guardar 4; shot 4-a-kopija; tapc "Memorija ekrana"; shot 4-b-sacuvano
+  say "  original: $(pref $O car_name)"; adb shell ls -l /sdcard/StradaOS | tee -a $R
+  say "── Prueba: vraćanje kopije"
+  say "  pre: $(pref $P car_name)"; go copia-restaurar 6; shot 4-c-izbor; tapc "[^\"]*StradaOS 2\."; shot 4-d-potvrda; tapc "Vrati\""; sleep 4; shot 4-e-vraceno
+  say "  posle: $(pref $P car_name)"
+  say "── opcija dok je i original tu"
+  go ajustes:9 3; adb shell input swipe 800 420 800 200 300; sleep 2; shot 4-f-podesavanja
+  tapc "Bez pitanja koji launcher"; tapc "Uključi"; shot 4-g-druga-verzija; tapc "Razumem"; shot 4-h-posle
+  pristup; home 6; say "  Početak dok je i original tu: $(top)"; shot 4-i-pocetak-oba
+  say "── original deinstaliran"; adb uninstall $O | tee -a $R; adb shell ls /sdcard/StradaOS | tee -a $R
+  adb shell am start -n $M >/dev/null; sleep 5; home 6; say "  Početak: $(top)"
+  restart "samo Prueba, opcija + pristupačnost" 25; shot 4-j-paljenje; home 6; say "  Početak posle restarta: $(top)"
+fi
 adb logcat -b crash -d | tr -d '\r' > $OUT/padovi-$DEO.txt; say "padovi: $(grep -c 'FATAL EXCEPTION' $OUT/padovi-$DEO.txt)"
