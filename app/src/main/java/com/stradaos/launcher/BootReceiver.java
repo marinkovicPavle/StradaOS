@@ -32,11 +32,13 @@ public class BootReceiver extends BroadcastReceiver {
         // vreme od paljenja, ne sat: mnoge jedinice nemaju bateriju za sat i pale se u 1970.
         if (last >= 0 && last <= up && up - last < DEBOUNCE_MS) return;
         p.edit().putLong(P_UP, up).putString(P_ACTION, action).putLong(P_AT, System.currentTimeMillis()).remove(P_OK).apply();
+        NoAsk.note(app, action.substring(action.lastIndexOf('.') + 1));
         if (!p.getBoolean("boot_open", false)) return;
         final PendingResult pending = goAsync();
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
-            boolean ok = false;
-            try {
+            boolean ok = NotifArt.bootOpened;   // već ga je otvorio NotifArt; za to vreme je možda otvoreno nešto drugo
+            NotifArt.bootOpened = false;
+            if (!ok) try {
                 app.startActivity(new Intent(app, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 ok = true;
             } catch (Throwable ignored) { }

@@ -216,6 +216,7 @@ public class Main extends Activity {
         if (getPackageName().endsWith(".debug") && getIntent() != null && "saltar".equals(getIntent().getStringExtra("prueba")))
             prefs.edit().putBoolean("setup_done", true).apply();
         migrateOrSetup();
+        NoAsk.note(this, "StradaOS otvoren");
         if (Canal.PLAY) Pay.init(this, new Runnable() { public void run() { playOwnedChanged(); } });
         testHook(getIntent());
         applyTheme();
@@ -242,7 +243,9 @@ public class Main extends Activity {
         Rotary.load(prefs);
         rotary = new Rotary(this, root, new Rotary.Scope() {
             public View[] roots() { return focusRoots(); }
-            public boolean home() { return settingsView == null && drawer == null && (vpanel == null || !vpanel.isOpen()); }
+            public boolean home() {
+                return settingsView == null && drawer == null && (vpanel == null || !vpanel.isOpen()) && (ppanel == null || !ppanel.isOpen());
+            }
         });
         // Versión Play (targetSdk 36): desde Android 15 la ventana va siempre de borde a borde; el inicio no se mete
         // debajo de la barra de navegación (si no se ocultó) ni del recorte de la cámara
@@ -296,6 +299,7 @@ public class Main extends Activity {
             public void onAaNotification(final Bitmap art, final java.util.List<String> texts) {
                 h.post(new Runnable() { public void run() { applyAaNotif(art, texts); } });
             }
+            public void onHome() { h.post(new Runnable() { public void run() { goDashboard(); } }); }
         };
         if (SDK >= 21) {
             try {
@@ -641,6 +645,7 @@ public class Main extends Activity {
         if (settingsView != null && settingsView.getParent() != null) return new View[]{settingsView};
         if (drawer != null && drawer.getParent() != null) return new View[]{drawer};
         if (vpanel != null && vpanel.isOpen()) return new View[]{vpanel};
+        if (ppanel != null && ppanel.isOpen()) return new View[]{ppanel};
         if (idleView != null) return new View[0];
         return new View[]{board, vhandle};
     }
@@ -1359,6 +1364,7 @@ public class Main extends Activity {
                 else if ("asistente".equals(v)) wizard();
                 else if (v.startsWith("idioma:")) setLanguage(v.substring(7));
                 else if ("fijar-inicio".equals(v)) makeDefaultHome();
+                else if (v.startsWith("bez-pitanja:")) android.util.Log.i("StradaOS", "bez pitanja: " + NoAsk.set(Main.this, v.endsWith("1")) + "\n" + NoAsk.report(Main.this));
                 else if (v.startsWith("sim:")) { prefs.edit().putInt("sim_screen", Integer.parseInt(v.substring(4))).apply(); rebuild(); }
                 else if ("diag-mapa".equals(v)) showMapDiag();
                 else if (v.startsWith("bt-probar:")) { prefs.edit().putString("btaudio", v.substring(10)).apply(); openBtAudioApp(true); }
@@ -11331,6 +11337,11 @@ public class Main extends Activity {
             try { cut = CarPhoto.hasTransparency(photo); } catch (Throwable ignored) { }
             if (!cut) photo = CarPhoto.cardCrop(photo, (int) (pw * s), (int) (ph * s), 14 * s);
         }
+        if (CarSpin.on(this, prefs)) {
+            place(card, carSpin(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } }), p - 4, textB, pw, ph);
+            card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+            return;
+        }
         View car = new Arco.Car(this, photo, cut, Carbono.car(prefs.getString("carb_car", "silver")), LIGHT, RED);
         place(card, car, p - 4, textB, pw, ph);
         car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
@@ -18926,10 +18937,24 @@ public class Main extends Activity {
             }});
         }
         LinearLayout hm = section(body, "Al encender");
-        final boolean def = isDefaultHome();
-        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
-            if (isDefaultHome()) homeHelp(); else makeDefaultHome();
+        final boolean def = isDefaultHome(), noAsk = NoAsk.on(this);
+        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio",
+            noAsk ? "El de fábrica, sin preguntar" : def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+            if (NoAsk.on(Main.this)) toast("Primero apaga «Sin preguntar qué launcher usar»");
+            else if (isDefaultHome()) homeHelp(); else makeDefaultHome();
         }});
+        // za ekrane koji pri svakom paljenju ponovo pitaju, i pored „Uvek" (vidi NoAsk)
+        if (!Canal.PLAY && (noAsk || !otherHomes().isEmpty()))
+            toggle(hm, "Sin preguntar qué launcher usar", noAsk && !NotifArt.running
+                    ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                    : "Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima",
+                noAsk, new IntCb() { public void on(int i) {
+                    if (i == 1) { askNoAsk(); return; }
+                    // ugašeno iz stanja „nedostaje pristupačnost": prvo je ponudi, pa tek onda gasi
+                    if (!NotifArt.running && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
+                    NoAsk.set(Main.this, false);
+                    showSettings(settingsCat);
+                }});
         // 2.47 (Keishan_k, A18 con Android 13): desde Android 10, abrirse solo necesita «Mostrar sobre otras apps»
         final boolean needOverlay = !Canal.PLAY && SDK >= 29 && !Modern.canOverlay(this);
         toggle(hm, "Abrir StradaOS al encender", !Canal.PLAY && SDK >= 29
@@ -20149,6 +20174,7 @@ public class Main extends Activity {
     }
 
     private void goHome(ResolveInfo r) {
+        prefs.edit().remove(NoAsk.P_WAS).apply();   // izbor „Uvek" ovde briše StradaOS, a ne ekran
         try { getPackageManager().clearPackagePreferredActivities(getPackageName()); } catch (Throwable ignored) { }
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -20182,6 +20208,7 @@ public class Main extends Activity {
         NotifArt.refresh();
         try { pm.clearPackagePreferredActivities(getPackageName()); } catch (Throwable ignored) { }
         goHome(home);
+        NoAsk.disableAlias(this);
         for (Class<?> c : new Class<?>[]{BootReceiver.class, FakeHome.class, Main.class}) {
             try {
                 pm.setComponentEnabledSetting(new ComponentName(this, c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
@@ -20209,8 +20236,12 @@ public class Main extends Activity {
 
     /** Aviso: StradaOS no es la pantalla de inicio (por eso al encender aparece el menú de fábrica). */
     private boolean askDefaultHome(final Runnable after) {
-        if (isDefaultHome()) return false;
+        if (NoAsk.on(this)) return false;   // namerno nije launcher
+        if (isDefaultHome()) { if (!prefs.getBoolean(NoAsk.P_WAS, false)) prefs.edit().putBoolean(NoAsk.P_WAS, true).apply(); return false; }
         homeAsked = true;
+        // bio je izabran sa „Uvek", a sada više nije: ekran zaboravlja izbor, pa ponovno biranje ne bi pomoglo
+        if (after == null && prefs.getBoolean(NoAsk.P_WAS, false) && !Canal.PLAY && SystemClock.elapsedRealtime() < 600000
+                && !otherHomes().isEmpty()) { offerNoAsk(); return true; }
         new TB(this, dlg())
             .setTitle("StradaOS aún no es tu pantalla de inicio")
             .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige StradaOS y luego «Siempre».")
@@ -20222,8 +20253,49 @@ public class Main extends Activity {
         return true;
     }
 
+    private boolean noAskGuardShown;
+
+    /** Ekran je zaboravio „Uvek" (obično pri paljenju): ponudi opciju koja uklanja pitanje. */
+    private void offerNoAsk() {
+        new TB(this, dlg())
+            .setTitle("Esta pantalla olvidó el «Siempre»")
+            .setMessage("Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.")
+            .setPositiveButton("Ver cómo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { askNoAsk(); } })
+            .setNegativeButton("Ahora no", null)
+            .setNeutralButton("No volver a preguntar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                prefs.edit().putBoolean("home_never", true).apply(); } })
+            .show();
+    }
+
+    /** Objašnjava i uključuje „Bez pitanja koji launcher"; bez drugog launchera se ne nudi (ekran bi ostao bez početnog). */
+    private void askNoAsk() {
+        if (otherHomes().isEmpty()) { toast("No encontré otra pantalla de inicio en este equipo"); return; }
+        new TB(this, dlg()).setTitle("Sin preguntar qué launcher usar")
+            .setMessage("Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.")
+            .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                if (!NoAsk.set(Main.this, true)) { toast("Esta pantalla no lo permite"); return; }
+                String other = NoAsk.otherStrada(Main.this);
+                if (other.length() == 0) { noAskNext(); return; }
+                new TB(Main.this, dlg()).setTitle("Hay otra versión de StradaOS")
+                    .setMessage("También está instalada «" + other + "» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.")
+                    .setPositiveButton("Entendido", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int w2) { noAskNext(); } })
+                    .show();
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Posle uključivanja: dozvole bez kojih StradaOS ne može sam da se otvori. */
+    private void noAskNext() {
+        if (settingsView != null) showSettings(settingsCat);
+        if (SDK >= 29 && !Modern.canOverlay(this)) askOverlay();
+        else if (!NotifArt.running) askGuardAccess();
+        else toast("Listo: la pantalla ya no preguntará");
+    }
+
     /** Android 10+: ventana del sistema para elegir la app de inicio. Android 4–9: lista «¿Qué app usar?». */
     private void makeDefaultHome() {
+        NoAsk.set(this, false);
         homeFixing = true;
         if (SDK >= 29) {
             try { if (Modern.requestHomeRole(this, REQ_HOME)) return; } catch (Throwable ignored) { }

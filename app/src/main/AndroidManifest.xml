@@ -47,7 +47,6 @@
             android:windowSoftInputMode="adjustNothing">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
@@ -59,6 +58,15 @@
                 <data android:scheme="stradaos" android:host="probar"/>
             </intent-filter>
         </activity>
+        <!-- HOME je odvojen od Main da bi mogao da se ugasi: „Bez pitanja koji launcher" (NoAsk.java) -->
+        <activity-alias android:name="com.stradaos.launcher.Home" android:targetActivity="com.stradaos.launcher.Main"
+            android:exported="true" android:label="${appLabel}">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
         <activity android:name="com.stradaos.launcher.FakeHome" android:enabled="false" android:exported="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>

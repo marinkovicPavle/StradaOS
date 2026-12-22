@@ -46,6 +46,7 @@ def conv(s):
         def rep(m):
             w=m.group(0)
             if w in KEEP: return w
+            if w.lower().startswith('launcher'): return ('Лаунчер' if w[0].isupper() else 'лаунчер')+tw(w[8:])
             if w.lower()=='offline': return 'Офлајн' if w[0].isupper() else 'офлајн'
             if w.lower()=='online': return 'Онлајн' if w[0].isupper() else 'онлајн'
             return tw(w)

@@ -93,7 +93,6 @@ Quitar la foto	Ukloni fotografiju
 Elegir foto	Izaberi fotografiju
 Foto del vehículo	Fotografija vozila
 ¿De dónde sacamos la foto?	Odakle da uzmemo fotografiju?
-Consejo: usa una foto del carro de lado o de frente con fondo liso (blanco, gris o cielo). El fondo se quita solo.	Savet: koristi fotografiju auta sa strane ili spreda na jednobojnoj pozadini (bela, siva ili nebo). Pozadina se uklanja automatski.
 Memoria / USB	Memorija / USB
 Galería	Galerija
 Elige la foto	Izaberi fotografiju
@@ -1261,7 +1260,6 @@ Este equipo no tiene Bluetooth	Ovaj uređaj nema Bluetooth
 No se pudo conectar	Povezivanje nije uspelo
 Motor sobrecalentado: {}	Motor se pregreva: {}
 Refrigerante alto: {}	Visoka temperatura rashladne tečnosti: {}
-El refrigerante sube rápido: {} °C	Rashladna tečnost brzo raste: {} °C
 Voltaje alto: {}	Visok napon: {}
 Voltaje bajo: {}	Nizak napon: {}
 RPM muy altas: {}	Vrlo visoki obrtaji: {}
@@ -1906,3 +1904,15 @@ Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala
 Seguir con la música al encender	Nastavi muziku pri paljenju
 Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Pritisne ▶ u aplikaciji {} bez otvaranja. Ne dok su povezani CarPlay ili Android Auto
 Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Pritisne ▶ u poslednjoj aplikaciji za muziku. Ne dok su povezani CarPlay ili Android Auto
+El de fábrica, sin preguntar	Fabrički, bez pitanja
+Primero apaga «Sin preguntar qué launcher usar»	Prvo isključi „Bez pitanja koji launcher"
+Sin preguntar qué launcher usar	Bez pitanja koji launcher
+Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	Za ekrane koji to pitaju pri svakom paljenju iako izabereš „Uvek": ostaje samo fabrički launcher, a StradaOS se sam otvara preko njega
+Esta pantalla olvidó el «Siempre»	Ovaj ekran je zaboravio „Uvek"
+Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.	StradaOS je već bio izabran za početni ekran, ali je jedinica obrisala taj izbor i pitaće ponovo pri svakom paljenju.\n\nStradaOS može da ukloni to pitanje.
+Ver cómo	Vidi kako
+Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android pita jer postoje dva launchera, a ovaj ekran pri gašenju zaboravi „Uvek". Sa ovom opcijom StradaOS više nije jedan od njih, pa nema šta da se pita.\n\n• Pri paljenju se StradaOS sam otvara preko fabričkog menija (on može da se vidi nekoliko sekundi).\n• Kad dodirneš Home, vraćaš se u StradaOS. Za to Android traži da uključiš StradaOS Pristupačnost.\n\nFabrički meni se ne dira, a opciju možeš da isključiš na istom mestu.
+Esta pantalla no lo permite	Ovaj ekran to ne dozvoljava
+Hay otra versión de StradaOS	Postoji još jedna verzija StradaOS-a
+También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	Instaliran je i „{}" i dalje je launcher: dok je tu, ekran će i dalje pitati. Ako ga koristiš, prvo sačuvaj kopiju njegovih podešavanja, pa ga deinstaliraj.
+Listo: la pantalla ya no preguntará	Gotovo: ekran više neće pitati

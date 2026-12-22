@@ -20,7 +20,11 @@ import java.util.List;
  */
 public class NotifArt extends AccessibilityService {
 
-    public interface Listener { void onAaNotification(Bitmap art, List<String> texts); }
+    public interface Listener {
+        void onAaNotification(Bitmap art, List<String> texts);
+        /** Pritisnut je Početak dok StradaOS nije launcher (NoAsk): zatvori ono što je otvoreno preko početnog ekrana. */
+        void onHome();
+    }
 
     static Listener listener;
     static Bitmap lastArt;
@@ -61,6 +65,22 @@ public class NotifArt extends AccessibilityService {
         running = true;
         self = this;
         applyGuard();
+        // Bez StradaOS-a među launcherima („Bez pitanja koji launcher"): Android pokreće ovaj servis pre nego što javi
+        // kraj paljenja, pa se StradaOS otvara odmah, umesto da fabrički meni stoji dok ne stigne BOOT_COMPLETED.
+        if (NoAsk.on(this) && guardOn(this) && listener == null && android.os.SystemClock.elapsedRealtime() < 180000) {
+            bootOpened = true;
+            openMain();
+        }
+    }
+
+    /** StradaOS je već otvoren pri ovom paljenju: BootReceiver ne treba ponovo da ga dovodi napred. */
+    static volatile boolean bootOpened;
+
+    private void openMain() {
+        try {
+            startActivity(new android.content.Intent(this, Main.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        } catch (Throwable ignored) { }
     }
 
     // ───── 2.47: «Volver a StradaOS si aparece el menú de fábrica» (pantallas que no respetan el launcher elegido) ─────
@@ -133,11 +153,10 @@ public class NotifArt extends AccessibilityService {
         if (now - guardAt < 1500) return;
         guardAt = now;
         guardCount++;
-        try {
-            startActivity(new android.content.Intent(this, Main.class)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-            BtBridge.log("Inicio: apareció " + pkg + " y se volvió a StradaOS");
-        } catch (Throwable ignored) { }
+        // Posle tastera Početak Android 5 s zadržava aplikacije koje se same otvaraju; sopstveni zadatak ne zadržava
+        if (android.os.Build.VERSION.SDK_INT < 21 || !Modern.ownTaskToFront(this)) openMain();
+        if (listener != null && NoAsk.on(this)) listener.onHome();
+        BtBridge.log("Inicio: apareció " + pkg + " y se volvió a StradaOS");
     }
 
     @Override

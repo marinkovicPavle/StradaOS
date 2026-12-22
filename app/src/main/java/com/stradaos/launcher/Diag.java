@@ -44,6 +44,7 @@ public class Diag {
             w.println("Android: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") " + Build.DISPLAY);
             w.println("Fingerprint: " + Build.FINGERPRINT);
             w.println();
+            w.println(NoAsk.report(c));
             List<ApplicationInfo> list = pm.getInstalledApplications(0);
             for (ApplicationInfo ai : list) {
                 String label = String.valueOf(pm.getApplicationLabel(ai));

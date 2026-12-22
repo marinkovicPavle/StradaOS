@@ -77,7 +77,7 @@ Morado	Љубичаста
 Rosa	Розе
 Plata	Сребрна
 Bienvenido a StradaOS	Добродошао у StradaOS
-Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.	Хајде да подесимо лаунцхер по твом: име, возило, боја и фотографија. Траје мање од минут, а касније можеш да промениш све преко зупчаника ⚙.
+Vamos a dejar el launcher a tu gusto: tu nombre, tu vehículo, el color y la foto. Toma menos de un minuto y lo puedes cambiar después en el engranaje ⚙.	Хајде да подесимо лаунчер по твом: име, возило, боја и фотографија. Траје мање од минут, а касније можеш да промениш све преко зупчаника ⚙.
 Empezar	Почни
 ¿Cómo te llamas?	Како се зовеш?
 Nombre del vehículo (ej.: Mazda 2, Spark GT)	Назив возила (нпр. Mercedes Ц, Golf 7)
@@ -93,7 +93,6 @@ Quitar la foto	Уклони фотографију
 Elegir foto	Изабери фотографију
 Foto del vehículo	Фотографија возила
 ¿De dónde sacamos la foto?	Одакле да узмемо фотографију?
-Consejo: usa una foto del carro de lado o de frente con fondo liso (blanco, gris o cielo). El fondo se quita solo.	Савет: користи фотографију аута са стране или спреда на једнобојној позадини (бела, сива или небо). Позадина се уклања аутоматски.
 Memoria / USB	Меморија / USB
 Galería	Галерија
 Elige la foto	Изабери фотографију
@@ -481,18 +480,18 @@ Apps ocultas: {}	Сакривене апликације: {}
 Desinstalar	Деинсталирај
 # 2.14: izlazak iz StradaOS-a (issue #9)
 Salir de StradaOS	Изађи из StradaOS-а
-Abrir el launcher de fábrica	Отвори фабрички лаунцхер
+Abrir el launcher de fábrica	Отвори фабрички лаунчер
 Sale de StradaOS sin desinstalarlo	Излази из StradaOS-а без деинсталирања
 Desactivar StradaOS	Искључи StradaOS
 Si la pantalla quedó atrapada en StradaOS: se apaga solo, sin ventanas de Android	Ако је екран заглављен у StradaOS-у: сам се гаси, без Android прозора
 Desinstalar StradaOS	Деинсталирај StradaOS
 Android pide confirmar	Android тражи потврду
 No encontré otra pantalla de inicio en este equipo	Нисам нашао други почетни екран на овом уређају
-¿Cuál es el launcher de fábrica?	Који је фабрички лаунцхер?
+¿Cuál es el launcher de fábrica?	Који је фабрички лаунчер?
 No se pudo abrir	Није могло да се отвори
 No encontré otra pantalla de inicio: StradaOS no se puede desactivar en este equipo	Нисам нашао други почетни екран: StradaOS не може да се искључи на овом уређају
 ¿Desactivar StradaOS?	Искључити StradaOS?
-StradaOS deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.	StradaOS престаје да буде почетни екран, више се не отвара при паљењу и враћа се фабрички лаунцхер. Не тражи Android потврде, па ради и кад је екран заглављен.\n\nДа га касније поново користиш: деинсталирај га из подешавања екрана и инсталирај поново.
+StradaOS deja de ser la pantalla de inicio, ya no se abre al encender y vuelve el launcher de fábrica. No pide confirmaciones de Android, así que sirve aunque la pantalla haya quedado atrapada.\n\nPara volver a usarlo después: desinstálalo desde los ajustes de la pantalla e instálalo de nuevo.	StradaOS престаје да буде почетни екран, више се не отвара при паљењу и враћа се фабрички лаунчер. Не тражи Android потврде, па ради и кад је екран заглављен.\n\nДа га касније поново користиш: деинсталирај га из подешавања екрана и инсталирај поново.
 Desactivar	Искључи
 # 2.15: raspored početnog ekrana
 Diseño del inicio	Распоред почетног екрана
@@ -783,7 +782,7 @@ Se muestra junto a la velocidad: activa «Velocidad y servicio» en Pantalla de 
 Aceite, filtros, SOAT y más	Уље, филтери, осигурање и друго
 Ahora están en su propia sección	Сада имају свој одељак
 Al encender	При паљењу
-Launcher predeterminado	Подразумевани лаунцхер
+Launcher predeterminado	Подразумевани лаунчер
 Esquina del velocímetro	Угао брзиномера
 Automático: arriba, en el lado contrario al botón del navegador	Аутоматски: горе, насупрот дугмету за навигацију
 Arriba a la izquierda	Горе лево
@@ -1261,7 +1260,6 @@ Este equipo no tiene Bluetooth	Овај уређај нема Bluetooth
 No se pudo conectar	Повезивање није успело
 Motor sobrecalentado: {}	Мотор се прегрева: {}
 Refrigerante alto: {}	Висока температура расхладне течности: {}
-El refrigerante sube rápido: {} °C	Расхладна течност брзо расте: {} °Ц
 Voltaje alto: {}	Висок напон: {}
 Voltaje bajo: {}	Низак напон: {}
 RPM muy altas: {}	Врло високи обртаји: {}
@@ -1906,3 +1904,15 @@ Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala
 Seguir con la música al encender	Настави музику при паљењу
 Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Притисне ▶ у апликацији {} без отварања. Не док су повезани CarPlay или Android Auto
 Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Притисне ▶ у последњој апликацији за музику. Не док су повезани CarPlay или Android Auto
+El de fábrica, sin preguntar	Фабрички, без питања
+Primero apaga «Sin preguntar qué launcher usar»	Прво искључи „Без питања који лаунчер"
+Sin preguntar qué launcher usar	Без питања који лаунчер
+Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	За екране који то питају при сваком паљењу иако изабереш „Увек": остаје само фабрички лаунчер, а StradaOS се сам отвара преко њега
+Esta pantalla olvidó el «Siempre»	Овај екран је заборавио „Увек"
+Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.	StradaOS је већ био изабран за почетни екран, али је јединица обрисала тај избор и питаће поново при сваком паљењу.\n\nStradaOS може да уклони то питање.
+Ver cómo	Види како
+Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android пита јер постоје два лаунчера, а овај екран при гашењу заборави „Увек". Са овом опцијом StradaOS више није један од њих, па нема шта да се пита.\n\n• При паљењу се StradaOS сам отвара преко фабричког менија (он може да се види неколико секунди).\n• Кад додирнеш Home, враћаш се у StradaOS. За то Android тражи да укључиш StradaOS Приступачност.\n\nФабрички мени се не дира, а опцију можеш да искључиш на истом месту.
+Esta pantalla no lo permite	Овај екран то не дозвољава
+Hay otra versión de StradaOS	Постоји још једна верзија StradaOS-а
+También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	Инсталиран је и „{}" и даље је лаунчер: док је ту, екран ће и даље питати. Ако га користиш, прво сачувај копију његових подешавања, па га деинсталирај.
+Listo: la pantalla ya no preguntará	Готово: екран више неће питати

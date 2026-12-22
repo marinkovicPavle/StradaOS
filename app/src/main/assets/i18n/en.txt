@@ -2513,3 +2513,15 @@ Se guardó en:\n{}\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala
 Seguir con la música al encender	Resume music at startup
 Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Presses ▶ in {} without opening it. Not while CarPlay or Android Auto is connected
 Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Presses ▶ in the last music app. Not while CarPlay or Android Auto is connected
+El de fábrica, sin preguntar	The factory one, without asking
+Primero apaga «Sin preguntar qué launcher usar»	First turn off “Don't ask which launcher to use”
+Sin preguntar qué launcher usar	Don't ask which launcher to use
+Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	For screens that ask at every startup even if you choose “Always”: only the factory launcher stays and StradaOS opens by itself on top
+Esta pantalla olvidó el «Siempre»	This screen forgot your “Always”
+Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.	You had already chosen StradaOS as your home screen, but this screen erased that choice and will ask again at every startup.\n\nStradaOS can avoid the question.
+Ver cómo	See how
+Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android asks because there are two launchers, and this screen forgets “Always” when it turns off. With this, StradaOS stops being one of them, so there is nothing left to ask.\n\n• At startup, StradaOS opens by itself on top of the factory menu (which may show for a few seconds).\n• When you tap Home, you come back to StradaOS. For that, Android asks you to turn on StradaOS Accessibility.\n\nThe factory menu isn't touched and you can undo this right here.
+Esta pantalla no lo permite	This screen doesn't allow it
+Hay otra versión de StradaOS	There's another version of StradaOS
+También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	“{}” is also installed and is still a launcher: while it's there, the screen will keep asking. If you use it, save a backup of its settings first, then uninstall it.
+Listo: la pantalla ya no preguntará	Done: the screen won't ask anymore
