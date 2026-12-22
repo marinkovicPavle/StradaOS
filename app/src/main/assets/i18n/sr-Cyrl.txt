@@ -97,7 +97,7 @@ Memoria / USB	Меморија / USB
 Galería	Галерија
 Elige la foto	Изабери фотографију
 Buscando fotos…	Тражим фотографије…
-No encontré fotos (.jpg/.png). Cópialas a la memoria USB o a Download.	Нема фотографија (.јпг/.пнг). Копирај их на USB или у Download.
+No encontré fotos (.jpg/.png). Cópialas a la memoria USB o a Download.	Нема фотографија (.jpg/.png). Копирај их на USB или у Download.
 Quitando el fondo…	Уклањам позадину…
 No se pudo abrir la imagen	Слика није могла да се отвори
 No se pudo abrir la imagen: {}	Слика није могла да се отвори: {}
@@ -138,7 +138,7 @@ Idioma	Језик
 Automático: el del sistema	Аутоматски: језик система
 Tema	Тема
 Modo	Режим
-Automático: claro de 6 a.m. a 6 p.m.	Аутоматски: светло од 6 до 18 х
+Automático: claro de 6 a.m. a 6 p.m.	Аутоматски: светло од 6 до 18 h
 Oscuro	Тамно
 Claro	Светло
 Color	Боја
@@ -226,10 +226,10 @@ Tiempo antes de volver al inicio	Време пре повратка на поч�
 Súbelo si el audio se corta al volver	Повећај ако се звук прекида при повратку
 Abre la app de música Bluetooth y vuelve al inicio	Отвара апликацију за Bluetooth музику и враћа се на почетни екран
 Avanzado	Напредно
-Avisos extra de música	Додатни музички броадцаст-ови
-Nombres de avisos (broadcast) de otros equipos	Називи броадцаст-ова са других јединица
+Avisos extra de música	Додатни музички broadcast-ови
+Nombres de avisos (broadcast) de otros equipos	Називи broadcast-ова са других јединица
 Configurados	Подешено
-Acciones de aviso extra (separadas por coma)	Додатне броадцаст акције (одвојене зарезом)
+Acciones de aviso extra (separadas por coma)	Додатне broadcast акције (одвојене зарезом)
 Ajustes del equipo	Подешавања јединице
 Los ajustes de la pantalla (los de la marca si los tiene)	Подешавања екрана (фабричка, ако постоје)
 Asistente de configuración inicial	Чаробњак за подешавање
@@ -609,7 +609,7 @@ encendida	укључена
 apagada	искључена
 Última señal: {}	Последњи сигнал: {}
 ninguna desde que abrió StradaOS	ниједан откад је StradaOS отворен
-hace {} s	пре {} с
+hace {} s	пре {} s
 hace {} min	пре {} мин
 Buscando desde hace {} min	Тражи већ {} мин
 Posición: {}	Позиција: {}
@@ -804,7 +804,7 @@ Lector de notificaciones (accesibilidad): {}	Читач нотификација
 ACTIVO	АКТИВАН
 Última notificación de Open Headunit: {}	Последња нотификација Open Headunit-а: {}
 ninguna	ниједна
-{} s, carátula {}, textos {}	{} с, омот {}, текстови {}
+{} s, carátula {}, textos {}	{} s, омот {}, текстови {}
 Open Headunit corriendo: {} · celular por USB en modo Android Auto: {}	Open Headunit ради: {} · телефон на USB-у у Android Auto режиму: {}
 no se sabe	не зна се
 Android Auto conectado (para StradaOS): {}	Android Auto повезан (за StradaOS): {}
@@ -1130,7 +1130,7 @@ Música a la izquierda, velocímetro abajo a la derecha, panel de conexión pleg
 Mapa casi completo: velocímetro abajo a la derecha, panel de conexión plegado, música a lo ancho y barra compacta	Мапа скоро преко целог екрана: брзиномер доле десно, скупљен панел за повезивање, музика преко целе ширине и компактна трака
 Cada tema se adapta solo a la orientación de la pantalla.	Свака тема се сама прилагођава оријентацији екрана.
 Tema premium	Премиум тема
-Aurora en uso	Аурора је у употреби
+Aurora en uso	Aurora је у употреби
 El tema arma la pantalla de inicio. Las tarjetas, la barra y el velocímetro de aquí se usan otra vez al quitarlo en Personalización.	Тема распоређује почетни екран. Картице, трака и брзиномер одавде се поново користе кад је уклониш у Персонализацији.
 Tema premium quitado	Премиум тема је уклоњена
 Premium	Премиум
@@ -1159,7 +1159,7 @@ Tiempo en StradaOS: {}	Време у StradaOS-у: {}
 # Blok 16 (2.25): premium tema Faro
 Fondo carbón (o perla en claro) con un haz de luz diagonal. A la izquierda, el velocímetro y un carro visto desde arriba que enciende los faros de noche; en el centro, el mapa integrado al fondo; a la derecha, el clima por horas y tus próximos mantenimientos, con el reproductor y la barra de apps debajo.	Позадина боје угља (бисерна у светлом режиму) са дијагоналним снопом светла. Лево брзиномер и ауто одозго који ноћу пали фарове; у средини мапа стопљена са позадином; десно време по сатима и предстојеће одржавање, а испод плејер и трака апликација.
 Color del carro	Боја аута
-El carro del tema Faro, visto desde arriba. También se cambia con una presión larga sobre el carro.	Auto у теми Фаро, виђен одозго. Можеш да га промениш и тако што задржиш прст на ауту.
+El carro del tema Faro, visto desde arriba. También se cambia con una presión larga sobre el carro.	Auto у теми Faro, виђен одозго. Можеш да га промениш и тако што задржиш прст на ауту.
 Intensidad del mapa	Јачина мапе
 Qué tan visible es el mapa sobre el fondo. Auto lo pone más fuerte en las pantallas sencillas de los radios y suave en las de alta gama. Súbela si al sol no se ve bien.	Колико се мапа види преко позадине. Auto је појачава на једноставним екранима ауто-радија, а смањује на бољим екранима. Појачај је ако се слабо види на сунцу.
 Baja	Ниска
@@ -1363,7 +1363,7 @@ Aviso bajo	Упозорење испод
 alerta bajo	упозорење испод
 Aviso sobre ±	Упозорење изнад ±
 alerta sobre ±	упозорење изнад ±
-Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	Са упаљеним мотором треба да буде 13,5 до 14,8 В. Са угашеним мотором нормално је 12,4 до 12,8 В.
+Con el motor en marcha debe estar entre 13,5 y 14,8 V. Con el motor apagado, 12,4 a 12,8 V es normal.	Са упаљеним мотором треба да буде 13,5 до 14,8 V. Са угашеним мотором нормално је 12,4 до 12,8 V.
 Normal en marcha: 85 a 98 °C. También avisa si sube más de 4 °C por minuto sobre 95 °C.	Нормално у раду: 85 до 98 °Ц. Упозорава и ако расте више од 4 °Ц у минути изнад 95 °Ц.
 Cuánto corrige el computador la mezcla. Positivo = le falta combustible (fuga de aire); negativo = le sobra.	Колико рачунар коригује смешу. Позитивно = фали горива (цурење ваздуха); негативно = превише горива.
 Solo informativo: este dato no genera alertas.	Само информација: ова вредност не покреће упозорења.
@@ -1426,7 +1426,7 @@ No se encontraron equipos. ¿Está el escáner enchufado y el contacto puesto?	�
 Buscando… (enchufa el escáner y pon el contacto)	Тражим… (утакни скенер и укључи контакт)
 Emparejando… si pide clave, escribe 1234 o 0000	Упарујем… ако тражи PIN, унеси 1234 или 0000
 Emparéjalo en los ajustes de Bluetooth del equipo	Упари га у Bluetooth подешавањима јединице
-Los escáneres suelen llamarse OBDII, OBD2, V-LINK o Vgate.	Скенери се обично зову ОБДИИ, OBD2, В-LINK или Vgate.
+Los escáneres suelen llamarse OBDII, OBD2, V-LINK o Vgate.	Скенери се обично зову OBDII, OBD2, V-LINK или Vgate.
 Buscar de nuevo	Тражи поново
 Gráficos en vivo	Графикони уживо
 Desliza el dedo sobre un gráfico para ver el valor de cada momento. Toca los datos de arriba para comparar hasta 3.	Превуци прстом преко графикона да видиш вредност у сваком тренутку. Додирни ставке горе да упоредиш до 3.
@@ -1518,7 +1518,7 @@ Catalizador banco 1 sensor 2	Катализатор банка 1 сензор 2
 Carga absoluta	Апсолутно оптерећење
 Mezcla comandada	Задати однос смеше
 Acelerador relativo	Релативни положај лептира
-Acelerador B	Лептир Б
+Acelerador B	Лептир B
 Pedal D	Педала D
 Pedal E	Педала Е
 Acelerador comandado	Задати положај лептира
@@ -1824,11 +1824,11 @@ sin acceso ({})	нема приступа ({})
 Pantalla HCN (servicio sourceinfo): {}	HCN екран (сервис sourceinfo): {}
 no aplica (esta pantalla no es HCN)	не важи (овај екран није HCN)
 no se probó	није испробано
-conectado, se consulta cada 2 s (sin avisos)	повезано, проверава се на сваке 2 с (без догађаја)
+conectado, se consulta cada 2 s (sin avisos)	повезано, проверава се на сваке 2 s (без догађаја)
 conectado, con avisos del servicio	повезано, са догађајима сервиса
 Bluetooth del sistema (AVRCP): {}	Системски Bluetooth (AVRCP): {}
 ningún aviso	нема догађаја
-{} avisos, el último hace {} s: {}	{} догађаја, последњи пре {} с: {}
+{} avisos, el último hace {} s: {}	{} догађаја, последњи пре {} s: {}
 Tráfico en vivo: {}	Саобраћај уживо: {}
 activo	активан
 inactivo	неактиван
@@ -1836,10 +1836,10 @@ fuente del equipo: {}	извор јединице: {}
 última lectura: {}	последње очитавање: {}
 avisos recibidos: {}	примљених догађаја: {}
 etiquetas del archivo: {}	ознаке фајла: {}
-{} s, hace {} s	{} с, пре {} с
+{} s, hace {} s	{} s, пре {} s
 simulado (gancho de prueba)	симулирано (пробна кука)
-leída: «{}» — {} · {}/{} s · {}	прочитано: «{}» — {} · {}/{} с · {}
-«{}» — {} · {} · {} s	«{}» — {} · {} · {} с
+leída: «{}» — {} · {}/{} s · {}	прочитано: «{}» — {} · {}/{} s · {}
+«{}» — {} · {} · {} s	«{}» — {} · {} · {} s
 sonando	свира
 en pausa	паузирано
 estado ?	стање ?
@@ -1916,3 +1916,596 @@ Esta pantalla no lo permite	Овај екран то не дозвољава
 Hay otra versión de StradaOS	Постоји још једна верзија StradaOS-а
 También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	Инсталиран је и „{}" и даље је лаунчер: док је ту, екран ће и даље питати. Ако га користиш, прво сачувај копију његових подешавања, па га деинсталирај.
 Listo: la pantalla ya no preguntará	Готово: екран више неће питати
+Consejo: usa una foto del carro de lado o de frente. Se usa tal cual, así que se ve mejor recortada (PNG sin fondo) o con un fondo liso.	Савет: користи фотографију кола са стране или спреда. Користи се таква каква је, па најбоље изгледа исечена (ПНГ без позадине) или на једнобојној позадини.
+El refrigerante sube rápido: {}	Расхладна течност се брзо греје: {}
+Gris magnético	Магнетик сива
+Blanco perla	Бисерно бела
+Negro profundo	Дубоко црна
+Gris platino	Платинасто сива
+Grafito	Графит
+Rojo carrera	Тркачка црвена
+Azul ártico	Арктичко плава
+Beige moderno	Модерна беж
+Próximo mantenimiento	Следеће одржавање
+El carro del tema Carbono, visto desde arriba. También se cambia con una presión larga sobre el carro.	Auto из теме Carbono, гледан одозго. Мења се и дугим притиском на ауто.
+Tarjetas limpias sobre un fondo carbón con textura y una luz suave desde abajo (o gris perla en claro). Tu vehículo en grande con el velocímetro y los dos mantenimientos más cercanos, el mapa con el reproductor y el clima flotando encima, y una barra de apps tipo píldora.	Чисте картице на текстурисаној карбонској позадини са благим светлом одоздо (или бисерно сивој у светлом режиму). Твоје возило је велико, са брзиномером и два најближа одржавања, преко мапе стоје плејер и време, а трака апликација је у облику пилуле.
+Revoluciones junto al velocímetro	Обртаји поред брзиномера
+Un cuentarrevoluciones chico al lado, con las RPM del escáner OBD (solo mientras está conectado)	Мали обртомер са стране, са обртајима са OBD скенера (само док је повезан)
+Odómetro	Одометар
+Kilometraje del auto (escáner OBD)	Километража кола (OBD скенер)
+El kilometraje del auto es {} y ya toca el cambio de aceite (cada {}).	Километража кола је {} и замена уља је на реду (сваких {}).
+En la tarjeta del centro	На средњој картици
+Mapa y video: desliza la tarjeta para pasar del mapa a los videos de la memoria y las USB	Мапа и видео: превуци картицу да пређеш са мапе на видео снимке из меморије и са USB-а
+Mapa y video	Мапа и видео
+Carpeta de videos	Фолдер са видео снимцима
+Toca para elegir. Si no eliges una, busca en toda la memoria y en las USB	Додирни да изабереш. Ако не изабереш, тражи по целој меморији и USB-у
+Todas	Све
+Video en movimiento	Видео у вожњи
+Sobre 5 km/h. La ley prohíbe ver video mientras se conduce	Изнад 5 km/h. Закон забрањује гледање видеа током вожње
+Tapar siempre	Увек сакриј
+Sin permiso de almacenamiento no se pueden buscar videos	Без дозволе за меморију видео снимци не могу да се траже
+Buscando videos…	Тражим видео снимке…
+videos	видео снимака
+No se puede reproducir aquí	Не може да се пусти овде
+ábrelo en pantalla completa	отвори га преко целог екрана
+Buscando videos en la memoria y las USB…	Тражим видео снимке у меморији и на USB-у…
+No hay videos. Copia videos (MP4 o MKV) a la memoria o a una USB, o elige la carpeta en Ajustes → Mapa y clima.	Нема видео снимака. Копирај их (MP4 или MKV) у меморију или на USB, или изабери фолдер у Подешавања → Мапа и време.
+Ver en pantalla completa	Гледај преко целог екрана
+No hay una app de video para la pantalla completa	Нема видео апликације за цео екран
+¿Quieres seguir viendo el video?	Желиш ли да наставиш да гледаш видео?
+Imagen en pausa mientras manejas · el audio sigue	Слика је паузирана током вожње · звук иде даље
+Solo se muestra con el carro detenido	Приказује се само док кола стоје
+Sin GPS ni escáner no se sabe si el carro va andando	Без GPS-а или скенера не зна се да ли се кола крећу
+Elegir video	Изабери видео
+Cuidado al manejar	Пази док возиш
+Mantén la vista en el camino. Ver video mientras manejas es peligroso y en muchos países está prohibido. Si sigues, lo haces bajo tu responsabilidad.	Гледај на пут. Гледање видеа током вожње је опасно и у многим земљама забрањено. Ако наставиш, то је на твоју одговорност.
+Seguir viendo	Настави гледање
+Almacenamientos	Меморије
+No hay videos en esta carpeta	Нема видео снимака у овом фолдеру
+Sin videos	Нема видео снимака
+Reproduciendo	Пушта се
+Miniatura en curso: se abre igual	Сличица се још прави: отвара се свеједно
+Abrir	Отвори
+reintento	поновни покушај
+Preparado	Спремно
+Primer cuadro	Први кадар
+sin imagen	нема слике
+La pantalla no puede mostrar la imagen de este video	Екран не може да прикаже слику овог видеа
+Mantén presionado el botón de pantalla completa para abrirlo en VLC u otra app	Задржи дугме за цео екран да га отвориш у VLC-у или другој апликацији
+Ningún video de la lista se pudo abrir	Ниједан видео са листе није могао да се отвори
+sin video	нема видеа
+Diagnóstico del video	Дијагностика видеа
+Formato de cada video y lo que decodifica la pantalla	Формат сваког видеа и шта екран може да декодира
+Decodificadores de video	Видео декодери
+Últimos videos	Последњи видео снимци
+Todavía no se ha abierto ningún video	Још није отворен ниједан видео
+Se guarda en StradaDiag/video.txt	Чува се у StradaDiag/video.txt
+se leen con el video detenido	читају се док видео стоји
+la pantalla no tiene decodificador	екран нема декодер
+pide más de lo que decodifica la pantalla	тражи више него што екран може да декодира
+No compatible con esta pantalla	Није компатибилно са овим екраном
+Conviértelo a H.264 de 720p o 1080p horizontal, a 30 cuadros por segundo	Конвертуј га у H.264, 720p или 1080p водоравно, 30 кадрова у секунди
+Sin miniatura	Без сличице
+Leer varios datos por consulta	Читај више података по упиту
+Tu escáner no lo entiende: StradaOS lee de a un dato. Actívalo para volver a probar	Твој скенер то не разуме: StradaOS чита један по један податак. Укључи да пробаш поново
+Más rápido. Apágalo si tu escáner se desconecta a cada rato	Брже. Искључи ако ти скенер стално прекида везу
+Miniatura tomada del video	Сличица је узета из видеа
+Enorme	Огромно
+«Muy grande» y «Enorme» también agrandan los nombres	„Врло велико" и „Огромно" повећавају и називе
+Buscar carátulas en internet	Тражи омоте на интернету
+Si la canción llega sin carátula (p. ej. por Bluetooth), la busca en MusicBrainz y Cover Art Archive y, si no está, en iTunes o Deezer. Solo se envían el título y el artista	Ако песма стигне без омота (нпр. преко Bluetooth-а), тражи га на MusicBrainz и Cover Art Archive, а ако га тамо нема, на iTunes или Deezer. Шаљу се само наслов и извођач
+Borrar carátulas guardadas	Обриши сачуване омоте
+Las que se bajaron de internet y se guardaron en el equipo	Омоти преузети са интернета и сачувани на јединици
+Carátulas borradas	Омоти су обрисани
+Probando…	Пробам…
+Probar la búsqueda de carátulas	Пробај претрагу омота
+Prueba cada servidor con la canción que suena y muestra el error exacto	Проба сваки сервер са песмом која свира и приказује тачну грешку
+Prueba de carátulas	Проба омота
+Se guarda en StradaDiag/caratulas.txt	Чува се у StradaDiag/caratulas.txt
+Navegar hasta aquí	Навигирај довде
+Posición del carro	Положај кола
+Centro	Средина
+Abajo	Доле
+Bienvenida al encender	Добродошлица при паљењу
+Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla	Светло пролази иза логотипа и назива, све се осветли и поздрави те (око 7 секунди). Додирни да прескочиш
+Saludo por voz	Гласовни поздрав
+Con la voz de la pantalla, sin internet. Si no hay voz para tu idioma, solo sale el texto	Гласом који екран већ има, без интернета. Ако нема гласа за твој језик, приказује се само текст
+Ver la bienvenida	Погледај добродошлицу
+Para que te salude por tu nombre, escríbelo en Tu vehículo → Tu nombre	Да те поздрави по имену, упиши га у Твоје возило → Твоје име
+No se encontró una voz en esta pantalla	На овом екрану није пронађен глас
+No hay voz para este idioma en esta pantalla: solo se muestra el texto	На овом екрану нема гласа за овај језик: приказује се само текст
+Exportar la app de Bluetooth de fábrica	Извези фабричку Bluetooth апликацију
+Si la música Bluetooth no aparece en el inicio: guarda esa app en un archivo .zip (en la pantalla o en una USB) para enviarlo y que StradaOS aprenda a leerla. Sin ADB	Ако се Bluetooth музика не види на почетном екрану: сачувај ту апликацију у .зип фајл (на екрану или USB-у) да је пошаљеш и да StradaOS научи да је чита. Без ADB-а
+Exportar app Bluetooth	Извези Bluetooth апликацију
+No se encontraron apps de Bluetooth de fábrica	Нису пронађене фабричке Bluetooth апликације
+Todas las de Bluetooth y música de fábrica (recomendado)	Све фабричке за Bluetooth и музику (препоручено)
+detectada	откривена
+¿Qué app exportar?	Коју апликацију извести?
+¿Dónde guardar el archivo?	Где сачувати фајл?
+No se pudo exportar	Извоз није успео
+No se pudo guardar el archivo	Фајл није могао да се сачува
+Adjunta ese archivo .zip en tu reporte de GitHub (o en el mensaje donde te lo pidieron). Si pesa más de 25 MB, súbelo a Google Drive y comparte el enlace.	Приложи тај .зип фајл уз пријаву на GitHub-у (или уз поруку у којој су ти га тражили). Ако је већи од 25 MB, отпреми га на Google Drive и подели линк.
+Exportación lista	Извоз је готов
+Tarjetas sobrias en tres columnas con tu color de acento: el reproductor alto con la carátula grande (se esconde hacia un lado y el mapa se agranda), el mapa con la ciudad, la hora en grande, el clima de los próximos días y el próximo mantenimiento con tres accesos a tus apps. La barra de apps va abajo o a un costado.	Сведене картице у три колоне са твојом бојом акцента: висок плејер са великим омотом (склони се у страну и мапа се повећа), мапа са градом, велики сат, време за наредне дане и следеће одржавање са три пречице до твојих апликација. Трака апликација иде доле или са стране.
+Acceso directo	Пречица
+Cambiar la app	Промени апликацију
+Quitar el acceso	Уклони пречицу
+No se pudo abrir la app. Déjala presionada para elegir otra.	Апликација није могла да се отвори. Задржи прст на њој да изабереш другу.
+Está oculta en Barra de apps → Diseño de la barra. A los costados, las tarjetas llegan hasta abajo.	Сакривена је у Трака апликација → Распоред траке. Са стране, картице иду до дна.
+A los costados, las tarjetas llegan hasta abajo.	Са стране, картице иду до дна.
+Un tablero en píldora con tu color de acento: el velocímetro deportivo y el mapa redondos con el logo al medio, y la hora, el clima y la fecha en su pestaña. Desliza la píldora para agrandar el mapa o ver un video. Abajo, el reproductor con la carátula redonda y tus próximos mantenimientos (cámbialos de lado). La barra de apps va a un costado o abajo.	Табла у облику пилуле са твојом бојом акцента: спортски брзиномер и мапа у круговима са логотипом у средини, а сат, време и датум на језичку. Превуци пилулу да увећаш мапу или гледаш видео. Доле су плејер са округлим омотом и наредна одржавања (можеш да им замениш стране). Трака апликација иде са стране или доле.
+Próximos mantenimientos	Наредна одржавања
+Los mantenimientos van del otro lado.	Одржавања иду на другу страну.
+A un costado o abajo de todo.	Са стране или скроз доле.
+Está oculta en Barra de apps → Diseño de la barra.	Сакривена је у Трака апликација → Распоред траке.
+Editar ícono	Измени иконицу
+El mismo en los dos temas	Иста у обе теме
+Uno para cada tema	По једна за сваку тему
+Toca un ícono para cambiarlo. Mejor una imagen PNG cuadrada con fondo transparente	Додирни иконицу да је промениш. Најбоља је квадратна ПНГ слика са провидном позадином
+Ícono para los dos temas	Иконица за обе теме
+Ícono para el tema claro	Иконица за светлу тему
+Ícono para el tema oscuro	Иконица за тамну тему
+Ícono original	Оригинална иконица
+Elige la imagen	Изабери слику
+Buscando imágenes…	Тражим слике…
+Abriendo la imagen…	Отварам слику…
+No encontré imágenes (.png/.jpg). Cópialas a la memoria USB o a Download.	Нису пронађене слике (.png/.jpg). Копирај их на USB или у Download.
+No se pudo guardar el ícono	Иконица није могла да се сачува
+Modo del mapa	Режим мапе
+Aparte del tema de la interfaz. Auto: por horario. Sistema: sigue el modo oscuro de la pantalla	Одвојено од теме интерфејса. Аутоматски: по сату. Систем: прати тамни режим екрана
+Igual que la interfaz	Као интерфејс
+Mapa oscuro desde	Тамна мапа од
+Mapa claro desde	Светла мапа од
+La de tu tablero, para el aceite y los mantenimientos (p. ej. un carro importado que marca millas)	Јединица са твоје табле, за уље и одржавање (нпр. увезена кола која показују миље)
+Como la velocidad	Као брзина
+Reproducir al abrir	Пусти чим се отвори
+Le pide a la app que empiece a sonar. Casi todas las apps de música lo aceptan; algunas radios de fábrica no	Тражи од апликације да почне да свира. Скоро све музичке апликације то прихватају, неки фабрички радио не
+No elegiste ninguna imagen: el ícono queda como estaba. Toca Claro u Oscuro para elegir una	Слика није изабрана: иконица остаје каква је била. Додирни Светло или Тамно да изабереш једну
+Cuidado con las estafas	Чувај се превара
+StradaOS es gratis y no se vende. stradaos.com y páginas parecidas no son nuestras: no pagues ni descargues nada de ahí. Las únicas fuentes oficiales son:	StradaOS је бесплатан и не продаје се. stradaos.com и сличне странице нису наше: ништа не плаћај и не преузимај тамо. Једини званични извори су:
+Si algún día hay una página nueva, lo anunciaremos aquí y donde siempre hemos promocionado StradaOS.	Ако једног дана буде нова страница, објавићемо је овде и тамо где смо одувек представљали StradaOS.
+Descarga oficial	Званично преузимање
+StradaOS es gratis. Descárgalo solo desde GitHub o desde nuestra página	StradaOS је бесплатан. Преузимај га само са GitHub-а или са наше странице
+StradaOS es gratis y no se vende. Las únicas fuentes oficiales son GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página:	StradaOS је бесплатан и не продаје се. Једини званични извори су GitHub (github.com/lordnordic-debug/StradaOS) и наша страница:
+Con {} el reproductor va sobre el mapa	У теми {} плејер стоји преко мапе
+Con {} las tarjetas tienen un lugar fijo	У теми {} картице имају стално место
+{} siempre muestra tu vehículo	{} увек приказује твоје возило
+{} no tiene tarjeta del vehículo	{} нема картицу возила
+{} tiene su propio velocímetro	{} има свој брзиномер
+Con {} se navega con «Ir a…» del mapa	У теми {} навигација иде преко „Иди на…" на мапи
+La barra de {} no tiene espacio para los nombres	У траци теме {} нема места за називе
+{} tiene su propia tarjeta de mantenimientos	{} има своју картицу одржавања
+Tema en uso: {}	Тема у употреби: {}
+Las opciones atenuadas no cambian nada con este tema. Vuelven a funcionar si cambias de tema.	Затамњене опције ништа не мењају у овој теми. Поново раде кад промениш тему.
+Cambiar tema	Промени тему
+Con un tema premium, la barra se ve o se oculta. El lado está aquí debajo si el tema lo permite	У премиум теми трака се види или је сакривена. Страна се бира испод, ако тема то дозвољава
+Visible	Видљива
+Lado de la barra	Страна траке
+Del lado del conductor (volante a la derecha: Derecha)	На страни возача (волан десно: Десно)
+Con {}, Muy grande y Enorme se ven como Grande	У теми {} „Врло велико" и „Огромно" изгледају као „Велико"
+Botones del mapa	Дугмад на мапи
+Ajustes de {}	Подешавања теме {}
+Pantalla	Екран
+Tu carro	Твоја кола
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación de 5 USD, o 8 USD por dos temas. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto су бесплатне. Остале се откључавају донацијом од 5 USD, или 8 USD за две теме. Све функције StradaOS-а остају бесплатне.
+Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto су бесплатне. Остале се откључавају донацијом. Све функције StradaOS-а остају бесплатне.
+Quitar	Уклони
+Ver más	Види још
+Vista del mapa	Приказ мапе
+3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: мапа се нагне и видиш више пута испред (најбоље уз „У смеру вожње"). Ако екран ради споро, врати на 2D
+Nombre de la calle	Назив улице
+Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Испод кола, као у Waze-у. Уз офлајн мапу узима се из .map фајла, иначе се пита преко интернета
+Mapa en 3D (inclinado) y nombre de la calle	3D (нагнута) мапа и назив улице
+nombre de la calle desde el mapa sin conexión	назив улице из офлајн мапе
+nombre de la calle por internet (Photon)	назив улице преко интернета (Photon)
+Pantalla del celular	Екран телефона
+Ampliar	Увећај
+Ajustes de la pantalla del celular	Подешавања екрана телефона
+Apagada en Ajustes → Conexión	Искључено у Подешавања → Повезивање
+Buscando celulares en la red…	Тражим телефоне на мрежи…
+Esta pantalla: %s	Овај екран: %s
+Mira y usa tu celular aquí: mapas, música o la app que quieras	Гледај и користи телефон овде: мапе, музику или било коју апликацију
+Sin red: conecta la pantalla al Wi-Fi	Нема мреже: повежи екран на Wi-Fi
+iPhone: por ahora no. Con iPhone usa CarPlay (adaptador); con Android también puedes usar Android Auto.	iPhone: за сада не. Уз iPhone користи CarPlay (адаптер), а уз Android можеш и Android Auto.
+Instala StradaOS Link	Инсталирај StradaOS Link
+En tu celular Android (5 o más nuevo): escanea el código o entra a la página de StradaOS.	На Android телефону (5 или новији): скенирај код или отвори страницу StradaOS-а.
+Conecta los dos a la misma red	Повежи оба на исту мрежу
+Lo más fácil: la pantalla se conecta al punto de acceso (hotspot) del celular.	Најлакше: екран се повеже на hotspot телефона.
+Toca «Transmitir» en el celular	Додирни „Емитуј" на телефону
+Android te pide permiso cada vez. El sonido sigue por el Bluetooth del carro.	Android сваки пут тражи дозволу. Звук и даље иде преко Bluetooth-а у колима.
+Versión de StradaOS Link distinta: actualiza las dos apps	Различита верзија StradaOS Link: ажурирај обе апликације
+Esa app no es StradaOS Link oficial	Та апликација није званични StradaOS Link
+Mira tu celular Android aquí con la app StradaOS Link, por Wi-Fi	Гледај Android телефон овде преко апликације StradaOS Link, преко Wi-Fi-ја
+Abrir el panel del celular	Отвори панел телефона
+También con la pestaña del borde o un botón «Celular» en la barra	И преко језичка на ивици или дугмета „Телефон" у траци
+Del lado contrario al panel del vehículo	На супротној страни од панела возила
+Dirección de esta pantalla	Адреса овог екрана
+Por si el celular no la encuentra solo: escríbela en StradaOS Link	Ако га телефон не нађе сам: упиши је у StradaOS Link
+Sin red	Нема мреже
+Descargar StradaOS Link	Преузми StradaOS Link
+La app gratis para el celular (Android 5 o más nuevo)	Бесплатна апликација за телефон (Android 5 или новији)
+Instala StradaOS Link en tu celular Android para ver su pantalla aquí.	Инсталирај StradaOS Link на Android телефон да овде видиш његов екран.
+Celular conectado: ábrelo con la pestaña del borde	Телефон је повезан: отвори га преко језичка на ивици
+Enciende «Pantalla del celular» para usar StradaOS Link	Укључи „Екран телефона" да користиш StradaOS Link
+Tarjetas junto al celular	Картице поред телефона
+Clima, velocidad y accesos directos al lado del video	Време, брзина и пречице поред слике
+Pasar el sonido al Bluetooth	Пребаци звук на Bluetooth
+Al conectar el celular abre un momento «Audio Bluetooth» para que el sonido salga por el carro	Кад се телефон повеже, накратко отвара „Bluetooth звук" да звук иде преко кола
+Mientras manejas, usa la pantalla del celular solo para mapas, música y llamadas. No veas videos ni juegues: es peligroso y en muchos países está prohibido.	Док возиш, користи екран телефона само за мапе, музику и позиве. Не гледај видео и не играј игре: опасно је и у многим земљама забрањено.
+Atrás	Назад
+Inicio	Почетак
+Recientes	Недавне
+Actualiza StradaOS Link para tocar el celular desde aquí	Ажурирај StradaOS Link да телефоном управљаш одавде
+Tu celular necesita Android 7 o más nuevo para tocarlo desde aquí	Телефон мора да има Android 7 или новији да би се њиме управљало одавде
+Para tocar el celular desde aquí, activa el control táctil en StradaOS Link	Да телефоном управљаш одавде, укључи управљање додиром у StradaOS Link
+Girar el celular	Окрени телефон
+Para girar el celular desde aquí, permite «Mostrar sobre otras apps» en StradaOS Link	Да телефон окренеш одавде, дозволи „Приказ преко других апликација" у StradaOS Link
+Celular en horizontal: las apps que solo funcionan en vertical pueden verse raras	Телефон је водоравно: апликације које раде само усправно могу да изгледају чудно
+Celular como estaba	Телефон је као пре
+Sin celular	Нема телефона
+Fondo de Mirage Glass	Позадина теме Mirage Glass
+Se ve detrás del vidrio. Elige uno incluido o una imagen tuya.	Види се иза стакла. Изабери неку од понуђених или своју слику.
+Líquido	Течно
+Boreal	Поларна светлост
+Océano	Океан
+Dunas	Дине
+Neón	Неон
+Bosque	Шума
+Tu imagen	Твоја слика
+Memoria o USB	Меморија или USB
+Elegir imagen…	Изабери слику…
+Vidrio	Стакло
+Suave	Благо
+Fuerte	Јако
+Oscurecer el fondo	Затамни позадину
+Un poco	Мало
+Fondo	Позадина
+Detrás del vidrio. También tocando sostenido un espacio libre del inicio	Иза стакла. И дугим притиском на празно место на почетном екрану
+Ventana del celular	Прозор телефона
+Sin celular conectado muestra el mapa en vivo	Без повезаног телефона приказује мапу уживо
+Con {} la ventana muestra el mapa o tu celular	У теми {} прозор приказује мапу или телефон
+Máx	Макс
+Mín	Мин
+Tarjetas de vidrio sobre el fondo de pantalla que elijas (9 incluidos o una imagen tuya). La ventana del celular de StradaOS Link va a un costado y, sin celular, muestra el mapa en vivo. La hora, el clima, el velocímetro en sus tres estilos y el reproductor con la carátula detrás del vidrio. Toca sostenido un espacio libre del fondo para cambiarlo.	Стаклене картице преко позадине коју изабереш (9 понуђених или твоја слика). Прозор телефона из StradaOS Link стоји са стране, а без телефона приказује мапу уживо. Сат, време, брзиномер у три стила и плејер са омотом иза стакла. Задржи прст на празном месту позадине да је промениш.
+Aurora y Cobalto son gratis. Los demás se compran una sola vez en Google Play. Todas las funciones de StradaOS siguen siendo gratis.	Aurora и Cobalto су бесплатне. Остале се купују једном на Google Play-у. Све функције StradaOS-а остају бесплатне.
+StradaOS es gratis. Descárgalo solo desde Google Play, GitHub o nuestra página	StradaOS је бесплатан. Преузимај га само са Google Play-а, GitHub-а или са наше странице
+Las únicas fuentes oficiales de StradaOS son Google Play, GitHub (github.com/lordnordic-debug/StradaOS) y nuestra página. Esta es StradaOS en Google Play:	Једини званични извори StradaOS-а су Google Play, GitHub (github.com/lordnordic-debug/StradaOS) и наша страница. Ово је StradaOS на Google Play-у:
+Si te gusta usar StradaOS, dale una estrella en GitHub.	Ако ти се свиђа StradaOS, дај му звездицу на GitHub-у.
+Para instalarlo, abre «{}» con el administrador de archivos de la pantalla.	Да га инсталираш, отвори „{}" у управљачу фајлова на екрану.
+Agregar carpeta…	Додај фолдер…
+Elige la carpeta de tus videos (en la memoria o en una USB) en Ajustes → Mapa y clima → Carpeta de videos.	Изабери фолдер са видео снимцима (у меморији или на USB-у) у Подешавања → Мапа и време → Фолдер са видео снимцима.
+Toca para elegir la carpeta de tus videos (en la memoria o en una USB)	Додирни да изабереш фолдер са видео снимцима (у меморији или на USB-у)
+No se pudo abrir la carpeta	Фолдер није могао да се отвори
+Restaurar compras de Google Play	Врати куповине са Google Play-а
+Tu pago está pendiente. Cuando Google lo confirme, el tema se desbloquea solo.	Уплата је на чекању. Кад је Google потврди, тема се сама откључава.
+Revisar ahora	Провери сада
+Conectando con Google Play…	Повезујем се са Google Play…
+Compra {} una sola vez con Google Play. Es tuyo para siempre en todas las pantallas y celulares con tu cuenta de Google.	Купи {} једном преко Google Play-а. Твоја је заувек на свим екранима и телефонима са твојим Google налогом.
+Todas las funciones de StradaOS siguen siendo gratis.	Све функције StradaOS-а остају бесплатне.
+Comprar · {}	Купи · {}
+Comprar	Купи
+Restaurar compras	Врати куповине
+Pago pendiente	Уплата на чекању
+{} es tuyo. Gracias por apoyar StradaOS.	Тема {} је твоја. Хвала што подржаваш StradaOS.
+Buscando tus compras en Google Play…	Тражим твоје куповине на Google Play-у…
+No encontramos temas comprados con esta cuenta de Google.	Нисмо нашли теме купљене овим Google налогом.
+Listo: tienes 1 tema comprado.	Готово: имаш 1 купљену тему.
+Listo: tienes {} temas comprados.	Готово: број купљених тема је {}.
+Este tema todavía no está a la venta en Google Play. Inténtalo más tarde.	Ова тема још није у продаји на Google Play-у. Пробај касније.
+No hay conexión con Google Play. Revisa el internet e inténtalo de nuevo.	Нема везе са Google Play. Провери интернет и пробај поново.
+Google Play no está disponible en este dispositivo o en esta cuenta. Abre Play Store, inicia sesión y vuelve a intentarlo.	Google Play није доступан на овом уређају или налогу. Отвори Play Store, пријави се и пробај поново.
+Google Play no pudo completar la compra. Inténtalo de nuevo; no se te cobró nada.	Google Play није могао да заврши куповину. Пробај поново; ништа није наплаћено.
+Detalle	Детаљи
+En tu celular Android (5 o más nuevo): escanea el código o búscala en Google Play.	На Android телефону (5 или новији): скенирај код или је потражи на Google Play-у.
+Quitar una carpeta…	Уклони фолдер…
+StradaOS dejará de ver los videos de esta carpeta. Los videos no se borran.	StradaOS више неће видети видео снимке из овог фолдера. Снимци се не бришу.
+Esta pantalla no trae Android Auto integrado.\n\nInstala la app «Open Headunit»: está en Google Play y también gratis en su página de GitHub. Luego conecta el celular por cable USB.	Овај екран нема уграђен Android Auto.\n\nИнсталирај апликацију „Open Headunit": има је на Google Play-у, а бесплатна је и на њеној GitHub страници. Затим повежи телефон USB каблом.
+Ver la página	Погледај страницу
+Descárgala e instálala en esta pantalla.	Преузми је и инсталирај на овом екрану.
+Guarda información de las apps de audio en la carpeta Download	Чува податке о аудио апликацијама у фолдер Download
+Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS	Сваки пут кад нешто промениш, ажурира се копија у фолдеру Download/StradaOS
+Estado de la luz del motor y monitores	Стање лампице мотора и монитора
+Estado del sistema de combustible	Стање система за гориво
+Carga del motor (%)	Оптерећење мотора (%)
+Temperatura del refrigerante (°C)	Температура расхладне течности (°Ц)
+Corrección corta de mezcla, banco 1 (%)	Краткорочна корекција горива, банка 1 (%)
+Corrección larga de mezcla, banco 1 (%)	Дугорочна корекција горива, банка 1 (%)
+Corrección corta de mezcla, banco 2 (%)	Краткорочна корекција горива, банка 2 (%)
+Corrección larga de mezcla, banco 2 (%)	Дугорочна корекција горива, банка 2 (%)
+Presión de combustible (kPa)	Притисак горива (kPa)
+Presión del múltiple de admisión MAP (kPa)	Притисак у усисној грани MAP (kPa)
+Velocidad (km/h)	Брзина (km/h)
+Avance del encendido (°)	Угао паљења (°)
+Temperatura del aire de admisión (°C)	Температура усисног ваздуха (°Ц)
+Flujo de aire MAF (g/s)	Проток ваздуха MAF (г/s)
+Posición del acelerador (%)	Положај лептира гаса (%)
+Sensores de oxígeno presentes	Присутне ламбда сонде
+Sensor de oxígeno 1 (banco 1)	Ламбда сонда 1 (банка 1)
+Sensor de oxígeno 2 (banco 1)	Ламбда сонда 2 (банка 1)
+Sensor de oxígeno 3	Ламбда сонда 3
+Sensor de oxígeno 4	Ламбда сонда 4
+Norma OBD del vehículo	OBD стандард возила
+Tiempo desde el arranque (s)	Време од паљења мотора (с)
+Distancia con la luz del motor encendida (km)	Пређено са упаљеном лампицом мотора (km)
+Presión del riel de combustible (kPa)	Притисак у разводнику горива (kPa)
+Sensor de oxígeno de banda ancha 1	Широкопојасна ламбда сонда 1
+EGR comandada (%)	Задати EGR (%)
+Purga EVAP comandada (%)	Задато EVAP испирање (%)
+Nivel de combustible (%)	Ниво горива (%)
+Arranques desde que se borraron los códigos	Загревања од брисања кодова
+Distancia desde que se borraron los códigos (km)	Пређено од брисања кодова (km)
+Presión de vapor EVAP (Pa)	Притисак EVAP испарења (Pa)
+Presión barométrica (kPa)	Барометарски притисак (kPa)
+Sensor de oxígeno de banda ancha 1 (corriente)	Широкопојасна ламбда сонда 1 (струја)
+Temperatura del catalizador, banco 1 (°C)	Температура катализатора, банка 1 (°Ц)
+Temperatura del catalizador, banco 1 sensor 2 (°C)	Температура катализатора, банка 1 сензор 2 (°Ц)
+Estado de los monitores en este ciclo	Стање монитора у овом циклусу
+Voltaje del computador (V)	Напон рачунара (V)
+Carga absoluta (%)	Апсолутно оптерећење (%)
+Relación aire/combustible comandada	Задати однос ваздух/гориво
+Posición relativa del acelerador (%)	Релативни положај лептира гаса (%)
+Temperatura exterior (°C)	Спољна температура (°Ц)
+Posición absoluta del acelerador B (%)	Апсолутни положај лептира гаса B (%)
+Posición del pedal D (%)	Положај папучице D (%)
+Posición del pedal E (%)	Положај папучице Е (%)
+Acelerador comandado (%)	Задати гас (%)
+Tiempo con la luz del motor encendida (min)	Време са упаљеном лампицом мотора (мин)
+Tiempo desde que se borraron los códigos (min)	Време од брисања кодова (мин)
+Tipo de combustible	Врста горива
+Porcentaje de etanol (%)	Удео етанола (%)
+Corrección corta de la sonda O2 secundaria, banco 1 (%)	Краткорочна корекција друге ламбда сонде, банка 1 (%)
+Corrección larga de la sonda O2 secundaria, banco 1 (%)	Дугорочна корекција друге ламбда сонде, банка 1 (%)
+Posición relativa del pedal (%)	Релативни положај папучице (%)
+Batería híbrida (%)	Хибридна батерија (%)
+Temperatura del aceite del motor (°C)	Температура моторног уља (°Ц)
+Avance de inyección (°)	Угао убризгавања (°)
+Consumo de combustible (L/h)	Потрошња горива (L/h)
+Torque pedido (%)	Тражени обртни момент (%)
+Torque real (%)	Стварни обртни момент (%)
+Torque de referencia (Nm)	Референтни обртни момент (Nm)
+Odómetro (km)	Одометар (km)
+%d códigos	Кодова: %d
+lazo abierto (motor frío)	отворена петља (хладан мотор)
+lazo cerrado (normal)	затворена петља (нормално)
+lazo abierto (carga o freno motor)	отворена петља (оптерећење или кочење мотором)
+lazo abierto por falla	отворена петља због квара
+lazo cerrado con falla de sensor	затворена петља уз квар сензора
+OBD y OBD-II	OBD и OBD-II
+EOBD (Europa)	EOBD (Европа)
+EOBD y OBD-II	EOBD и OBD-II
+EOBD, OBD y OBD-II	EOBD, OBD и OBD-II
+JOBD (Japón)	JOBD (Јапан)
+tipo	тип
+Informe OBD-II de StradaOS	StradaOS извештај OBD-II
+Voltaje en el conector	Напон на утичници
+el auto no lo entrega	кола то не дају
+Datos estándar que entrega el auto (modo 01)	Стандардни подаци које кола дају (режим 01)
+sin respuesta	без одговора
+%d datos estándar.	Стандардних података: %d.
+Monitores de emisiones (✓ listo, ✗ incompleto)	Монитори емисије (✓ спреман, ✗ непотпун)
+Información (modo 09)	Информације (режим 09)
+PIDs disponibles	Доступни PID-ови
+Calibración	Калибрација
+Nombre del computador	Назив рачунара
+Datos propios de la marca (crudos)	Подаци произвођача (сирови)
+Para encontrar un dato (por ejemplo la temperatura del aceite de la caja), compara estos bytes con lo que muestra Torque.	Да нађеш неки податак (на пример температуру уља у мењачу), упореди ове бајтове са оним што приказује Torque.
+(El auto no usa CAN: estas lecturas no se prueban en este protocolo.)	(Кола не користе CAN: ова очитавања се не пробају на овом протоколу.)
+motor	мотор
+caja automática	аутоматски мењач
+Falta el permiso «Mostrar sobre otras apps»: toca para darlo	Недостаје дозвола „Приказ преко других апликација": додирни да је даш
+Para pantallas que siempre arrancan en su menú de fábrica. En Android 10 o más pide «Mostrar sobre otras apps»	За екране који се увек пале у фабричком менију. На Андроиду 10 или новијем тражи „Приказ преко других апликација"
+Para pantallas que siempre arrancan en su menú de fábrica	За екране који се увек пале у фабричком менију
+Volver a StradaOS al tocar Inicio	Врати се у StradaOS на дугме Home
+Falta activar la Accesibilidad de StradaOS: toca para abrirla	Још није укључена StradaOS Приступачност: додирни да је отвориш
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher. Usa la Accesibilidad de StradaOS	За екране који се враћају у фабрички мени иако је StradaOS лаунчер. Користи StradaOS Приступачност
+Desde Android 10, una app solo puede abrirse sola al encender si tiene el permiso «Mostrar sobre otras apps». StradaOS lo usa únicamente para eso.\n\nEn la ventana que se abre, busca StradaOS y actívalo.	Од Андроида 10 апликација може сама да се отвори при паљењу само ако има дозволу „Приказ преко других апликација". StradaOS је користи само за то.\n\nУ прозору који се отвори нађи StradaOS и укључи га.
+Abrir el ajuste	Отвори подешавање
+Esta pantalla no tiene ese ajuste	Овај екран нема то подешавање
+Algunas pantallas abren su menú de fábrica al encender o al tocar Inicio aunque StradaOS sea el launcher. Con esto, StradaOS vuelve solo cuando aparece ese menú.\n\nPara verlo, Android pide activar la Accesibilidad de StradaOS («Carátula de Android Auto»). No lee lo que escribes ni guarda ni envía nada. Para entrar al menú de fábrica: Ajustes → Sistema → Abrir el launcher de fábrica.	Неки екрани отварају фабрички мени при паљењу или кад додирнеш Home, иако је StradaOS лаунчер. Уз ово се StradaOS сам враћа кад се тај мени појави.\n\nДа би га приметио, Android тражи да укључиш StradaOS Приступачност („Android Auto омот"). Не чита шта куцаш и ништа не чува нити шаље. За улаз у фабрички мени: Подешавања → Систем → Отвори фабрички лаунчер.
+Abrir Accesibilidad	Отвори Приступачност
+Pantalla TW (com.tw.bt): no aplica	TW екран (com.tw.бт): не односи се
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}	TW екран (com.tw.бт): захтева {} · јављања {}
+Pantalla TW (com.tw.bt): pedidos {} · avisos {}, el último hace {} s: {}	TW екран (com.tw.бт): захтева {} · јављања {}, последње пре {} s: {}
+botones por el servicio del equipo: {}	дугмад преко сервиса јединице: {}
+no disponible	није доступно
+sin permiso	нема дозволе
+TW: botón {} por el servicio del equipo	TW: дугме {} преко сервиса јединице
+NWD: botón {} por el servicio del equipo	NWD: дугме {} преко сервиса јединице
+siguiente	следећа
+anterior	претходна
+play/pausa	пусти/пауза
+Inicio: apareció {} y se volvió a StradaOS	Почетак: појавио се {} и StradaOS се вратио
+luz encendida	светло укључено
+luz apagada	светло искључено
+1 código	1 код
+Abajo: ves más camino por delante, con o sin ruta (con el mapa según tu dirección)	Доле: видиш више пута испред, са рутом или без ње (кад је мапа у смеру вожње)
+Satélites: el GPS no ha informado ninguno	Сателити: GPS није јавио ниједан
+Satélites: {} a la vista · {} en uso	Сателити: {} видљивих · {} у употреби
+Satélites: {} a la vista · {} en uso (hace {} s)	Сателити: {} видљивих · {} у употреби (пре {} s)
+Alerta de velocidad	Упозорење на брзину
+Aviso rojo en la pantalla al llegar a esta velocidad, con o sin ruta	Црвено упозорење на екрану кад достигнеш ову брзину, са рутом или без ње
+Sonido de la alerta	Звук упозорења
+Un pitido al pasarla y cada 15 s mientras sigas por encima	Пиштање кад је пређеш и на сваких 15 s док си изнад ње
+Más de {}	Више од {}
+Límites y alertas de vía	Ограничења и упозорења на путу
+Límite de velocidad de la vía	Ограничење брзине на путу
+La señal con el límite de la calle por donde vas, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, no sale	Знак са ограничењем улице којом возиш, са рутом или без ње. Подаци су са OpenStreetMap и траже интернет први пут кад прођеш неким путем; ако за пут није унето ограничење, знак се не приказује
+Sonido al pasarte del límite	Звук при прекорачењу
+La señal se pone roja al pasarte	Знак поцрвени кад прекорачиш
+Sin sonido	Без звука
+Un pitido	Једно пиштање
+Un pitido y luego repetido	Једно пиштање, па понављање
+Pitido repetido desde	Понављање почиње од
+Cada 5 s mientras vayas así de rápido por encima del límite	На сваких 5 s док си толико изнад ограничења
+Alertas de vía	Упозорења на путу
+Un aviso antes de llegar a radares, pasos de tren y otros puntos de la vía, con o sin ruta (OpenStreetMap, con internet)	Упозорење пре радара, пружних прелаза и других тачака на путу, са рутом или без ње (OpenStreetMap, уз интернет)
+Radares de velocidad	Радари за брзину
+Pasos a nivel (tren)	Пружни прелази
+Reductores de velocidad	Лежећи полицајци
+Peajes	Наплатне рампе
+Túneles	Тунели
+Solo cuando vas a más de 25 km/h	Само кад возиш брже од 25 km/h
+Solo cuando vas a más de 15 mph	Само кад возиш брже од 15 mph
+Cómo avisar	Како да упозори
+El aviso siempre sale en la pantalla	Упозорење се увек види на екрану
+Solo en la pantalla	Само на екрану
+Con un pitido	Пиштањем
+Con voz	Гласом
+Cuándo avisar	Када да упозори
+Según tu velocidad: unos segundos antes de llegar	Према брзини: неколико секунди пре него што стигнеш
+Antes	Раније
+Vías guardadas	Сачувани путеви
+Para usarlas sin internet. Toca para borrarlas	За употребу без интернета. Додирни да их обришеш
+1 zona	1 област
+{} zonas	Области: {}
+Radar de velocidad	Радар за брзину
+Paso a nivel	Пружни прелаз
+Reductor de velocidad	Лежећи полицајац
+Peaje	Наплатна рампа
+Túnel	Тунел
+Paso a nivel adelante	Пружни прелаз испред
+Reductor de velocidad adelante	Лежећи полицајац испред
+Peaje adelante	Наплатна рампа испред
+Túnel adelante	Тунел испред
+Calles que cruzan	Попречне улице
+Globos con el nombre de las calles que vas a cruzar, como en Google Maps. Salen del archivo .map o, sin él, de OpenStreetMap por internet	Облачићи са називима улица које ћеш прећи, као у Google Maps-у. Узимају се из .map фајла или, без њега, са OpenStreetMap преко интернета
+Usar el mapa de internet si hay conexión	Користи интернет мапу кад има везе
+El archivo .map queda de respaldo para cuando no hay internet. Apagado: dentro del área del archivo se usa siempre el archivo	Фајл .map остаје као резерва кад нема интернета. Искључено: унутар области фајла увек се користи фајл
+Alejar con la velocidad	Удаљи са брзином
+Automático: en mapas pequeños o en 3D se aleja poco y solo en carretera. Siempre: como antes. Nunca: el mapa queda cerca	Аутоматски: на малим мапама или у 3D-у удаљава мало и само на отвореном путу. Увек: као раније. Никад: мапа остаје близу
+Siempre	Увек
+Nunca	Никад
+Música de la pantalla	Музика са екрана
+Cómo suenan los pitidos	Како звучи пиштање
+Como la navegación: baja la música o la radio un momento y luego sigue. Si no oyes el pitido o la radio se calla, prueba la otra	Као навигација: на тренутак утиша музику или радио, па настави. Ако не чујеш пиштање или радио утихне, пробај другу опцију
+Como la navegación	Као навигација
+Como notificación (antes)	Као обавештење (раније)
+Probar el pitido	Пробај пиштање
+Suena como al pasarte del límite	Звучи као кад прекорачиш ограничење
+Estilo del mapa de día	Дневни стил мапе
+Cuando el mapa está claro. Limpio: casi sin colores. Contraste: calles y nombres más marcados	Кад је мапа светла. Чисто: скоро без боја. Контраст: израженије улице и називи
+Estilo del mapa de noche	Ноћни стил мапе
+Cuando el mapa está oscuro. Medianoche: casi negro, sin brillos. Contraste: calles y nombres más marcados	Кад је мапа тамна. Поноћ: скоро црно, без одсјаја. Контраст: израженије улице и називи
+Limpio	Чисто
+Medianoche	Поноћ
+Contraste	Контраст
+Quitar la alerta	Склони упозорење
+Se quita sola (y deja de pitar) tras este tiempo por encima; vuelve si bajas y la pasas otra vez	Само се склони (и престане да пишти) после оволико времена изнад брзине; враћа се ако успориш па је опет пређеш
+No, mientras sigas por encima	Не, док год си изнад
+A los 30 s	После 30 s
+Al minuto	После 1 минута
+Cobalto con tu color de acento	Cobalto у твојој боји акцента
+El brillo, el vidrio de las tarjetas y la barra toman este color en vez del azul	Сјај, стакло картица и трака добијају ову боју уместо плаве
+Sonido del saludo	Звук поздрава
+Si el saludo no suena, prueba «Como la navegación» y toca «Ver la bienvenida»	Ако се поздрав не чује, пробај „Као навигација" и додирни „Погледај добродошлицу"
+Última vez: {}	Последњи пут: {}
+empezó	почео
+terminó	завршио
+error del motor de voz	грешка гласовног механизма
+enviada al motor de voz, sin respuesta	послато гласовном механизму, без одговора
+Como la música	Као музика
+Bluetooth con la misma canción de otra fuente: {}	Bluetooth са истом песмом из другог извора: {}
+Nombres siempre al derecho	Називи увек усправни
+Calles, barrios y lugares se leen derechos al girar o inclinar el mapa. Si la pantalla va lenta, apágalo	Улице, насеља и места читају се усправно и кад се мапа окреће или нагиње. Ако екран ради споро, искључи
+Nombres al derecho: {} ms por cuadro	Усправни називи: {} ms по кадру
+Puedes probar un tema con el carro detenido.	Тему можеш да пробаш док кола стоје.
+Probar {}	Пробај {}
+Ya probaste {} hoy en esta pantalla. Puedes probar cada tema 1 vez al día.	Тема {} је данас већ пробана на овом екрану. Сваку тему можеш да пробаш једном дневно.
+Mira un anuncio corto en tu celular y prueba {} gratis durante {1} minutos en esta pantalla. Así apoyas a StradaOS sin pagar.	Погледај кратку рекламу на телефону и пробај тему {} бесплатно {1} мин на овом екрану. Тако подржаваш StradaOS без плаћања.
+Solo hay anuncio cuando tú lo pides: StradaOS nunca muestra anuncios en la pantalla principal.	Реклама постоји само кад је тражиш: StradaOS никад не приказује рекламе на почетном екрану.
+El anuncio lo pone Google en tu celular. StradaOS no recibe tus datos.	Рекламу приказује Google на телефону. StradaOS не добија твоје податке.
+Puedes probar cada tema 1 vez al día. Los minutos solo cuentan con la pantalla encendida.	Сваку тему можеш да пробаш једном дневно. Минути се броје само док је екран укључен.
+Ver el anuncio en el celular	Погледај рекламу на телефону
+1. Escanea el código con la cámara de tu celular.	1. Скенирај код камером телефона.
+2. Mira el anuncio en la página que se abre.	2. Погледај рекламу на страници која се отвори.
+3. {} se activa solo en esta pantalla si tiene internet. Si no tiene, toca «Escribir el código».	3. {} се сама укључује на овом екрану ако има интернета. Ако нема, додирни „Упиши код".
+Esperando el anuncio…	Чекам рекламу…
+Escribir el código	Упиши код
+Esta pantalla no tiene internet: cuando el celular te dé el código, toca «Escribir el código».	Овај екран нема интернет: кад ти телефон покаже код, додирни „Упиши код".
+Es el código de 8 letras y números que te muestra el celular después del anuncio.	То је код од 8 слова и бројева који телефон прикаже после рекламе.
+Escribe el código de la prueba	Упиши код за пробу
+No se pudo activar	Укључивање није успело
+El código venció. Vuelve a tocar «Probar» para pedir uno nuevo.	Код је истекао. Поново додирни „Пробај" да добијеш нови.
+Ese código no es el de esta prueba. Revisa que esté bien escrito y que sea el del último código QR.	Тај код није за ову пробу. Провери да ли је добро уписан и да ли је са последњег QR кода.
+Ver el código QR	Прикажи QR код
+¡Listo! Prueba de {} por {1} minutos.	Готово! Проба теме {} траје {1} мин.
+Quedan 2 minutos de la prueba de {}.	Остала су 2 минута пробе теме {}.
+La prueba de {} terminó. El tema cambia cuando el carro se detenga.	Проба теме {} је завршена. Тема се мења кад кола стану.
+Terminó la prueba de {}	Завршена је проба теме {}
+Gracias por probarlo. Si te gustó, puedes tenerlo para siempre en esta pantalla.	Хвала на проби. Ако ти се допала, можеш да је имаш заувек на овом екрану.
+Prueba · {} min	Проба · {} мин
+Probar {} min gratis	Пробај {} мин бесплатно
+Quedan {} min de prueba · Comprar	Још {} мин пробе · Купи
+Prueba: el código no coincide	Проба: код се не поклапа
+Ver el anuncio en esta pantalla	Погледај рекламу на овом екрану
+No se pudo abrir el navegador de esta pantalla.	Прегледач на овом екрану није могао да се отвори.
+Consumo instantáneo	Тренутна потрошња
+Consumo promedio	Просечна потрошња
+Nivel de combustible	Ниво горива
+Encendida	Укључено
+Datos del motor en la barra	Подаци мотора у траци
+Datos del motor arriba	Подаци мотора горе
+Datos del motor ocultos	Подаци мотора су сакривени
+En pantalla	На екрану
+Hasta 4 datos del motor en vivo arriba, en cualquier tema	До 4 податка мотора уживо горе, у било којој теми
+Para los datos del escáner, los gráficos y las alertas	За податке са скенера, графиконе и упозорења
+Automáticas	Аутоматске
+Automáticas: como el resto de StradaOS	Аутоматске: као у остатку StradaOS-а
+Métricas	Метричке
+EE. UU.	САД
+Reino Unido	Велика Британија
+Esperando datos del escáner	Чекам податке са скенера
+En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	У горњој траци било које теме. Додирни их да отвориш панел возила
+Botón en la barra	Дугме у траци
+Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	Поред Wi-Fi-ја: додирни да прикажеш или сакријеш податке, задржи да дођеш овде
+Datos (hasta 4)	Подаци (до 4)
+Lugar {}	Место {}
+Ya hay {}: quita uno para elegir este	Већ их је {}: уклони један да изабереш овај
+Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	Приказују се редом којим их бираш. Ако на екран не стају сви, смењују се на неколико секунди
+Reiniciar el consumo promedio	Поништи просечну потрошњу
+También vuelve a cero solo al encender el auto si estuvo apagado más de 30 minutos	Сама се враћа на нулу и кад упалиш кола после више од 30 минута стајања
+Consumo promedio en cero	Просечна потрошња је на нули
+Reiniciar el escáner al conectar	Ресетуј скенер при повезивању
+Tu escáner se desconectaba al reiniciarlo: StradaOS se conecta sin reiniciarlo. Actívalo para volver a probar	Твој скенер је при ресетовању прекидао везу: StradaOS се повезује без ресетовања. Укључи да пробаш поново
+Lo normal. Apágalo si tu escáner se conecta y se desconecta sin parar	Уобичајено. Искључи ако се скенер стално повезује и прекида
+Acercar	Приближи
+Alejar	Удаљи
+Centrar	Центрирај
+Anterior	Претходно
+Mostrar el panel	Прикажи панел
+Ocultar el panel	Сакриј панел
+Pasar el panel al otro lado	Пребаци панел на другу страну
+También deslizándolo con el dedo hacia el otro lado	И превлачењем прстом на другу страну
+Vidrio en vivo	Стакло уживо
+El mapa se desenfoca cuadro a cuadro detrás del vidrio. Apágalo si tu pantalla va lenta	Мапа се замућује кадар по кадар иза стакла. Искључи ако екран ради споро
+Con {} el mapa llena toda la pantalla	У теми {} мапа попуњава цео екран
+El mapa a pantalla completa con vidrio líquido encima. Un panel grande con cinco pestañas: el reproductor con la carátula grande y la línea de tiempo en ola, tus mantenimientos, el clima, doce accesos a tus apps y la velocidad con los datos del motor. Pásalo de lado o escóndelo con el dedo y todo se reacomoda. Abajo, un velocímetro de rayas con el límite de la vía, y a un costado la barra de apps con la hora. En Android 9 o más nuevo también puedes ver Waze, Google Maps u otra app en el lugar del mapa.	Мапа преко целог екрана са течним стаклом изнад. Велики панел са пет картица: плејер са великим омотом и таласастом временском линијом, одржавања, време, дванаест пречица до апликација и брзина са подацима мотора. Пребаци га на другу страну или га склони прстом и све се преуреди. Доле је брзиномер са цртицама и ограничењем на путу, а са стране трака апликација са сатом. На Андроиду 9 или новијем на месту мапе можеш да гледаш и Waze, Google Maps или другу апликацију.
+Mapa del inicio	Мапа на почетном екрану
+Mapa de StradaOS	StradaOS мапа
+Qué mapa se ve	Која мапа се види
+El de StradaOS o una app como Waze o Google Maps, que se abre sola al encender	StradaOS мапа или апликација као Waze или Google Maps, која се сама отвара при паљењу
+Para poner otra app hace falta Android 9 o más nuevo	За другу апликацију треба Android 9 или новији
+Falta encender las ventanas libres	Слободни прозори нису укључени
+Toca para ver cómo	Додирни да видиш како
+Para ver otra app en el lugar del mapa, Android tiene que permitir ventanas libres. Se enciende una sola vez:\n\n1. En los ajustes de la pantalla → Acerca de, toca 7 veces «Número de compilación».\n2. Vuelve y entra a «Opciones de desarrollador».\n3. Enciende «Habilitar ventanas de forma libre» (o «Ventanas flotantes»).\n4. Apaga y enciende la pantalla.\n\nAlgunas pantallas no traen esa opción: ahí se queda el mapa de StradaOS.	Да би се друга апликација видела на месту мапе, Android мора да дозволи слободне прозоре. Укључује се само једном:\n\n1. У подешавањима екрана → О уређају, 7 пута додирни „Број верзије".\n2. Врати се и уђи у „Опције за програмере".\n3. Укључи „Омогући прозоре слободног облика" (или „Плутајући прозори").\n4. Угаси и упали екран.\n\nНеки екрани немају ту опцију: на њима остаје StradaOS мапа.
+Opciones de desarrollador	Опције за програмере
+Probar de todas formas	Ипак пробај
+Botón para cambiar de mapa	Дугме за промену мапе
+Tócalo para cambiar entre nuestro mapa y la app, arrástralo para moverlo, déjalo presionado para elegir otra	Додирни да мењаш између наше мапе и апликације, превуци да га помериш, задржи да изабереш другу
+Restablecer su lugar	Врати на почетно место
+La app se abrió a pantalla completa. Ciérrala en Recientes y vuelve a intentarlo desde StradaOS	Апликација се отворила преко целог екрана. Затвори је у Недавним и пробај поново из StradaOS-а
+Para poder moverla y esconderla, cierra la app del mapa en Recientes y ábrela otra vez desde StradaOS	Да би могла да се помера и сакрива, затвори апликацију мапе у Недавним и отвори је поново из StradaOS-а
+Columnas	Колоне
+Tamaño del cajón de apps	Величина фиоке апликација
+Textos de sus notificaciones: {}	Текстови њихових обавештења: {}
+Avisos de Z-Link / NowaLink: {}	З-Link / NowaLink јављања: {}
+Bluetooth NWD (com.bt): {}	NWD Bluetooth (com.бт): {}
+Música del celular	Музика са телефона
+Ojo: Waze, Google Maps u otra app se abren en una ventana en el espacio libre junto al panel, no a pantalla completa debajo del vidrio como el mapa de StradaOS. Necesita Android 9 o más nuevo con ventanas libres.	Напомена: Waze, Google Maps или друга апликација отвара се у прозору у слободном простору поред панела, а не преко целог екрана испод стакла као StradaOS мапа. Треба Android 9 или новији са слободним прозорима.
+Mantenimientos · próximos primero	Одржавања · најближа прва
+Vencido	Истекло
+Tu foto	Твоја слика
+Un velocímetro grande en arco con tu color de acento: al acelerar deja una estela de luz y cada 20 km/h suelta un anillo. Deslízalo a un lado y el mapa se abre en círculo; el velocímetro queda chico encima, en la esquina que quieras y del tamaño que quieras. Debajo, tus mantenimientos (los más próximos primero, con flechas) y el reproductor con la carátula y la línea de tiempo en ola. A la derecha, Android Auto y CarPlay, el volumen y la foto de tu vehículo. Una sola barra de apps a un costado.	Велики лучни брзиномер у твојој боји акцента: при убрзању оставља светлосни траг, а на сваких 20 km/h пушта прстен. Превуци га у страну и мапа се отвори у кругу; брзиномер остаје мали изнад ње, у углу и величини које изабереш. Испод су одржавања (најближа прва, са стрелицама) и плејер са омотом и таласастом временском линијом. Десно су Android Auto и CarPlay, јачина звука и фотографија возила. Једна трака апликација са стране.
+Con {} el reproductor va debajo del velocímetro	У теми {} плејер иде испод брзиномера
+El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	Кола која се виде док не додаш фотографију свог возила (дугме „Твоја слика" на картици).
+Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Враћа се на почетну величину и у доњи леви угао. На мапи се превлачи и повећава или смањује ручицом
