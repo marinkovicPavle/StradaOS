@@ -37,7 +37,9 @@ public class I18n {
     private static final java.util.regex.Pattern WORD = java.util.regex.Pattern.compile("[a-záéíóúñ]{3,}");
 
     private static class Pat {
+        String src;        // izraz se prevodi tek kad početak i kraj teksta odgovaraju: ima ih oko 300, a pri paljenju zatreba nekoliko
         Pattern re;
+        String pre, suf;
         String out;
         int lit;   // letras fijas: se prueban primero los patrones más específicos
     }
@@ -119,7 +121,9 @@ public class I18n {
         }
         re.append("$");
         Pat p = new Pat();
-        p.re = Pattern.compile(re.toString(), Pattern.DOTALL);
+        p.src = re.toString();
+        p.pre = parts[0];
+        p.suf = parts[parts.length - 1];
         p.out = t;
         p.lit = lit;
         pats.add(p);
@@ -173,6 +177,8 @@ public class I18n {
         }
         if (out == s) {
             for (Pat p : pats) {
+                if (s.length() <= p.lit || !s.startsWith(p.pre) || !s.endsWith(p.suf)) continue;
+                if (p.re == null) p.re = Pattern.compile(p.src, Pattern.DOTALL);
                 Matcher m = p.re.matcher(s);
                 if (!m.matches()) continue;
                 String r = p.out;

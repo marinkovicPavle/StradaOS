@@ -65,7 +65,9 @@ public class LiveMapView extends View {
 
     // capas de una tesela: 0 mapa, 1 nombres (Esri), 2 mapa sin conexión (archivo), 3 tráfico en vivo
     private static final int L_BASE = 0, L_LABELS = 1, L_FILE = 2, L_TRAFFIC = 3;
-    private static final int FRAME_MS = 33;   // ~30 cuadros por segundo mientras se mueve
+    // pauza do sledećeg kadra; na 60 Hz to je oko 30 u sekundi, a na skromnim jedinicama dok auto samo vozi oko 20
+    private static final int FRAME_MS = 16, FRAME_LITE_MS = 33;
+    private final NextFrame next = new NextFrame(this);
     private static final long TRAFFIC_TTL_MS = 240000L; // refresco cada 4 minutos
     static volatile int trafficGen;
     public static void clearTrafficCache() { trafficGen++; mem.evictAll(); }
@@ -196,8 +198,13 @@ public class LiveMapView extends View {
             if (at != null && SystemClock.uptimeMillis() - at < 15000) thrash++;
         }
     }
+    /** Skromne jedinice: dok mapa nije na ekranu ostaju samo poslednje nacrtane pločice, pa se pri povratku vidi odmah. */
+    static void trim() { if (Lite.on()) mem.trimToSize(8 * 1024 * 1024); }
+
     private static int memBytes() {
         long max = Runtime.getRuntime().maxMemory();
+        // jedinice sa malo RAM-a: Android i njima dozvoli 256 MB po aplikaciji, pa bi mapa sama uzela 96 MB od 1 GB
+        if (Lite.on()) return (int) Math.max(20L * 1024 * 1024, Math.min(32L * 1024 * 1024, max / 8));
         // 2.53: con Cristal el mapa llena la pantalla: hasta 64 teselas a la vez, y 850 KB cada una las del archivo en un
         // celular denso. Desde Android 8 las imágenes no gastan la memoria de Java, así que se puede guardar más
         if (android.os.Build.VERSION.SDK_INT >= 26 && max >= 190L * 1024 * 1024) return (max >= 250L * 1024 * 1024 ? 96 : 64) * 1024 * 1024;
@@ -689,7 +696,7 @@ public class LiveMapView extends View {
             Paint.FontMetrics fm = crossTxt.getFontMetrics();
             c.drawText(t, crossR.left + padX, crossR.centerY() - (fm.ascent + fm.descent) / 2f, crossTxt);
         }
-        if (fadingIn) postInvalidateDelayed(FRAME_MS);
+        if (fadingIn) next.in(FRAME_MS);
     }
 
     /** Pone crossR en (x, y) y dice si ahí cabe: no más arriba de minY, sin chocar con nada y (Sport Cockpit) dentro del hueco. */
@@ -913,11 +920,28 @@ public class LiveMapView extends View {
         return e.getClass().getSimpleName();
     }
 
+    private static final float STILL_KMH = 3, STILL_M = 3;
+
+    /** Manje od STILL_M metara od mesta na kom je strelica (ili ka kom klizi). */
+    private boolean near(double la, double lo) {
+        double y = (la - tLat) * 111320, x = (lo - tLon) * 111320 * Math.cos(Math.toRadians(la));
+        return x * x + y * y < STILL_M * STILL_M;
+    }
+
     public void setPosition(double la, double lo, float br, float speedKmh) {
         long now = SystemClock.uptimeMillis();
         step(now);
         boolean snap = Double.isNaN(dLat) || now - lastFixAt > 5000
                 || Math.abs(la - dLat) > 0.003 || Math.abs(lo - dLon) > 0.003;   // ~300 m: salto, no movimiento
+        if (!snap && speedKmh < STILL_KMH && near(la, lo)) {
+            // auto stoji: GPS i tada javlja položaj svake sekunde, pa se mapa animirala bez prestanka. Cilj se ne pomera, a
+            // kad se skupi više od STILL_M metara, ovo više ne važi i strelica klizne kao i do sad
+            lastFixAt = now;
+            lastKmh = speedKmh;
+            if (!userZoom && !exploring) zoomTo(autoLevel(speedKmh), true);
+            invalidate();
+            return;
+        }
         tLat = la;
         tLon = lo;
         if (!Float.isNaN(br)) tBr = br;
@@ -1678,7 +1702,8 @@ public class LiveMapView extends View {
         }
         drawButtons(c, w, h);
         if (snapping) return;
-        if (moving || zooming || fading || backing || (carLow && !ex && lowMoving) || tiltMoving) postInvalidateDelayed(FRAME_MS);
+        if (zooming || fading || backing || (carLow && !ex && lowMoving) || tiltMoving) next.in(FRAME_MS);
+        else if (moving) next.in(Lite.on() ? FRAME_LITE_MS : FRAME_MS);
     }
 
     /**

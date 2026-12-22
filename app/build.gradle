@@ -65,6 +65,8 @@ android {
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-prueba'
+            // ova probna verzija se stvarno koristi u autu: dok je debuggable, Android 8 joj kod ne optimizuje i sve ide sporije
+            debuggable false
             manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
             if (ksPath) signingConfig signingConfigs.release
         }

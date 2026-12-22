@@ -254,6 +254,18 @@ public class MediaWatcher {
         return zlSince != 0;
     }
 
+    private Bitmap artSmall;
+    private long artMark;
+
+    /** Android pri svakom obaveštenju (i svake sekunde) vraća novu kopiju istog omota: zadržava se prva, smanjena. */
+    private Bitmap small(Bitmap b) {
+        if (b == null) { artSmall = null; return null; }
+        long m = Lite.mark(b);
+        if (m != 0 && m == artMark && artSmall != null) return artSmall;
+        artMark = m;
+        return artSmall = Lite.art(b);
+    }
+
     private void emit() {
         final NowPlaying.Track t = new NowPlaying.Track();
         t.origin = "ms";
@@ -302,7 +314,7 @@ public class MediaWatcher {
                 Bitmap art = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
                 if (art == null) art = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
                 if (art == null) art = m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
-                t.art = art;
+                t.art = small(art);
                 t.artSet = true;
             }
             PlaybackState st = current.getPlaybackState();

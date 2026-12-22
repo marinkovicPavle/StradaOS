@@ -206,6 +206,7 @@ public class Main extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        Lite.init(this);   // pre LiveMapView: od RAM-a zavisi koliko mapa sme da zauzme
         I18n.init(this, prefs);
         Mirage.init(this, prefs);
         Trial.refresh(this, false);              // 2.51: interruptor de la prueba de temas (prueba.json)
@@ -539,6 +540,8 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        h.removeCallbacks(aotRun);
+        h.postDelayed(aotRun, 60000);
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
@@ -799,9 +802,9 @@ public class Main extends Activity {
         Date now = new Date();
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
-        idleClock.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
+        txt(idleClock, I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
         String d = I18n.sdf(I18n.datePattern()).format(now);
-        idleDate.setText(d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
+        txt(idleDate, d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
     }
 
     /** Android 6+: respuesta a la solicitud de permisos. */
@@ -875,6 +878,7 @@ public class Main extends Activity {
         super.onTrimMemory(level);
         // poca memoria con StradaOS a la vista (10, 15) o detrás y de los primeros en la lista para cerrar (80)
         if (appCache != null && (level == 10 || level == 15 || level >= 80)) appCache.trim();
+        if (level == 10 || level == 15 || level >= 40) LiveMapView.trim();
     }
 
     /** Tema «Sistema»: la pantalla pasó a modo oscuro o claro (p. ej. al encender las luces): se cambia al instante. */
@@ -4417,14 +4421,14 @@ public class Main extends Activity {
         if (mapTagTv == null) return;
         boolean live = lastFix > 0;
         int st = gpsState();
-        if (!prefs.getBoolean("map_live", true)) mapTagTv.setText(I18n.t("Mapa en vivo apagado"));
-        else if (!live && st == 1) mapTagTv.setText(I18n.t("Sin permiso de ubicación · toca aquí"));
-        else if (!live && st == 2) mapTagTv.setText(I18n.t("Ubicación apagada · toca aquí"));
+        if (!prefs.getBoolean("map_live", true)) txt(mapTagTv, I18n.t("Mapa en vivo apagado"));
+        else if (!live && st == 1) txt(mapTagTv, I18n.t("Sin permiso de ubicación · toca aquí"));
+        else if (!live && st == 2) txt(mapTagTv, I18n.t("Ubicación apagada · toca aquí"));
         else if (liveMap == null || !liveMap.hasFix())
-            mapTagTv.setText(I18n.t(gpsStartAt > 0 && SystemClock.elapsedRealtime() - gpsStartAt > 180000 ? "Sin señal GPS · toca aquí" : "Buscando GPS…"));
-        else if (liveMap.usingFile()) mapTagTv.setText(I18n.t(live ? "Mapa sin conexión" : "Sin señal GPS · mapa sin conexión"));
-        else if (liveMap.offline()) mapTagTv.setText(I18n.t(live ? "En vivo · sin internet" : "Sin señal GPS ni internet"));
-        else mapTagTv.setText(I18n.t(live ? "Mapa en vivo" : "Sin señal GPS · última posición"));
+            txt(mapTagTv, I18n.t(gpsStartAt > 0 && SystemClock.elapsedRealtime() - gpsStartAt > 180000 ? "Sin señal GPS · toca aquí" : "Buscando GPS…"));
+        else if (liveMap.usingFile()) txt(mapTagTv, I18n.t(live ? "Mapa sin conexión" : "Sin señal GPS · mapa sin conexión"));
+        else if (liveMap.offline()) txt(mapTagTv, I18n.t(live ? "En vivo · sin internet" : "Sin señal GPS ni internet"));
+        else txt(mapTagTv, I18n.t(live ? "Mapa en vivo" : "Sin señal GPS · última posición"));
         updateFaroPill();
     }
 
@@ -7237,14 +7241,22 @@ public class Main extends Activity {
         if (top && winShown) { winSure = false; h.postDelayed(winClosed, 900); }   // quizá la cerraron con su X
     }
 
+    /** Dok je ispred CarPlay ili druga aplikacija, mapa ne drži memoriju (samo na jedinicama sa malo RAM-a). */
+    private final Runnable mapTrim = new Runnable() { public void run() { LiveMapView.trim(); } };
+    /** Minut posle otvaranja, kad se sve smirilo (vidi Aot). */
+    private final Runnable aotRun = new Runnable() { public void run() { if (resumed) Aot.maybe(getApplicationContext()); } };
+
     @Override protected void onStart() {
         super.onStart();
+        h.removeCallbacks(mapTrim);
         winStarted = true;
         winSoon(350);
     }
 
     @Override protected void onStop() {
         super.onStop();
+        h.removeCallbacks(mapTrim);
+        h.postDelayed(mapTrim, 20000);
         winStarted = false;
         winSure = false;   // por fuera de StradaOS la pueden cerrar (Recientes) o abrir otra vez
         if (winHeld) { winHeld = false; pauseAll(); }
@@ -14174,7 +14186,7 @@ public class Main extends Activity {
         Date now = new Date();
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
-        timeTv.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
+        txt(timeTv, I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
         if ((cardsClock || ckClock || mgClock || arClock) && !h24) {
             // Premium Cards: la hora llena la tarjeta; «a. m.»/«PM» en pequeño para que quepa (Sport Cockpit: un poco)
             String tt = timeTv.getText().toString();
@@ -14190,11 +14202,11 @@ public class Main extends Activity {
             String tt = timeTv.getText().toString();
             int sp = tt.indexOf(' ');
             if (!h24 && sp > 0) { timeTv.setText(tt.substring(0, sp)); crAmTv.setText(tt.substring(sp + 1)); }
-            else crAmTv.setText(I18n.sdf("EEE d").format(now));
+            else txt(crAmTv, I18n.sdf("EEE d").format(now));
         }
         String d = I18n.sdf(ckClock || mgClock || arClock || (vertical && !(premium && !mapOnly)) || (obdShortDate && obdBarOn()) ? "EEE d MMM" : I18n.datePattern()).format(now);
-        dateTv.setText(d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
-        greetTv.setText(greetingText());
+        txt(dateTv, d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
+        txt(greetTv, greetingText());
     }
 
     /** «Buenos días/Buenas tardes/Buenas noches, <nombre>» en el idioma del launcher (inicio y bienvenida). */
@@ -14505,7 +14517,7 @@ public class Main extends Activity {
         if (!fromObd) conv = speedFix(conv);      // la corrección del velocímetro es para el GPS
         if (idleView != null) {
             float iv = conv;
-            if (idleSpeedTv != null) idleSpeedTv.setText(ok ? String.valueOf(Math.round(kmh < 2 ? 0 : iv)) : "--");
+            if (idleSpeedTv != null) txt(idleSpeedTv, ok ? String.valueOf(Math.round(kmh < 2 ? 0 : iv)) : "--");
             if (idleGauge != null) idleGauge.setSpeed(kmh < 2 ? 0 : iv, ok);
         }
         if (ppanel != null) ppanel.setSpeed(kmh < 2 ? 0 : conv, ok);
@@ -14513,7 +14525,7 @@ public class Main extends Activity {
         try { limitCheck(ok && kmh >= 2 ? conv : 0); } catch (Throwable ignored) { }
         if (speedTv == null) return;
         float v = conv;
-        speedTv.setText(ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--");
+        txt(speedTv, ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--");
         if (carGauge != null) carGauge.setSpeed(kmh < 2 ? 0 : v, ok);
         if (mapGauge != null) mapGauge.setSpeed(kmh < 2 ? 0 : v, ok);
         if (faroGauge != null) {
@@ -14524,7 +14536,7 @@ public class Main extends Activity {
         if (crStripV != null) crStripV.setSpeed(kmh < 2 ? 0 : v, ok);
         if (crBig != null) crBig.setSpeed(kmh < 2 ? 0 : v, ok);
         crLimit();
-        if (mgSpeedHead != null) mgSpeedHead.setText(I18n.t("Velocidad") + " · " + (fromObd ? "OBD" : "GPS"));
+        if (mgSpeedHead != null) txt(mgSpeedHead, I18n.t("Velocidad") + " · " + (fromObd ? "OBD" : "GPS"));
         if (ckGauge != null) {
             ckGauge.setSpeed(kmh < 2 ? 0 : v, ok);
             ckGauge.setLimit(limitShown());
@@ -14533,10 +14545,11 @@ public class Main extends Activity {
             arGauge.setSpeed(kmh < 2 ? 0 : v, ok);
             arGauge.setLimit(limitShown());
         }
-        if (topSpeedTv != null) topSpeedTv.setText((ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--") + " " + (useMph() ? "mph" : "km/h"));
+        if (topSpeedTv != null) txt(topSpeedTv, (ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--") + " " + (useMph() ? "mph" : "km/h"));
         int gs = ok ? 0 : gpsState();
-        gpsTv.setText(fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
-        gpsDot.setBackground(round(ok ? 0xFF3DDC84 : MUTED, 4));
+        txt(gpsTv, fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
+        int dot = ok ? 0xFF3DDC84 : MUTED;
+        if (!Integer.valueOf(dot).equals(gpsDot.getTag())) { gpsDot.setTag(dot); gpsDot.setBackground(round(dot, 4)); }
         updateMapTag();
     }
 
@@ -14661,11 +14674,23 @@ public class Main extends Activity {
         sendOrderedBroadcast(i2, null);
     }
 
+    /** Isti tekst se ne postavlja ponovo: TextView bi se svake sekunde iznova merio i crtao. */
+    private static void txt(TextView v, CharSequence t) {
+        if (!android.text.TextUtils.equals(v.getText(), t)) v.setText(t);
+    }
+
+    private void setPlayIcon(boolean on) {
+        Bitmap b = asset(on ? "ic/pause.png" : "ic/play_arrow.png");
+        if (playIc.getTag() == b) return;
+        playIc.setTag(b);
+        playIc.setImageBitmap(b);
+    }
+
     private void updatePlayIcon() {
         if (playIc == null) return;
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         boolean on = playingState != null ? playingState : am.isMusicActive();
-        playIc.setImageBitmap(asset(on ? "ic/pause.png" : "ic/play_arrow.png"));
+        setPlayIcon(on);
         if (ckDot != null) ckDot.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
         crPlaying();
     }
@@ -15192,28 +15217,28 @@ public class Main extends Activity {
         if (trackTv == null) return;
         if (curTitle == null && curArtist == null) {
             notifHint = wantsNotifAccess();
-            trackTv.setText(I18n.t(notifHint ? "Música sonando" : "Nada sonando"));
-            artistTv.setText(I18n.t(notifHint ? "Toca para ver la canción" : "Radio, Bluetooth o USB"));
-            sourceTv.setText("");
-            timePosTv.setText("");
+            txt(trackTv, I18n.t(notifHint ? "Música sonando" : "Nada sonando"));
+            txt(artistTv, I18n.t(notifHint ? "Toca para ver la canción" : "Radio, Bluetooth o USB"));
+            txt(sourceTv, "");
+            txt(timePosTv, "");
             playerArt.setArt(null);
             playerArt.setProgress(-1);
             if (faroBar != null) faroBar.set(-1);
             if (crWave != null) crWave.set(0);
-            if (cdPosTv != null) { cdPosTv.setText(""); cdDurTv.setText(""); }
+            if (cdPosTv != null) { txt(cdPosTv, ""); txt(cdDurTv, ""); }
         } else {
             boolean aaOff = curSource != null && curSource.toLowerCase(ES).contains("headunit")
                     && ("Conectado".equalsIgnoreCase(curArtist) || "Connected".equalsIgnoreCase(curArtist));
-            trackTv.setText(curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
-            artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
-            sourceTv.setText(curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
+            txt(trackTv, curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
+            txt(artistTv, aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
+            txt(sourceTv, curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
             playerArt.setArt(curArt != null || aaOff ? curArt : onlineCover());
             updateProgress();
         }
         if (playIc != null) {
             boolean on = playingState != null ? playingState
                     : ((AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive();
-            playIc.setImageBitmap(asset(on ? "ic/pause.png" : "ic/play_arrow.png"));
+            setPlayIcon(on);
             if (ckDot != null) ckDot.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             crPlaying();
         }
@@ -15279,23 +15304,23 @@ public class Main extends Activity {
         updateCardsVol();
         if (cdPosTv != null) {
             boolean has = playerArt != null && (curTitle != null || curArtist != null) && durMs > 0;
-            cdPosTv.setText(has && posKnown ? fmt(currentPos()) : "");
-            cdDurTv.setText(has ? fmt(durMs) : "");
+            txt(cdPosTv, has && posKnown ? fmt(currentPos()) : "");
+            txt(cdDurTv, has ? fmt(durMs) : "");
         }
         if (playerArt == null || (curTitle == null && curArtist == null)) return;
         if (durMs > 0 && posKnown) {
             long p = currentPos();
             playerArt.setProgress(p / (float) durMs);
-            timePosTv.setText(fmt(p) + "  /  " + fmt(durMs));
+            txt(timePosTv, fmt(p) + "  /  " + fmt(durMs));
             if (faroBar != null) faroBar.set(p / (float) durMs);
             if (crWave != null) crWave.set(p / (float) durMs);
         } else if (durMs > 0) {
             playerArt.setProgress(-1);
-            timePosTv.setText(fmt(durMs));
+            txt(timePosTv, fmt(durMs));
             if (faroBar != null) faroBar.set(-1);
         } else {
             playerArt.setProgress(-1);
-            timePosTv.setText("");
+            txt(timePosTv, "");
             if (faroBar != null) faroBar.set(-1);
         }
     }
