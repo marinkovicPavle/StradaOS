@@ -11,7 +11,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix: { deo: [ 4 ] }
@@ -30,9 +30,11 @@ jobs:
           arch: x86
           target: default
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x480 -memory 1536
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x480 -memory 1024
           emulator-boot-timeout: 900
-          script: bash .github/scripts/proba.sh ${{ matrix.deo }} out
+          script: |
+            adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160; adb shell svc power stayon true
+            bash .github/scripts/merenje.sh proba.apk pre out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'deo-${{ matrix.deo }}', path: out/ }
