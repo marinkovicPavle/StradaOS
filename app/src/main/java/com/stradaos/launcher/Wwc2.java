@@ -25,7 +25,7 @@ import android.provider.Settings;
  * Vrednosti se čitaju neobično, kao tip adrese: {@code getType(content://com.wwc2.main.provider.logic/<naziv>)}.
  *
  * Nazivi su iz javnog koda jedne wwc2 aplikacije (github.com/Vampaire27/NetworksService2, 2020); kod nije preuzet.
- * Ako ih neka jedinica nema, ništa se ne menja: Podešavanja → Vozilo → Oprema tada piše da nema podataka.
+ * Ako ih neka jedinica nema, ništa se ne menja: Podešavanja → Tvoje vozilo → Jedinica tada piše da nema podataka.
  */
 final class Wwc2 {
     private Wwc2() { }
