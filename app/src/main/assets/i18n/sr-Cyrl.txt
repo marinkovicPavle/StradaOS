@@ -2509,3 +2509,7 @@ Un velocímetro grande en arco con tu color de acento: al acelerar deja una este
 Con {} el reproductor va debajo del velocímetro	У теми {} плејер иде испод брзиномера
 El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	Кола која се виде док не додаш фотографију свог возила (дугме „Твоја слика" на картици).
 Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Враћа се на почетну величину и у доњи леви угао. На мапи се превлачи и повећава или смањује ручицом
+Apagar pantalla	Угаси екран
+Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	Екран је црн, а музика свира даље. Пали се додиром. Може да буде и дугме у траци: држи дугме и изабери функцију
+Lo que informa el sistema de fábrica de la pantalla	Оно што јавља фабрички систем јединице
+Contacto:	Контакт:

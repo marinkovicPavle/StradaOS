@@ -65,6 +65,7 @@ public class NotifArt extends AccessibilityService {
         running = true;
         self = this;
         applyGuard();
+        Wwc2.start(this);   // ovaj servis drži proces živim i kad je preko StradaOS-a otvorena druga aplikacija
         // Bez StradaOS-a među launcherima („Bez pitanja koji launcher"): Android pokreće ovaj servis pre nego što javi
         // kraj paljenja, pa se StradaOS otvara odmah, umesto da fabrički meni stoji dok ne stigne BOOT_COMPLETED.
         if (NoAsk.on(this) && guardOn(this) && listener == null && android.os.SystemClock.elapsedRealtime() < 180000) {
