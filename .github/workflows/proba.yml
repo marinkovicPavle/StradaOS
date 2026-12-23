@@ -9,17 +9,33 @@ permissions:
   actions: read
 
 jobs:
-  proba:
+  apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: |
-          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk proba.apk
+          ./gradlew --no-daemon assembleDebug & g=$!
           for k in wwc2 zlink; do bash .github/scripts/wwc2-lazni/build.sh $k $k.apk; done
+          wait $g; cp app/build/outputs/apk/debug/*.apk proba.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: "*.apk", retention-days: 1 }
+
+  # delovi ne zavise jedan od drugog: svaki na svom emulatoru, uporedo
+  proba:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        deo: [ crn, napon, kontakt, carplay, proces ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -35,12 +51,22 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160
-            bash .github/scripts/crn.sh out
+            bash .github/scripts/crn.sh out ${{ matrix.deo }}
       - if: always()
-        env:
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.deo }}", path: out, retention-days: 1 }
+
+  rezultati:
+    needs: proba
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: out-*, path: out, merge-multiple: true }
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd out && git init -q -b proba-rezultati
+          mkdir -p out && cd out && git init -q -b proba-rezultati
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add -A && git commit -q --allow-empty -m "Rezultati (${GITHUB_SHA::7})"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" proba-rezultati
