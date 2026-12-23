@@ -1,4 +1,4 @@
-name: Proba stalnog potpisa
+name: Proba crnog ekrana i kontakta
 
 on:
   push:
@@ -17,20 +17,9 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - name: Probni ključ (samo za ovu probu)
-        run: |
-          export PW=$(openssl rand -hex 20)
-          keytool -genkeypair -storetype PKCS12 -keystore t.p12 -storepass:env PW -alias w204 -keyalg RSA -keysize 2048 -validity 100 -dname "CN=Proba"
-          O=$(keytool -exportcert -keystore t.p12 -storepass:env PW -alias w204 | sha256sum | cut -d' ' -f1)
-          mkdir -p out; POTPIS_W204="$PW.$(base64 -w0 t.p12)" GITHUB_OUTPUT=/dev/stdout bash .github/scripts/potpis.sh $O | grep -v mask | tee out/potpis.txt
       - run: |
-          (unset STRADAOS_KEYSTORE; ./gradlew --no-daemon assembleDebug) && cp app/build/outputs/apk/debug/*.apk stara.apk
-          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk prva.apk
-          tail -2 app/build/generated/trialkey/com/stradaos/launcher/TrialKey.java | tee -a out/potpis.txt
-          sed -i "s/versionNameSuffix '-prueba'/versionNameSuffix '-prueba-druga'/" app/build.gradle
-          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk druga.apk
-          A=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          for f in stara prva druga; do echo "$f"; $A verify -v --print-certs $f.apk | grep -E "v1 scheme|v2 scheme|certificate SHA-256"; done | tee -a out/potpis.txt
+          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk proba.apk
+          for k in wwc2 zlink; do bash .github/scripts/wwc2-lazni/build.sh $k $k.apk; done
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,7 +35,7 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160
-            bash .github/scripts/preko.sh out
+            bash .github/scripts/crn.sh out
       - if: always()
         env:
           GH_TOKEN: ${{ github.token }}
