@@ -1,4 +1,4 @@
-name: Proba opcije bez pitanja koji launcher
+name: Proba stalnog potpisa
 
 on:
   push:
@@ -9,43 +9,28 @@ permissions:
   actions: read
 
 jobs:
-  build:
+  proba:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon assembleDebug
-      - run: cp app/build/outputs/apk/debug/*.apk posle.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: posle, path: posle.apk }
-
-  emulator:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { deo: start-pre, cmd: 'meri.sh start proba.apk pre out' }
-          - { deo: start-posle, cmd: 'meri.sh start posle.apk posle out' }
-          - { deo: mapa-pre, cmd: 'meri.sh mapa proba.apk pre out' }
-          - { deo: mapa-posle, cmd: 'meri.sh mapa posle.apk posle out' }
-          - { deo: arco-pre, cmd: 'meri.sh arco proba.apk pre out' }
-          - { deo: arco-posle, cmd: 'meri.sh arco posle.apk posle out' }
-          - { deo: funkcije-1, cmd: 'proba.sh 1 out', novi: 1 }
-          - { deo: funkcije-2, cmd: 'proba.sh 2 out', novi: 1 }
-          - { deo: funkcije-3, cmd: 'proba.sh 3 out', novi: 1 }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: apk, run-id: 51170756562, github-token: '${{ github.token }}' }
-      - uses: actions/download-artifact@v4
-        with: { name: posle }
-      - if: matrix.novi
-        run: cp posle.apk proba.apk
+      - name: Probni ključ (samo za ovu probu)
+        run: |
+          export PW=$(openssl rand -hex 20)
+          keytool -genkeypair -storetype PKCS12 -keystore t.p12 -storepass:env PW -alias w204 -keyalg RSA -keysize 2048 -validity 100 -dname "CN=Proba"
+          O=$(keytool -exportcert -keystore t.p12 -storepass:env PW -alias w204 | sha256sum | cut -d' ' -f1)
+          mkdir -p out; POTPIS_W204="$PW.$(base64 -w0 t.p12)" GITHUB_OUTPUT=/dev/stdout bash .github/scripts/potpis.sh $O | grep -v mask | tee out/potpis.txt
+      - run: |
+          (unset STRADAOS_KEYSTORE; ./gradlew --no-daemon assembleDebug) && cp app/build/outputs/apk/debug/*.apk stara.apk
+          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk prva.apk
+          tail -2 app/build/generated/trialkey/com/stradaos/launcher/TrialKey.java | tee -a out/potpis.txt
+          sed -i "s/versionNameSuffix '-prueba'/versionNameSuffix '-prueba-druga'/" app/build.gradle
+          ./gradlew --no-daemon assembleDebug && cp app/build/outputs/apk/debug/*.apk druga.apk
+          A=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          for f in stara prva druga; do echo "$f"; $A verify -v --print-certs $f.apk | grep -E "v1 scheme|v2 scheme|certificate SHA-256"; done | tee -a out/potpis.txt
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -60,20 +45,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x480 -memory 1024
           emulator-boot-timeout: 900
           script: |
-            adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160; adb shell svc power stayon true
-            bash .github/scripts/${{ matrix.cmd }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'deo-${{ matrix.deo }}', path: out/ }
-
-  rezultati:
-    needs: emulator
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { pattern: 'deo-*', path: out, merge-multiple: true }
-      - env:
+            adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160
+            bash .github/scripts/preko.sh out
+      - if: always()
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd out && git init -q -b proba-rezultati
