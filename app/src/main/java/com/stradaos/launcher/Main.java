@@ -543,6 +543,7 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Projection.closed(this);
         h.removeCallbacks(aotRun);
         h.postDelayed(aotRun, 60000);
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
@@ -19482,7 +19483,7 @@ public class Main extends Activity {
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);   // posle dobrodošlice: njen glas se inače računa kao muzika
         h.postDelayed(new Runnable() { public void run() {
             final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (am.isMusicActive() || projectionActive()) return;
+            if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this)) return;
             String saved = prefs.getString("music_app", null);
             ComponentName cn = saved != null ? ComponentName.unflattenFromString(saved) : null;
             String pkg = cn != null ? cn.getPackageName() : firstInstalled(MUSIC_PKGS);
@@ -19496,7 +19497,7 @@ public class Main extends Activity {
                 }
             }
             h.postDelayed(new Runnable() { public void run() {
-                if (am.isMusicActive() || projectionActive()) return;
+                if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this)) return;
                 sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
                 h.postDelayed(new Runnable() { public void run() { updatePlayIcon(); } }, 800);
             }}, pkg != null ? 3000 : 0);
@@ -20183,8 +20184,13 @@ public class Main extends Activity {
         if (winLaunch(intent)) return;   // 2.53: la app del mapa del inicio va a su ventana
         NotifArt.noteLaunch(intent);
         super.startActivity(intent);
+        Projection.launched(this, intent);
     }
-    @Override public void startActivity(Intent intent, Bundle options) { NotifArt.noteLaunch(intent); super.startActivity(intent, options); }
+    @Override public void startActivity(Intent intent, Bundle options) {
+        NotifArt.noteLaunch(intent);
+        super.startActivity(intent, options);
+        Projection.launched(this, intent);
+    }
 
     private boolean launchPkg(String pkg) {
         Intent i = getPackageManager().getLaunchIntentForPackage(pkg);

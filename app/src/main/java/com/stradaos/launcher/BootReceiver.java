@@ -48,8 +48,8 @@ public class BootReceiver extends BroadcastReceiver {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
             boolean ok = NotifArt.bootOpened;   // već ga je otvorio NotifArt; za to vreme je možda otvoreno nešto drugo
             NotifArt.bootOpened = false;
-            // jedinica je samo spavala: CarPlay koji se već povezao ostaje na ekranu
-            if (wwc2 && !Projection.media.isEmpty()) ok = true;
+            // jedinica je samo spavala: CarPlay koji je bio otvoren ostaje na ekranu
+            if (wwc2 && Projection.inUse(app)) ok = true;
             if (!ok) try {
                 app.startActivity(new Intent(app, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 ok = true;
