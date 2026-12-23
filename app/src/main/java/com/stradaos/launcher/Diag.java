@@ -46,6 +46,7 @@ public class Diag {
             w.println();
             w.println(NoAsk.report(c));
             w.println(Aot.report(c));
+            w.println(Wwc2.report(c));
             List<ApplicationInfo> list = pm.getInstalledApplications(0);
             for (ApplicationInfo ai : list) {
                 String label = String.valueOf(pm.getApplicationLabel(ai));

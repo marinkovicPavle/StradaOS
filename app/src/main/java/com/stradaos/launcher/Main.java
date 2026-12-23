@@ -282,6 +282,8 @@ public class Main extends Activity {
         } catch (Throwable ignored) { }
         watchLights();
         startFyt();
+        Wwc2.listener = wwc2;
+        Wwc2.start(this);
         IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK);
         t.addAction(Intent.ACTION_TIME_CHANGED);
         t.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -514,6 +516,7 @@ public class Main extends Activity {
         }}, "StradaObsOff").start();
         h.removeCallbacks(themeRecheck);
         stopFyt();
+        if (Wwc2.listener == wwc2) { Wwc2.listener = null; Wwc2.poll(false); }
         try { unregisterReceiver(screenReceiver); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
@@ -551,6 +554,7 @@ public class Main extends Activity {
             if (winShown && SDK < 29 && SystemClock.elapsedRealtime() - winTouchAt > 1200) { h.removeCallbacks(winClosed); h.postDelayed(winClosed, 900); }
         }
         if (videoCard != null) videoCard.onResume();
+        Wwc2.poll(prefs != null && prefs.getBoolean("wwc2_volt", false));
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
@@ -574,6 +578,7 @@ public class Main extends Activity {
         h.removeCallbacks(progressTick);
         h.post(progressTick);
         applyAaNotif(NotifArt.lastArt, NotifArt.lastTexts);
+        hideDark();
         hideIdle();
         idleReset();
         syncLink();
@@ -610,9 +615,9 @@ public class Main extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
-        if (idleView != null || idleSwallow) {
+        if (idleView != null || darkView != null || idleSwallow) {
             // el toque que despierta la pantalla no hace nada más
-            if (e.getAction() == MotionEvent.ACTION_DOWN) { hideIdle(); idleSwallow = true; }
+            if (e.getAction() == MotionEvent.ACTION_DOWN) { hideDark(); hideIdle(); idleSwallow = true; }
             if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) { idleSwallow = false; idleReset(); }
             return true;
         }
@@ -629,9 +634,9 @@ public class Main extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
         if (Rotary.isNavKey(code)) {
-            if (idleView != null || idleSwallow) {
+            if (idleView != null || darkView != null || idleSwallow) {
                 // kao dodir: taster koji gasi screensaver ne radi ništa drugo
-                if (e.getAction() == KeyEvent.ACTION_DOWN) { hideIdle(); idleSwallow = true; }
+                if (e.getAction() == KeyEvent.ACTION_DOWN) { hideDark(); hideIdle(); idleSwallow = true; }
                 if (e.getAction() == KeyEvent.ACTION_UP) { idleSwallow = false; idleReset(); }
                 return true;
             }
@@ -649,7 +654,7 @@ public class Main extends Activity {
         if (drawer != null && drawer.getParent() != null) return new View[]{drawer};
         if (vpanel != null && vpanel.isOpen()) return new View[]{vpanel};
         if (ppanel != null && ppanel.isOpen()) return new View[]{ppanel};
-        if (idleView != null) return new View[0];
+        if (idleView != null || darkView != null) return new View[0];
         return new View[]{board, vhandle};
     }
 
@@ -728,7 +733,7 @@ public class Main extends Activity {
     }
 
     private void showIdle() {
-        if (root == null || idleView != null) return;
+        if (root == null || idleView != null || darkView != null) return;
         if (winShown) { idleReset(); return; }   // se está viendo Waze o Maps: la pantalla no se pone en reposo
         float keep = s;
         s = uiS > 0 ? uiS : s;
@@ -797,6 +802,40 @@ public class Main extends Activity {
         idleView = null; idleClock = idleDate = idleSpeedTv = null; idleGauge = null;
     }
 
+    // ── crn ekran na dugme (ideja iz LiteDash-a, ScreenOffActivity.kt, GPL-3.0, github.com/IrvingGuerra/litedash) ──
+    // Za vožnju noću: sve je crno, a muzika i upozorenja zvukom idu dalje. Vraća dodir, točkić, Nazad, Početak ili kontakt.
+    // Osvetljenost se namerno ne smanjuje: Android bi je primenio i na ono što jedinica nacrta preko StradaOS-a, pa bi i
+    // slika kamere za rikverc bila tamna. Tasteri za muziku i jačinu ne pale ekran.
+    private View darkView;
+
+    private void showDark() {
+        if (root == null || darkView != null) return;
+        hideIdle();
+        View v = new View(this);
+        v.setBackgroundColor(Color.BLACK);
+        // iznad celog StradaOS-a, ne u root: upozorenja na putu izlaze ispred svega u njemu
+        try { addContentView(v, new ViewGroup.LayoutParams(-1, -1)); } catch (Throwable e) { return; }
+        darkView = v;
+        root.setVisibility(View.INVISIBLE);   // mapa i satovi se ne crtaju dok se ne vide
+        immersive();
+        winSoon(0);
+        if (!prefs.getBoolean("dark_seen", false)) {
+            prefs.edit().putBoolean("dark_seen", true).apply();
+            toast("Toca la pantalla para volver");
+        }
+    }
+
+    private void hideDark() {
+        View v = darkView;
+        if (v == null) return;
+        darkView = null;
+        try { ((ViewGroup) v.getParent()).removeView(v); } catch (Throwable ignored) { }
+        root.setVisibility(View.VISIBLE);
+        immersive();
+        idleReset();
+        winSoon(300);
+    }
+
     private void updateIdleClock() {
         if (idleClock == null) return;
         Date now = new Date();
@@ -854,6 +893,7 @@ public class Main extends Activity {
     }
 
     private void pauseAll() {
+        Wwc2.poll(false);
         resumed = false;
         front = false;
         if (videoCard != null) videoCard.onPause();
@@ -1312,6 +1352,7 @@ public class Main extends Activity {
                     }
                 }
                 else if ("reposo".equals(v)) h.postDelayed(new Runnable() { public void run() { showIdle(); } }, 1500);
+                else if ("oscuro".equals(v)) h.postDelayed(new Runnable() { public void run() { showDark(); } }, 1500);
                 else if (v.startsWith("pref:") && v.indexOf('=') > 5) {
                     // pref:clave=valor (true/false, número o texto); «pref:clave=» la borra
                     String k = v.substring(5, v.indexOf('=')), val = v.substring(v.indexOf('=') + 1);
@@ -1690,6 +1731,7 @@ public class Main extends Activity {
     @Override
     public void onBackPressed() {
         if (welcome != null) { welcome.skip(); return; }   // 2.38: Atrás salta la bienvenida
+        if (darkView != null) { hideDark(); return; }
         if (mirageWallOpen()) { closeMirageWall(); return; }   // 2.46: la ventana del fondo de Mirage Glass
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
@@ -1731,7 +1773,8 @@ public class Main extends Activity {
         try {
             getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_FULLSCREEN | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */);
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */
+                | (darkView != null ? View.SYSTEM_UI_FLAG_LOW_PROFILE : 0));   // crn ekran: i Androidova dugmad bleđa
         } catch (Exception ignored) { }
         // Android 11+: la barra de navegación y la barra de tareas se esconden (o vuelven) con el método nuevo
         if (SDK >= 30) try { Bars.navigation(getWindow(), nav != 0); } catch (Throwable ignored) { }
@@ -4663,6 +4706,7 @@ public class Main extends Activity {
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
         {"obd", "Vehículo (OBD-II)", "car_repair"}, {"phone", "Celular", "phone_android"},
+        {"dark", "Apagar pantalla", "dark_mode"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
 
@@ -6988,7 +7032,7 @@ public class Main extends Activity {
 
     /** Algo de StradaOS está abierto encima del inicio. */
     private boolean winBusy() {
-        return settingsView != null || drawer != null || Dlg.open > 0 || welcome != null || videoBig != null || idleView != null
+        return settingsView != null || drawer != null || Dlg.open > 0 || welcome != null || videoBig != null || idleView != null || darkView != null
             || (vpanel != null && vpanel.isOpen()) || (ppanel != null && ppanel.isOpen()) || mirageWallOpen();
     }
 
@@ -13201,6 +13245,7 @@ public class Main extends Activity {
         else if ("nav_work".equals(id)) navigateSavedSlot("nav_work", "Trabajo");
         else if ("obd".equals(id)) openVehiclePanel();
         else if ("phone".equals(id)) openPhonePanel();
+        else if ("dark".equals(id)) showDark();
         else openDrawer();
     }
 
@@ -16293,6 +16338,15 @@ public class Main extends Activity {
     private Fyt fyt;
     private TextView carDataTv;
 
+    /** Kontakt i napon na wwc2 jedinicama. */
+    private final Wwc2.Listener wwc2 = new Wwc2.Listener() {
+        public void onIgnition() {
+            hideDark();
+            bootMusic(3000);   // ne radi ništa ako muzika već svira ili ako je povezan CarPlay
+        }
+        public void onData() { updateCarData(); }
+    };
+
     /** Datos del carro de la FYT (batería y temperatura exterior): solo con la opción activada. */
     private void startFyt() {
         if (fyt != null || !fytOn() || !prefs.getBoolean("fyt_data", false)) return;
@@ -16321,7 +16375,8 @@ public class Main extends Activity {
 
     /** all = true: todo lo que llegó, aunque no se muestre en el inicio (para Ajustes). */
     private String carDataText(boolean all) {
-        if (fyt == null) return "";
+        if (fyt == null) return Wwc2.voltDeci > 0 && (all || prefs.getBoolean("wwc2_volt", false))
+            ? String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f) : "";
         StringBuilder b = new StringBuilder();
         if (fyt.hasVolt() && (all || prefs.getBoolean("fyt_volt", false)))
             b.append(String.format(java.util.Locale.getDefault(), "%.1f V", fyt.voltDeci / 10f));
@@ -17485,14 +17540,31 @@ public class Main extends Activity {
         LinearLayout eq = section(body, "Equipo");
         final String[] hws = {"auto", "generic", "fyt"};
         boolean det = Fyt.detect(this);
+        boolean wwc = !det && Wwc2.detect(this);
         String detTxt = det ? I18n.t("Detectada:") + " FYT" + (Fyt.platform().length() > 0 ? " · " + Fyt.platform() : "")
-                : I18n.t("No se detectó una marca con funciones propias");
+                : wwc ? I18n.t("Detectada:") + " wwc2" : I18n.t("No se detectó una marca con funciones propias");
         segmented(eq, "Marca de la pantalla", detTxt, new String[]{"Auto", "Genérica", "FYT"},
             Math.max(0, java.util.Arrays.asList(hws).indexOf(prefs.getString("hw", "generic"))), new IntCb() { public void on(int i) {
                 prefs.edit().putString("hw", hws[i]).apply();
                 stopFyt(); startFyt();
                 applyThemeNow(); applyAccent(); rebuild(); showSettings(settingsCat);   // «Sistema» pasa a seguir (o no) las luces
             }});
+        if (wwc) {
+            toggle(eq, "Tensión de la batería", "Medida por la pantalla; no necesita la caja CAN",
+                prefs.getBoolean("wwc2_volt", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("wwc2_volt", i == 1).apply();
+                    Wwc2.poll(i == 1);
+                    updateCarData(); showSettings(settingsCat);
+                }});
+            String volt = Wwc2.voltDeci > 0 ? String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f) : "";
+            String acc = Wwc2.acc < 0 ? "" : I18n.t("Contacto:") + " " + I18n.t(Wwc2.acc == 1 ? "encendido" : "apagado");
+            row(eq, "Lectura actual", "Lo que informa el sistema de fábrica de la pantalla",
+                volt.length() + acc.length() == 0 ? I18n.t("Sin datos") : acc + (volt.length() > 0 && acc.length() > 0 ? " · " : "") + volt,
+                new Runnable() { public void run() {
+                    Wwc2.refresh();
+                    h.postDelayed(new Runnable() { public void run() { if (settingsView != null) showSettings(settingsCat); } }, 500);
+                }});
+        }
         if (fytOn()) {
             toggle(eq, "Datos del carro", "Elige qué datos del carro se ven arriba, junto al Wi-Fi",
                 prefs.getBoolean("fyt_data", false), new IntCb() { public void on(int i) {
@@ -17853,6 +17925,8 @@ public class Main extends Activity {
     private void secIdle(LinearLayout body) {
         // 2.22: pantalla en reposo (#27, #28), apagada por defecto
         LinearLayout idl = section(body, "Pantalla en reposo");
+        row(idl, "Apagar pantalla", "Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función",
+            null, new Runnable() { public void run() { closeSettings(); showDark(); } });
         final boolean idleOn = prefs.getBoolean("idle_on", false);
         toggle(idl, "Pantalla en reposo", "Si no tocas la pantalla un rato, se pone negra con la hora, la fecha y la velocidad. Un toque la quita",
             idleOn, new IntCb() { public void on(int i) {

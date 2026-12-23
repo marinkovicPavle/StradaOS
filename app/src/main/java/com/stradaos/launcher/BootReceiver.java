@@ -13,6 +13,7 @@ import android.os.SystemClock;
  *
  * Pored običnog paljenja (BOOT_COMPLETED) sluša i buđenje MediaTek jedinica iz sna (IPO) i signale paljenja kontakta
  * (ACC) kod nekih proizvođača, po listi iz LiteDash-a (BootLaunch.kt, GPL-3.0, github.com/IrvingGuerra/litedash).
+ * Signali wwc2 jedinica idu preko Wwc2, koji preskače kratak nestanak kontakta dok se motor vergla.
  * Čeka 3 s da sistem otvori svoj launcher pa izlazi ispred njega; više signala zaredom otvara samo jednom.
  * Pamti poslednji signal (Podešavanja → Sistem → „Poslednje paljenje") da se vidi šta ekran šalje.
  * Lista mora da se poklapa sa intent-filterom u AndroidManifest.xml.
@@ -25,6 +26,14 @@ public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         final String action = i == null ? null : i.getAction();
         if (action == null) return;
+        if (Wwc2.isSignal(action)) { Wwc2.onSignal(c.getApplicationContext(), action); return; }
+        open(c, action, this);
+    }
+
+    /** Kontakt je upaljen, a signal nije stigao kroz ovaj prijemnik (Wwc2). */
+    static void ignition(Context c, String action) { open(c, action, null); }
+
+    private static void open(Context c, String action, BootReceiver from) {
         final Context app = c.getApplicationContext();
         final SharedPreferences p = app.getSharedPreferences("launcher", 0);
         long up = SystemClock.elapsedRealtime();
@@ -34,16 +43,19 @@ public class BootReceiver extends BroadcastReceiver {
         p.edit().putLong(P_UP, up).putString(P_ACTION, action).putLong(P_AT, System.currentTimeMillis()).remove(P_OK).apply();
         NoAsk.note(app, action.substring(action.lastIndexOf('.') + 1));
         if (!p.getBoolean("boot_open", false)) return;
-        final PendingResult pending = goAsync();
+        final PendingResult pending = from != null ? from.goAsync() : null;
+        final boolean wwc2 = from == null;
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
             boolean ok = NotifArt.bootOpened;   // već ga je otvorio NotifArt; za to vreme je možda otvoreno nešto drugo
             NotifArt.bootOpened = false;
+            // jedinica je samo spavala: CarPlay koji se već povezao ostaje na ekranu
+            if (wwc2 && !Projection.media.isEmpty()) ok = true;
             if (!ok) try {
                 app.startActivity(new Intent(app, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
                 ok = true;
             } catch (Throwable ignored) { }
             p.edit().putBoolean(P_OK, ok).apply();
-            try { pending.finish(); } catch (Throwable ignored) { }
+            if (pending != null) try { pending.finish(); } catch (Throwable ignored) { }
         }}, DELAY_MS);
     }
 }

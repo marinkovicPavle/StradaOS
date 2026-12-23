@@ -2525,3 +2525,7 @@ Esta pantalla no lo permite	This screen doesn't allow it
 Hay otra versión de StradaOS	There's another version of StradaOS
 También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	“{}” is also installed and is still a launcher: while it's there, the screen will keep asking. If you use it, save a backup of its settings first, then uninstall it.
 Listo: la pantalla ya no preguntará	Done: the screen won't ask anymore
+Apagar pantalla	Screen off
+Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	It goes black and the music keeps playing. Touch it to turn it back on. It can also be a bar button: hold the button and pick the function
+Lo que informa el sistema de fábrica de la pantalla	What the head unit's factory system reports
+Contacto:	Ignition:

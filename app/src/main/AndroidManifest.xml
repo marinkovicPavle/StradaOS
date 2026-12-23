@@ -100,6 +100,10 @@
                 <action android:name="com.glsx.boot.ACCON"/>
                 <action android:name="com.cayboy.action.ACC_ON"/>
                 <action android:name="com.carboy.action.ACC_ON"/>
+                <!-- wwc2 (vidi Wwc2.java); Android 8 ih ovde isporučuje samo dok StradaOS nije u mirovanju -->
+                <action android:name="com.android.wwc2.wakeup"/>
+                <action android:name="com.android.wwc2.main.wakeup"/>
+                <action android:name="com.android.wwc2.sleep"/>
             </intent-filter>
         </receiver>
         <service android:name="com.stradaos.launcher.NotifArt" android:label="@string/acc_label"
