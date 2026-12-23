@@ -635,6 +635,7 @@ public class Main extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int code = e.getKeyCode();
         if (Rotary.isNavKey(code)) {
+            Rotary.used = true;
             if (idleView != null || darkView != null || idleSwallow) {
                 // kao dodir: taster koji gasi screensaver ne radi ništa drugo
                 if (e.getAction() == KeyEvent.ACTION_DOWN) { hideDark(); hideIdle(); idleSwallow = true; }

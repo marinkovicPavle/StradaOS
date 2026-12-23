@@ -40,6 +40,8 @@ final class Rotary {
     static final String P_NEXT = "rot_next", P_PREV = "rot_prev", P_OK = "rot_ok";
     /** Naučeni tasteri (KeyEvent kod), -1 = nije naučen. */
     static int next = -1, prev = -1, ok = -1;
+    /** Bar jedan taster je pritisnut: Android posle paljenja sam izabere prvo dugme, a okvir se bez točkića ne prikazuje. */
+    static boolean used;
 
     /** Koji delovi ekrana mogu sada da se obiđu (početni ekran, ili Podešavanja / fioka ako su otvoreni). */
     interface Scope {
@@ -122,7 +124,7 @@ final class Rotary {
     void style(int color, float scale) {
         s = scale > 0 ? scale : 1f;
         ring.setStroke(Math.max(2, (int) (3 * s)), color);
-        last.setEmpty();
+        last.set(-1, -1, -1, -1);   // ni prazan ni pravi okvir: sledeći crtež ga sigurno postavlja iznova
     }
 
     /** Ko može da dobije fokus: računa se posle svake promene rasporeda (jeftino je, nekoliko desetina view-ova). */
@@ -152,14 +154,14 @@ final class Rotary {
                     }
                 }
             }
+            noHighlight(v);   // pre fokusa: Android ume da ga da čim element postane izaberiv, pa bi isticanje ostalo
             if (v.isFocusable() != want) v.setFocusable(want);
-            noHighlight(v);
         }
         for (java.util.Map.Entry<View, View> e : new ArrayList<java.util.Map.Entry<View, View>>(PROXY.entrySet())) {
             View stand = e.getKey(), target = e.getValue();
             boolean want = stand.getWindowToken() != null && target.isShown() && stand.isShown() && under(stand, roots);
-            if (stand.isFocusable() != want) stand.setFocusable(want);
             noHighlight(stand);
+            if (stand.isFocusable() != want) stand.setFocusable(want);
         }
         // ako je fokus ostao na nečemu što više ne može da se izabere (iza Podešavanja), pušta se
         View f = act.getCurrentFocus();
@@ -297,12 +299,11 @@ final class Rotary {
     private void moveRing() {
         if (Build.VERSION.SDK_INT < 18) return;
         View decor = act.getWindow().getDecorView();
-        if (!overlayOn) { ((ViewGroup) decor).getOverlay().add(ring); overlayOn = true; }
         View f = act.getCurrentFocus();
         View show = f;
         AbsListView lv = listOf(f);
         if (lv != null && lv.getSelectedView() != null) show = lv.getSelectedView();
-        boolean on = show != null && !show.isInTouchMode() && show != root && show != decor && show.isShown()
+        boolean on = used && show != null && !show.isInTouchMode() && show != root && show != decor && show.isShown()
             && show.getWidth() > 0 && show.getWidth() < decor.getWidth() * 0.9f;
         if (on) {
             show.getLocationInWindow(loc);
@@ -311,12 +312,17 @@ final class Rotary {
         } else tmp.setEmpty();
         if (tmp.equals(last)) return;
         last.set(tmp);
+        // Skida se i ponovo dodaje: tako se briše i sa starog mesta. Sama promena granica je ostavljala stari okvir preko
+        // Podešavanja kad ništa nije izabrano, jer se tada osvežavao samo prazan pravougaonik.
+        android.view.ViewGroupOverlay ov = ((ViewGroup) decor).getOverlay();
+        if (overlayOn) { ov.remove(ring); overlayOn = false; }
+        if (!on) return;
         int w = tmp.width(), hh = tmp.height();
         // okrugla dugmad: okrugao okvir; ostalo: blago zaobljeni uglovi
         ring.setCornerRadius(Math.abs(w - hh) < Math.min(w, hh) * 0.15f ? Math.min(w, hh) / 2f : 16 * s);
         ring.setBounds(tmp);
-        ring.invalidateSelf();   // sloj okvira ima sopstveni crtež: bez ovoga je ostajao stari okvir
-        decor.invalidate();
+        ov.add(ring);
+        overlayOn = true;
     }
 
     // ───────────────────────── pomoćne ─────────────────────────
