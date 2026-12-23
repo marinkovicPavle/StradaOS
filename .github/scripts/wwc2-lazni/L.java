@@ -40,4 +40,29 @@ public class L {
                 .setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken())).build());
         }
     }
+    /** Lažni plejer za slike: naslov, izvođač i nacrtan omot, bez zvuka. */
+    public static class Plejer extends Activity {
+        protected void onCreate(Bundle b) { super.onCreate(b); startForegroundService(new Intent(this, Muzika.class)); finish(); }
+    }
+    public static class Muzika extends Service {
+        MediaSession s;
+        public IBinder onBind(Intent i) { return null; }
+        public int onStartCommand(Intent i, int f, int id) {
+            android.graphics.Bitmap o = android.graphics.Bitmap.createBitmap(400, 400, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas c = new android.graphics.Canvas(o); android.graphics.Paint p = new android.graphics.Paint(1);
+            p.setShader(new android.graphics.LinearGradient(0, 0, 400, 400, 0xFF1B3A6B, 0xFFD9772B, android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, 400, 400, p);
+            p.setShader(null); p.setColor(0x33FFFFFF); for (int r = 60; r < 320; r += 50) c.drawCircle(290, 130, r, p);
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            nm.createNotificationChannel(new NotificationChannel("m", "m", NotificationManager.IMPORTANCE_LOW));
+            s = new MediaSession(this, "m"); s.setFlags(3);
+            s.setMetadata(new android.media.MediaMetadata.Builder().putString("android.media.metadata.TITLE", "Primer pesme")
+                .putString("android.media.metadata.ARTIST", "Ime izvođača").putString("android.media.metadata.ALBUM", "Album")
+                .putLong("android.media.metadata.DURATION", 214000).putBitmap("android.media.metadata.ALBUM_ART", o).build());
+            s.setPlaybackState(new android.media.session.PlaybackState.Builder().setActions(567).setState(3, 73000, 1f).build());
+            s.setActive(true);
+            startForeground(1, new Notification.Builder(this, "m").setSmallIcon(android.R.drawable.ic_media_play).setLargeIcon(o).setContentTitle("Primer pesme")
+                .setContentText("Ime izvođača").setStyle(new Notification.MediaStyle().setMediaSession(s.getSessionToken())).build());
+            return START_NOT_STICKY;
+        }
+    }
 }

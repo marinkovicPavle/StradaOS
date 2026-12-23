@@ -1,4 +1,4 @@
-name: Proba crnog ekrana i kontakta
+name: Slike ekrana
 
 on:
   push:
@@ -18,12 +18,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: |
           ./gradlew --no-daemon assembleDebug & g=$!
-          for k in wwc2 zlink; do bash .github/scripts/wwc2-lazni/build.sh $k $k.apk; done
+          for k in wwc2 zlink aimp; do bash .github/scripts/wwc2-lazni/build.sh $k $k.apk; done
           wait $g; cp app/build/outputs/apk/debug/*.apk proba.apk
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: "*.apk", retention-days: 1 }
 
-  # delovi ne zavise jedan od drugog: svaki na svom emulatoru, uporedo
+  # delovi idu uporedo; za probu crnog ekrana i kontakta: crn.sh, delovi crn, napon, kontakt, carplay, proces
   proba:
     needs: apk
     runs-on: ubuntu-latest
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        deo: [ crn, napon, kontakt, carplay, proces ]
+        deo: [ teme, podesavanja ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -51,7 +51,7 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160
-            bash .github/scripts/crn.sh out ${{ matrix.deo }}
+            bash .github/scripts/slike.sh out ${{ matrix.deo }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "out-${{ matrix.deo }}", path: out, retention-days: 1 }
