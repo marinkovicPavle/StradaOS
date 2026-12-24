@@ -65,11 +65,13 @@ class Dlg extends AlertDialog {
         int width = (int) Math.min(sw * 0.94f, (p.wide ? 640 : 540) * S);
         setContentView(card((int) (sh * 0.9f)), new ViewGroup.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT));
         w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        FocusRing.attach((ViewGroup) w.getDecorView(), S);   // okvir oko izabranog točkićem
     }
 
     /** Točkić u kolima (ako je naučen): okretanje prolazi kroz dugmad i listu prozora, pritisak bira. */
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        if (Rotary.isNavKey(e.getKeyCode())) Rotary.used = true;
         try { if (Rotary.keyIn(e, getWindow().getDecorView())) return true; } catch (Throwable ignored) { }
         return super.dispatchKeyEvent(e);
     }

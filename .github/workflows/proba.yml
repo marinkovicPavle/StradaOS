@@ -1,4 +1,4 @@
-name: Slike ekrana
+name: Proba izgleda selekcije
 
 on:
   push:
@@ -9,33 +9,31 @@ permissions:
   actions: read
 
 jobs:
-  apk:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: |
-          ./gradlew --no-daemon assembleDebug & g=$!
-          for k in wwc2 zlink aimp; do bash .github/scripts/wwc2-lazni/build.sh $k $k.apk; done
-          wait $g; cp app/build/outputs/apk/debug/*.apk proba.apk
+      - run: ./gradlew --no-daemon assembleDebug
+      - run: cp app/build/outputs/apk/debug/*.apk posle.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: "*.apk", retention-days: 1 }
+        with: { name: posle, path: posle.apk }
 
-  # delovi idu uporedo; za probu crnog ekrana i kontakta: crn.sh, delovi crn, napon, kontakt, carplay, proces
-  proba:
-    needs: apk
+  emulator:
+    needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        deo: [ teme, podesavanja, tockic ]
+        deo: [ pocetni, podesavanja, prozori, tema-svetla, tema-arco, tema-aurora, tema-carbono, tema-cards, tema-cobalto, tema-cockpit, tema-cristal, tema-faro, tema-mirage ]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: apk }
+        with: { name: posle }
+      - run: which convert || (sudo apt-get update -q && sudo apt-get install -yq imagemagick)
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -50,23 +48,23 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1280x480 -memory 1024
           emulator-boot-timeout: 900
           script: |
-            adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160
-            bash .github/scripts/slike.sh out ${{ matrix.deo }}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "out-${{ matrix.deo }}", path: out, retention-days: 1 }
+            adb wait-for-device; adb root; sleep 3; adb wait-for-device; adb shell input keyevent 82; adb shell wm size 1280x480; adb shell wm density 160; adb shell svc power stayon true
+            bash .github/scripts/fokus.sh ${{ matrix.deo }} out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'deo-${{ matrix.deo }}', path: out/ }
 
   rezultati:
-    needs: proba
+    needs: emulator
     if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
-        with: { pattern: out-*, path: out, merge-multiple: true }
+        with: { pattern: 'deo-*', path: out, merge-multiple: true }
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out && cd out && git init -q -b proba-rezultati
+          cd out && git init -q -b proba-rezultati
           git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
           git add -A && git commit -q --allow-empty -m "Rezultati (${GITHUB_SHA::7})"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" proba-rezultati

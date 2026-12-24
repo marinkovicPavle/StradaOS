@@ -2068,7 +2068,7 @@ public class Main extends Activity {
 
         drawer = null;
         settingsView = null;
-        if (rotary != null) rotary.style(RED, s);
+        if (rotary != null) rotary.style(RED, TEXT, BG, s);
         updateClock();
         refreshStates();
         updateStatusIcons();
@@ -2204,7 +2204,9 @@ public class Main extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setBaselineAligned(true);
-        timeTv = tv("", 30, TEXT, true);
+        // sat je po sredini reda sa ikonama desno (y = 30), sa istim razmakom gore i dole i kad je slovo veće
+        timeTv = tv("", 24, TEXT, true);
+        final float topY = Math.max(6, 30 - 24 * FONT * 0.57f);
         dateTv = tv("", 14, MUTED, false);
         dateTv.setPadding((int) (12 * s), 0, 0, 0);
         row.addView(timeTv);
@@ -2249,7 +2251,7 @@ public class Main extends Activity {
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openNavMenu(); } });
         topNavPill = pill;
         row.addView(pill, plp);
-        placeWrap(board, row, ox + 24, 10);
+        placeWrap(board, row, ox + 24, topY);
 
         LinearLayout right = new LinearLayout(this);
         right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -2306,7 +2308,7 @@ public class Main extends Activity {
         // #81 (shaharyarz): la fecha y la velocidad van alineadas por la base del texto de la hora; el clima y el saludo
         // iban centrados en su caja y quedaban ~6 px más altos. Se bajan a la misma línea (con la métrica real de la
         // fuente, así cuadra también con los textos más grandes). Wi-Fi, Bluetooth y el engranaje no se mueven.
-        float leftBase = 10 * s - timeTv.getPaint().getFontMetrics().ascent;
+        float leftBase = topY * s - timeTv.getPaint().getFontMetrics().ascent;
         alignToBase(weatherBox, weatherTv, 20 * s, 14 * s, 32 * s, leftBase);
         alignToBase(greetTv, greetTv, 0, 14 * s, 32 * s, leftBase);
         if (noDock) {
@@ -14253,7 +14255,16 @@ public class Main extends Activity {
         }
         String d = I18n.sdf(ckClock || mgClock || arClock || (vertical && !(premium && !mapOnly)) || (obdShortDate && obdBarOn()) ? "EEE d MMM" : I18n.datePattern()).format(now);
         txt(dateTv, d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
-        txt(greetTv, greetingText());
+        txt(greetTv, boldName(greetingText()));
+    }
+
+    /** Ime u pozdravu gore desno podebljano. */
+    private CharSequence boldName(String t) {
+        String n = prefs.getString("user_name", "").trim();
+        if (n.length() == 0 || !t.endsWith(n)) return t;
+        android.text.SpannableString b = new android.text.SpannableString(t);
+        b.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), t.length() - n.length(), t.length(), 0);
+        return b;
     }
 
     /** «Buenos días/Buenas tardes/Buenas noches, <nombre>» en el idioma del launcher (inicio y bienvenida). */
