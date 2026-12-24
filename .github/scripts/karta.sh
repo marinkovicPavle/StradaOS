@@ -34,7 +34,7 @@ if [ $T = posle ]; then
   for n in 2-dodir 3-dodir 4-dodir; do adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; shot $n-poruka; drzi 6 $LA $LO 12 25; shot $n; pref; done
 fi
 go rumbo:0 4; drzi 10 $LA $LO 12 25; shot 5-sever; drzi 8 45.2530 19.8400 30 90; shot 6-sever-55
-go estilo-mapa:1,1 5; drzi 6 $LA $LO 12 25; shot 7-cist; go estilo-mapa:0,0 5
+go estilo-mapa:1:1 5; drzi 6 $LA $LO 12 25; shot 7-cist; go estilo-mapa:0:0 5
 say "== bez interneta"
 drzi 14 45.2480 19.8300 50 90; shot 8-nivo16-sa-netom
 adb shell svc wifi disable; adb shell svc data disable; sleep 3
