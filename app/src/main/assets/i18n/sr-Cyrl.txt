@@ -2092,6 +2092,7 @@ Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas 
 Quitar	Уклони
 Ver más	Види још
 Vista del mapa	Приказ мапе
+Según tu dirección, vista 3D	У смеру вожње, 3D приказ
 3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: мапа се нагне и видиш више пута испред (најбоље уз „У смеру вожње"). Ако екран ради споро, врати на 2D
 Nombre de la calle	Назив улице
 Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Испод кола, као у Waze-у. Уз офлајн мапу узима се из .map фајла, иначе се пита преко интернета

@@ -156,7 +156,7 @@ public class Main extends Activity {
     private NowPlaying nowPlaying;
     private Boolean playingState;
     private TextView sourceTv, timePosTv, mapTagTv, cpSubTv;
-    private View mapTagBox, navSearchBtn, navHud, navLaneBox, topNavPill;
+    private View mapTagBox, navSearchBtn, navHud, navLaneBox, topNavPill, followBtn;
     private Nav.ManeuverView navTurnIc, topNavIc;
     private Nav.LaneStripView navLaneView;
     private TextView navDistTv, navStepTv, navEtaTv, speedSignTv, camBadgeTv, topNavDistTv;
@@ -211,6 +211,7 @@ public class Main extends Activity {
         Mirage.init(this, prefs);
         Trial.refresh(this, false);              // 2.51: interruptor de la prueba de temas (prueba.json)
         if (Trial.theme(this) != null) h.postDelayed(trialTick, 15000);
+        Follow.init(prefs);   // mapa u smeru vožnje dok se ne izabere drugačije, i poslednji poznati smer kola
         LiveMapView.headingUp = prefs.getBoolean("map_heading", false);
         LiveMapView.carLow = prefs.getInt("map_car_pos", 0) == 1;
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
@@ -3778,6 +3779,18 @@ public class Main extends Activity {
         if (premium && Prem.mirage()) { tag.setVisibility(View.GONE); ((LinearLayout.LayoutParams) goBtn.getLayoutParams()).leftMargin = 0; }
         placeWrap(card, topRow, premium && Prem.mirage() ? 10 : 16, premium && Prem.mirage() ? 10 : 16);
         }
+        followBtn = null;   // dugme za način praćenja: ispod natpisa OSM-a, gore desno (teme sa svojim dugmićima na mapi ga nemaju)
+        if (!premium && liveMap != null) {
+            final Follow.Button fb = new Follow.Button(this, s);
+            fb.setContentDescription(I18n.t("El mapa apunta"));
+            fb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                String name = Follow.next(prefs);
+                fb.invalidate();
+                if (liveMap != null) { liveMap.follow(); liveMap.refreshAutoZoom(); liveMap.invalidate(); }
+                toast(name);
+            }});
+            followBtn = liveMap.compass = fb;
+        }
 
         LinearLayout hud = new LinearLayout(this);
         hud.setOrientation(LinearLayout.HORIZONTAL);
@@ -3894,7 +3907,12 @@ public class Main extends Activity {
         // 2.50 r3: lo que flota sobre el mapa (botón del navegador, mini velocímetro, «Mapa en vivo» / «Ir a…»): los
         // globitos de las calles que cruzan no se ponen encima (ahora bajan hasta el panel plegado, donde está el botón)
         // (en Faro, Carbono, Cards y Cockpit mapTagBox es una capa del tamaño del mapa: van sus hijos, con setFloatingGroup)
-        if (liveMap != null) liveMap.setFloating(navBtn, gaugeView, faroT ? null : mapTagBox, navHud);
+        if (followBtn != null) {
+            float fy = Math.max(22, ctlTopEdge + 4);
+            place(card, followBtn, mapW - 12 - 48, fy, 48, 48);
+            ctlTopEdge = fy + 48;
+        }
+        if (liveMap != null) liveMap.setFloating(navBtn, gaugeView, faroT ? null : mapTagBox, navHud, followBtn);
         // 2.35: los botones de «Explorar» (a la derecha) quedan entre lo de arriba y lo de abajo de este tema
         if (liveMap != null && !faroT) {
             float cb = Math.min(hasPanel ? panelY - 28 : mapH, ctlBottomEdge);
@@ -4287,10 +4305,18 @@ public class Main extends Activity {
     /** Guarda la última ubicación buena del GPS (cada 2 min como mucho) para cuando la pantalla arranque sin señal. */
     private void saveLoc(Location l) {
         long now = SystemClock.elapsedRealtime();
-        if (locSavedAt != 0 && now - locSavedAt < 120000) return;
+        // čim kola stanu, jednom odmah: posle gašenja i paljenja mapa kreće tačno odatle i okrenuta kao kola
+        boolean stop = locMoved && l.hasSpeed() && l.getSpeed() < 0.8f;
+        if (l.hasSpeed() && l.getSpeed() > 3f) locMoved = true;
+        if (!stop && locSavedAt != 0 && now - locSavedAt < 120000) return;
+        if (stop) locMoved = false;
         locSavedAt = now;
-        prefs.edit().putFloat("last_lat", (float) l.getLatitude()).putFloat("last_lon", (float) l.getLongitude()).apply();
+        SharedPreferences.Editor e = prefs.edit().putFloat("last_lat", (float) l.getLatitude()).putFloat("last_lon", (float) l.getLongitude());
+        if (!Float.isNaN(LiveMapView.keepBr)) e.putFloat("last_br", LiveMapView.keepBr);
+        e.apply();
     }
+
+    private boolean locMoved;   // vozilo se od poslednjeg čuvanja pri zaustavljanju
 
     private Location savedLoc() {
         if (prefs == null || !prefs.contains("last_lat")) return null;
@@ -4503,9 +4529,11 @@ public class Main extends Activity {
             paintLimitSign();   // 2.48: el límite de la vía también se ve sin ruta
             if (camBadgeTv != null) camBadgeTv.setVisibility(View.GONE);
             mapTagBox.setVisibility(View.VISIBLE);
+            if (followBtn != null) followBtn.setVisibility(View.VISIBLE);
             return;
         }
         mapTagBox.setVisibility(View.GONE);
+        if (followBtn != null) followBtn.setVisibility(View.GONE);   // tu je uputstvo rute; način se tada bira u meniju rute
         navHud.setVisibility(View.VISIBLE);
         if (navTurnIc != null) navTurnIc.setIcon(st != null ? st.icon : 0);
         if (navEtaTv != null) {
@@ -16868,6 +16896,7 @@ public class Main extends Activity {
     private int settingsPendingY = -1;   // posición por restaurar en una página que aún no se ha acomodado
 
     private void closeSettings() {
+        if (rotary != null) rotary.keepPlace(false);
         settingsCat = -1;
         styleTab = -1;
         styleFlip.clear();
@@ -16879,6 +16908,7 @@ public class Main extends Activity {
     }
 
     private void showSettings(int cat) {
+        if (rotary != null) rotary.keepPlace(cat != 0 && settingsView != null);
         float keep = s;
         s = uiS;
         try { showSettings0(cat); } finally { s = keep; }

@@ -159,6 +159,25 @@ final class Rotary {
         // ako je fokus ostao na nečemu što više ne može da se izabere (iza Podešavanja), pušta se
         View f = act.getCurrentFocus();
         if (f != null && !f.isFocusable() && f != root) { try { f.clearFocus(); } catch (Throwable ignored) { } }
+        restorePlace();
+    }
+
+    private int keep = -1;
+
+    /** Stranica Podešavanja se posle promene pravi iznova: izabrana ostaje ista stavka (po redu), a ne prva. */
+    void keepPlace(boolean yes) {
+        View f = act.getCurrentFocus();
+        if (!yes) keep = -1;
+        else if (f != null && !f.isInTouchMode()) { int i = order(scope.roots(), scope.home()).indexOf(f); if (i >= 0) keep = i; }
+    }
+
+    private void restorePlace() {
+        if (keep < 0) return;
+        List<View> all = order(scope.roots(), scope.home());
+        if (all.isEmpty()) return;
+        View t = all.get(Math.min(keep, all.size() - 1));
+        keep = -1;
+        t.requestFocusFromTouch();
     }
 
     /** Naučeni taster točkića. true = iskorišćen. */
