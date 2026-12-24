@@ -134,14 +134,19 @@ final class NoAsk {
     }
 
     /** Upisuje stanje samo ako se od poslednjeg upisa promenilo; čuva poslednjih 16. */
-    static synchronized void note(Context c, String when) {
+    static void note(Context c, String when) { note(c, when, false); }
+
+    /** Android je pitao: upisuje se svaki put, sa naslovom prozora, da se vidi koje je pitanje i ko je bio na spisku. */
+    static void noteAsked(Context c, CharSequence title) { note(c, "PITANJE „" + (title == null ? "" : title) + "“", true); }
+
+    private static synchronized void note(Context c, String when, boolean always) {
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
             String state = "otvara " + current(c) + " · launcheri " + candidates(c, 0);
             String log = p.getString(P_LOG, "");
             int nl = log.lastIndexOf('\n');
             String last = nl < 0 ? log : log.substring(nl + 1);
-            if (last.endsWith(state)) return;
+            if (!always && last.endsWith(state)) return;
             String line = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
                 + " · " + SystemClock.elapsedRealtime() / 1000 + " s od paljenja · " + when + " · " + state;
             String[] old = log.length() == 0 ? new String[0] : log.split("\n");

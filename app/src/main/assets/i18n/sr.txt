@@ -1920,6 +1920,8 @@ También es launcher: por él la pantalla sigue preguntando. Toca para desinstal
 Pantalla original del carro	Originalni ekran kola
 Guardado: Pantalla original del carro	Sačuvano: Originalni ekran kola
 La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar	Ekran stalno javlja istu vrednost, znači da je ne meri: prikazaće se samo ako počne da se menja
+Estado del launcher	Stanje launchera
+Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué	Koje launchere Android vidi i šta je pitao. Ako i dalje pita, slika ovoga pokazuje zašto
 Datos de la caja CAN	Podaci sa CAN kutije
 Actualizar	Osveži
 Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen	Brzina, gorivo, vrata… ono što auto šalje ekranu. Samo se čita

@@ -158,8 +158,12 @@ public class NotifArt extends AccessibilityService {
     private void onWindow(AccessibilityEvent e) {
         String pkg = String.valueOf(e.getPackageName());
         if (getPackageName().equals(pkg)) { factoryAllowed = false; return; }
-        boolean asks = "android".equals(pkg) && String.valueOf(e.getClassName()).endsWith(".ResolverActivity") && NoAsk.on(this)
-            && NoAsk.isQuestion(this, e.getText().isEmpty() ? null : e.getText().get(0));
+        boolean asks = "android".equals(pkg) && String.valueOf(e.getClassName()).endsWith(".ResolverActivity") && NoAsk.on(this);
+        if (asks) {
+            CharSequence title = e.getText().isEmpty() ? null : e.getText().get(0);
+            NoAsk.noteAsked(this, title);
+            asks = NoAsk.isQuestion(this, title);
+        }
         if (factoryAllowed && !asks || !asks && !homes.contains(pkg + "/" + e.getClassName()) || !guardOn(this)) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (now - guardAt < 1500) return;

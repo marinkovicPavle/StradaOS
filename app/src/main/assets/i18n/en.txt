@@ -2530,6 +2530,8 @@ También es launcher: por él la pantalla sigue preguntando. Toca para desinstal
 Pantalla original del carro	Original car screen
 Guardado: Pantalla original del carro	Saved: Original car screen
 La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar	The screen always reports the same value, so it isn't measuring it: it will only be shown if it starts changing
+Estado del launcher	Launcher status
+Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué	Which launchers Android sees and what it asked. If it keeps asking, a photo of this shows why
 Datos de la caja CAN	CAN box data
 Actualizar	Refresh
 Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen	Speed, fuel, doors… what your car sends to the screen. Read only

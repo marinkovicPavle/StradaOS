@@ -19126,6 +19126,9 @@ public class Main extends Activity {
                 }});
         if (noAsk) for (final String[] x : NoAsk.extra(this))
             row(hm, x[1], "También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo", x[0], new Runnable() { public void run() { uninstall(x[0]); } });
+        if (noAsk) row(hm, "Estado del launcher", "Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué", null, new Runnable() { public void run() {
+            new TB(Main.this, dlg()).diag().setTitle("Estado del launcher").setMessage(NoAsk.report(Main.this)).setPositiveButton("OK", null).show();
+        }});
         // 2.47 (Keishan_k, A18 con Android 13): desde Android 10, abrirse solo necesita «Mostrar sobre otras apps»
         final boolean needOverlay = !Canal.PLAY && SDK >= 29 && !Modern.canOverlay(this);
         toggle(hm, "Abrir StradaOS al encender", !Canal.PLAY && SDK >= 29
