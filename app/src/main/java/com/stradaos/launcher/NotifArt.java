@@ -127,6 +127,7 @@ public class NotifArt extends AccessibilityService {
                 pk.add("com.andrerinas.headunitrevived");
                 pk.add(getPackageName());
                 for (String h : homes) pk.add(h.substring(0, h.indexOf('/')));
+                if (NoAsk.on(this)) pk.add("android");   // Android-ovo pitanje koji launcher (ResolverActivity)
                 info.packageNames = pk.toArray(new String[0]);
                 info.notificationTimeout = 0;   // bez čekanja od 200 ms: fabrički meni se vidi kraće
             } else {
@@ -157,7 +158,9 @@ public class NotifArt extends AccessibilityService {
     private void onWindow(AccessibilityEvent e) {
         String pkg = String.valueOf(e.getPackageName());
         if (getPackageName().equals(pkg)) { factoryAllowed = false; return; }
-        if (factoryAllowed || !homes.contains(pkg + "/" + e.getClassName()) || !guardOn(this)) return;
+        boolean asks = "android".equals(pkg) && String.valueOf(e.getClassName()).endsWith(".ResolverActivity") && NoAsk.on(this)
+            && NoAsk.isQuestion(this, e.getText().isEmpty() ? null : e.getText().get(0));
+        if (factoryAllowed && !asks || !asks && !homes.contains(pkg + "/" + e.getClassName()) || !guardOn(this)) return;
         long now = android.os.SystemClock.elapsedRealtime();
         if (now - guardAt < 1500) return;
         guardAt = now;

@@ -1913,8 +1913,16 @@ Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa
 Ver cómo	Vidi kako
 Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android pita jer postoje dva launchera, a ovaj ekran pri gašenju zaboravi „Uvek". Sa ovom opcijom StradaOS više nije jedan od njih, pa nema šta da se pita.\n\n• Pri paljenju se StradaOS sam otvara preko fabričkog menija (on može da se vidi nekoliko sekundi).\n• Kad dodirneš Home, vraćaš se u StradaOS. Za to Android traži da uključiš StradaOS Pristupačnost.\n\nFabrički meni se ne dira, a opciju možeš da isključiš na istom mestu.
 Esta pantalla no lo permite	Ovaj ekran to ne dozvoljava
-Hay otra versión de StradaOS	Postoji još jedna verzija StradaOS-a
-También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	Instaliran je i „{}" i dalje je launcher: dok je tu, ekran će i dalje pitati. Ako ga koristiš, prvo sačuvaj kopiju njegovih podešavanja, pa ga deinstaliraj.
+Hay otro launcher instalado	Instaliran je još jedan launcher
+Por él la pantalla sigue preguntando cuál usar. Si no lo usas, desinstálalo; si lo usas, guarda antes una copia de sus ajustes.	Zbog njega ekran i dalje pita koji da koristi. Ako ga ne koristiš, deinstaliraj ga; ako ga koristiš, prvo sačuvaj kopiju njegovih podešavanja.
+También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo	I ovo je launcher: zbog njega ekran i dalje pita. Dodirni da ga deinstaliraš
+★  Pantalla original del carro (su radio)	★  Originalni ekran kola (radio je na njemu)
+Pantalla original del carro	Originalni ekran kola
+Guardado: Pantalla original del carro	Sačuvano: Originalni ekran kola
+La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar	Ekran stalno javlja istu vrednost, znači da je ne meri: prikazaće se samo ako počne da se menja
+Datos de la caja CAN	Podaci sa CAN kutije
+Actualizar	Osveži
+Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen	Brzina, gorivo, vrata… ono što auto šalje ekranu. Samo se čita
 Listo: la pantalla ya no preguntará	Gotovo: ekran više neće pitati
 Consejo: usa una foto del carro de lado o de frente. Se usa tal cual, así que se ve mejor recortada (PNG sin fondo) o con un fondo liso.	Savet: koristi fotografiju kola sa strane ili spreda. Koristi se takva kakva je, pa najbolje izgleda isečena (PNG bez pozadine) ili na jednobojnoj pozadini.
 El refrigerante sube rápido: {}	Rashladna tečnost se brzo greje: {}

@@ -121,6 +121,32 @@ public class NowPlaying {
         if (NwdBt.check(ctx)) NwdBt.bind(ctx);
         active = this;
         if (FytBt.check(ctx)) FytBt.start(ctx, new FytBt.Listener() { public void onFytBt() { handleFytBt(); } });
+        // jedinice wwc2 (W204): pesma sa telefona iz fabričkog Bluetooth-a, vidi Wwc2Bt
+        if (Wwc2Bt.check(ctx)) Wwc2Bt.start(ctx, new Wwc2Bt.Listener() { public void onWwc2Bt() { handleWwc2Bt(); } });
+    }
+
+    private boolean wwc2Shown;
+
+    /** Pesma sa telefona na jedinici wwc2. Izvođač ume da bude prazan: "" briše prethodnog. */
+    private void handleWwc2Bt() {
+        Track t = new Track();
+        t.origin = "bt";
+        t.source = "Bluetooth";
+        if (!Wwc2Bt.hasSong()) {
+            if (!wwc2Shown) return;
+            wwc2Shown = false;
+            t.clear = true;
+            t.playing = false;
+        } else {
+            wwc2Shown = true;
+            t.title = Wwc2Bt.title;
+            t.artist = Wwc2Bt.artist == null ? "" : Wwc2Bt.artist;
+            t.album = Wwc2Bt.album;
+            t.playing = Wwc2Bt.playing();
+        }
+        btTitle = t.title;
+        btArtist = t.artist;
+        emit(t);
     }
 
     /** 2.49: el NowPlaying que está escuchando (para FytMusicService). */
@@ -197,6 +223,7 @@ public class NowPlaying {
     public void stop() {
         if (active == this) active = null;
         FytBt.stop();
+        Wwc2Bt.stop();
         ui.removeCallbacks(twAsk);
         ui.removeCallbacks(twPause);
         if (registered) { try { ctx.unregisterReceiver(receiver); } catch (Throwable ignored) { } registered = false; }

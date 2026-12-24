@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -557,6 +558,7 @@ public class Main extends Activity {
         }
         if (videoCard != null) videoCard.onResume();
         Wwc2.poll(prefs != null && prefs.getBoolean("wwc2_volt", false));
+        Wwc2Bt.refresh();
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
@@ -4855,6 +4857,7 @@ public class Main extends Activity {
             else if ("music".equals(id)) saved = prefs.getString("music_app", null);
             else return null;
             if (slot >= 0) {
+                if (slot == 0 && carRadio()) return null;
                 saved = prefs.getString(SLOTS[slot][0], null);
                 if (saved == null) {
                     ResolveInfo r = find(SLOTS[slot][2], SLOTS[slot][3]);
@@ -14726,6 +14729,7 @@ public class Main extends Activity {
         if (Tw.present && Tw.command(this, code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
         // 2.49 (#128, #127): pantallas FYT (com.syu.bt): por el módulo Bluetooth de com.syu.ms
         if (FytBt.present && FytBt.command(code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
+        if (Wwc2Bt.present && Wwc2Bt.command(code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
         // 2.55.1 (#157): pantallas con el Bluetooth NWD com.bt.bc03 + «Musica BT» com.nwd.bt.music y la canción de ese
         // Bluetooth: por su servicio (en las demás pantallas NwdBt devuelve false y todo sigue igual)
         if ("bt".equals(curOrigin) && NwdBt.command(this, code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
@@ -14789,6 +14793,9 @@ public class Main extends Activity {
         // Pantalla HCN con una canción local sonando (issue #5): el celular conectado por Bluetooth manda su canción
         // aunque esté en pausa; no reemplaza la del equipo. Al cambiar de fuente, el equipo borra el archivo y entra.
         if ("bt".equals(t.origin) && "hcn".equals(curOrigin) && Hcn.blocksBt()) return;
+        // wwc2: povezan telefon javlja svoju pesmu i dok stoji; ne sme da skloni ono što svira na jedinici (npr. AIMP)
+        if (Wwc2Bt.present && "bt".equals(t.origin) && !Boolean.TRUE.equals(t.playing) && curOrigin != null && !"bt".equals(curOrigin)
+                && Boolean.TRUE.equals(playingState)) return;
         boolean hasContent = t.title != null || t.artist != null;
         // Un aviso sin pista de otra fuente (p. ej. el sistema cuando entra la cámara de reversa)
         // no debe borrar ni pausar lo que muestra la fuente actual.
@@ -15105,6 +15112,7 @@ public class Main extends Activity {
                 + "\n\n" + Hcn.report()
                 + "\n" + Tw.report()
                 + "\n" + FytBt.report()
+                + "\n" + Wwc2Bt.report()
                 + (Fyt.detect(this) ? "\nMúsica USB FYT (com.syu.music): " + NowPlaying.fytMusicGot + " avisos" + (NowPlaying.fytMusicAt > 0 ? ", el último hace " + ((SystemClock.elapsedRealtime() - NowPlaying.fytMusicAt) / 1000) + " s: " + NowPlaying.fytMusicLast : "") : "")
                 + "\nBluetooth del sistema (AVRCP): " + (NowPlaying.avrcpAt == 0 ? "ningún aviso"
                     : NowPlaying.avrcpCount + " avisos, el último hace " + ((SystemClock.elapsedRealtime() - NowPlaying.avrcpAt) / 1000)
@@ -15638,6 +15646,7 @@ public class Main extends Activity {
 
     /** Qué app abre cada botón en esta pantalla: la elegida o la que StradaOS detectó. */
     private String shortcutLabel(String key) {
+        if ("radio".equals(key) && carRadio()) return (prefs.contains(key) ? "" : "Automático · ") + I18n.t("Pantalla original del carro");
         String c = prefs.getString(key, null);
         if (c != null) return labelOf(c);
         if ("btaudio".equals(key)) { ComponentName cn = btMusicApp(); return cn != null ? "Automático · " + labelOf(cn.flattenToString()) : "No encontrada"; }
@@ -16403,6 +16412,21 @@ public class Main extends Activity {
         updateCarData();
     }
 
+    /** Sirovi podaci sa CAN kutije, da se vidi šta od njih ovaj auto zaista šalje. */
+    private void showCanData() {
+        final Context c = getApplicationContext();
+        new Thread(new Runnable() { public void run() {
+            final String d = Wwc2.canData(c);   // odgovara druga aplikacija i ume da kasni
+            h.post(new Runnable() { public void run() {
+                if (isFinishing()) return;
+                new TB(Main.this, dlg()).diag().setTitle("Datos de la caja CAN").setMessage(d.length() > 0 ? d : I18n.t("Sin datos"))
+                    .setPositiveButton("OK", null)
+                    .setNeutralButton("Actualizar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface x, int w) { showCanData(); } })
+                    .show();
+            }});
+        }}, "wwc2-can").start();
+    }
+
     /** Datos del carro en la barra de arriba, a la izquierda de los íconos de Wi-Fi y Bluetooth. */
     private void addCarData(LinearLayout bar) {
         carDataTv = tv("", 15, TEXT, true);
@@ -16416,7 +16440,7 @@ public class Main extends Activity {
 
     /** all = true: todo lo que llegó, aunque no se muestre en el inicio (para Ajustes). */
     private String carDataText(boolean all) {
-        if (fyt == null) return Wwc2.voltDeci > 0 && (all || prefs.getBoolean("wwc2_volt", false))
+        if (fyt == null) return Wwc2.voltDeci > 0 && (all || Wwc2.voltReal && prefs.getBoolean("wwc2_volt", false))
             ? String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f) : "";
         StringBuilder b = new StringBuilder();
         if (fyt.hasVolt() && (all || prefs.getBoolean("fyt_volt", false)))
@@ -17593,7 +17617,8 @@ public class Main extends Activity {
                 applyThemeNow(); applyAccent(); rebuild(); showSettings(settingsCat);   // «Sistema» pasa a seguir (o no) las luces
             }});
         if (wwc) {
-            toggle(eq, "Tensión de la batería", "Medida por la pantalla; no necesita la caja CAN",
+            toggle(eq, "Tensión de la batería", Wwc2.voltReal || Wwc2.voltDeci < 0 ? "Medida por la pantalla; no necesita la caja CAN"
+                    : "La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar",
                 prefs.getBoolean("wwc2_volt", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("wwc2_volt", i == 1).apply();
                     Wwc2.poll(i == 1);
@@ -17607,6 +17632,8 @@ public class Main extends Activity {
                     Wwc2.refresh();
                     h.postDelayed(new Runnable() { public void run() { if (settingsView != null) showSettings(settingsCat); } }, 500);
                 }});
+            if (Wwc2.hasCar(this)) row(eq, "Datos de la caja CAN", "Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen", null,
+                new Runnable() { public void run() { showCanData(); } });
         }
         if (fytOn()) {
             toggle(eq, "Datos del carro", "Elige qué datos del carro se ven arriba, junto al Wi-Fi",
@@ -19097,6 +19124,8 @@ public class Main extends Activity {
                     NoAsk.set(Main.this, false);
                     showSettings(settingsCat);
                 }});
+        if (noAsk) for (final String[] x : NoAsk.extra(this))
+            row(hm, x[1], "También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo", x[0], new Runnable() { public void run() { uninstall(x[0]); } });
         // 2.47 (Keishan_k, A18 con Android 13): desde Android 10, abrirse solo necesita «Mostrar sobre otras apps»
         final boolean needOverlay = !Canal.PLAY && SDK >= 29 && !Modern.canOverlay(this);
         toggle(hm, "Abrir StradaOS al encender", !Canal.PLAY && SDK >= 29
@@ -19755,6 +19784,7 @@ public class Main extends Activity {
         if (welcome != null) { h.postDelayed(new Runnable() { public void run() { autoChecks(); } }, welcome.remaining() + 800); return; }
         if (!hasWindowFocus() || settingsView != null || drawer != null) return;
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
+        if (!homeAsked && NoAsk.on(this) && askExtraLauncher(null)) { homeAsked = true; return; }
         if (oilAlert()) return;
         if (maintAlert()) return;
         long now = System.currentTimeMillis();
@@ -20364,9 +20394,12 @@ public class Main extends Activity {
         h.postDelayed(new Runnable() { public void run() { finish(); } }, 800);
     }
 
-    private void uninstallSelf() {
+    private void uninstallSelf() { uninstall(getPackageName()); }
+
+    /** Otvara Android-ov prozor za deinstalaciju; potvrđuje korisnik. */
+    private void uninstall(String pkg) {
         try {
-            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable e) { toast("No se pudo abrir el ajuste"); }
     }
 
@@ -20421,15 +20454,32 @@ public class Main extends Activity {
             .setMessage("Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.")
             .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 if (!NoAsk.set(Main.this, true)) { toast("Esta pantalla no lo permite"); return; }
-                String other = NoAsk.otherStrada(Main.this);
-                if (other.length() == 0) { noAskNext(); return; }
-                new TB(Main.this, dlg()).setTitle("Hay otra versión de StradaOS")
-                    .setMessage("También está instalada «" + other + "» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.")
-                    .setPositiveButton("Entendido", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d2, int w2) { noAskNext(); } })
-                    .show();
+                if (!askExtraLauncher(new Runnable() { public void run() { noAskNext(); } })) noAskNext();
             }})
             .setNegativeButton("Cancelar", null)
             .show();
+    }
+
+    private static final String P_EXTRA = "noask_extra";   // za koje druge launchere je već odgovoreno „Ne sada"
+
+    /** „Bez pitanja" je uključeno, a instaliran je još neki launcher: zbog njega Android i dalje pita. false = nema ga. */
+    private boolean askExtraLauncher(final Runnable after) {
+        List<String[]> l = NoAsk.extra(this);
+        if (l.isEmpty()) return false;
+        final String pkg = l.get(0)[0];
+        if (after == null && pkg.equals(prefs.getString(P_EXTRA, null))) return false;
+        new TB(this, dlg()).setTitle("Hay otro launcher instalado")
+            .setMessage(I18n.t("Por él la pantalla sigue preguntando cuál usar. Si no lo usas, desinstálalo; si lo usas, guarda antes una copia de sus ajustes.") + "\n\n" + l.get(0)[1] + "\n" + pkg)
+            .setPositiveButton("Desinstalar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                uninstall(pkg);
+                if (after != null) after.run();
+            }})
+            .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                prefs.edit().putString(P_EXTRA, pkg).apply();
+                if (after != null) after.run();
+            }})
+            .show();
+        return true;
     }
 
     /** Posle uključivanja: dozvole bez kojih StradaOS ne može sam da se otvori. */
@@ -20479,6 +20529,7 @@ public class Main extends Activity {
 
     private void openSlot(int idx) {
         String key = SLOTS[idx][0];
+        if ("radio".equals(key) && carRadio()) { if (!Wwc2.goCar(this)) toast("No se pudo abrir"); return; }
         if (launchSaved(key)) return;
         if ("settings".equals(key)) {
             openSystemSettings();
@@ -20493,12 +20544,25 @@ public class Main extends Activity {
         }
     }
 
+    /**
+     * Dugme Radio otvara originalni ekran kola: izabrano je, ili ništa nije izabrano, a jedinica nema svoj radio (W204: radio
+     * je u fabričkom uređaju kola). Radio aplikacija koju je korisnik sam instalirao ne zamenjuje ga dok je ne izabere.
+     */
+    private boolean carRadio() {
+        String c = prefs.getString("radio", null);
+        if (c != null) return Wwc2.CAR.equals(c);
+        if (!Wwc2.hasCar(this)) return false;
+        ResolveInfo r = find(SLOTS[0][2], SLOTS[0][3]);
+        return r == null || (r.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+    }
+
     private void pickFor(final String key, String name) { pickFor(key, name, null); }
 
     private void pickFor(final String key, String name, final Runnable after) {
         List<String[]> extra = new ArrayList<String[]>();
         extra.add(new String[]{"auto", "↺  Automático (por defecto)", "restart_alt"});
         if ("nav_app".equals(key)) extra.add(new String[]{"internal", "★  En el mapa de StradaOS (integrada)", "navigation"});
+        if ("radio".equals(key) && Wwc2.hasCar(this)) extra.add(new String[]{Wwc2.CAR, "★  Pantalla original del carro (su radio)", "radio"});
         String[] pin = "nav_app".equals(key) ? NAV_PKGS : "music_app".equals(key) ? MUSIC_PKGS : null;
         pickApp("¿Qué app abre «" + name + "»?", extra, pin, true, new TargetCb() { public void on(String target) {
             if ("auto".equals(target)) {
@@ -20507,6 +20571,9 @@ public class Main extends Activity {
             } else if ("internal".equals(target)) {
                 prefs.edit().putString(key, "internal").apply();
                 toast("Guardado: Navegación en el mapa");
+            } else if (Wwc2.CAR.equals(target)) {
+                prefs.edit().putString(key, target).apply();
+                toast("Guardado: Pantalla original del carro");
             } else {
                 String c = target.substring(4);
                 prefs.edit().putString(key, c).apply();

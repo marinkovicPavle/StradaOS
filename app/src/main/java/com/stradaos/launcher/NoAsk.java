@@ -5,8 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Resources;
 import android.os.SystemClock;
 
 import java.text.SimpleDateFormat;
@@ -75,18 +77,36 @@ final class NoAsk {
         } catch (Throwable ignored) { }
     }
 
-    /** Druge StradaOS verzije (redovna i probna mogu da stoje zajedno) koje su i dalje launcher: zbog njih bi pitanje ostalo. */
-    static String otherStrada(Context c) {
-        StringBuilder b = new StringBuilder();
+    /**
+     * Instalirani launcheri koji nisu fabrički (npr. redovna verzija StradaOS-a pored probne): dok ih ima, ostaju bar dva
+     * launchera i Android i dalje pita. {paket, naziv}
+     */
+    static List<String[]> extra(Context c) {
+        List<String[]> out = new ArrayList<String[]>();
         try {
             PackageManager pm = c.getPackageManager();
             for (ResolveInfo r : pm.queryIntentActivities(home(), 0)) {
                 String p = r.activityInfo.packageName;
-                if (!p.startsWith("com.stradaos.") || p.equals(c.getPackageName())) continue;
-                b.append(b.length() > 0 ? ", " : "").append(r.loadLabel(pm));
+                if (p.equals(c.getPackageName()) || (r.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0) continue;
+                out.add(new String[]{p, String.valueOf(r.loadLabel(pm))});
             }
         } catch (Throwable ignored) { }
-        return b.toString();
+        return out;
+    }
+
+    /** Naslov Android-ovog pitanja „koji launcher": da se ne zameni sa pitanjem za neku drugu radnju. */
+    static boolean isQuestion(Context c, CharSequence title) {
+        String t = title == null ? "" : title.toString().trim();
+        if (t.length() == 0) return current(c).contains("ResolverActivity");
+        for (String n : new String[]{"whichHomeApplication", "whichHomeApplicationNamed"}) {
+            try {
+                int id = Resources.getSystem().getIdentifier(n, "string", "android");
+                String s = id == 0 ? "" : Resources.getSystem().getString(id);
+                int k = s.indexOf("%1$s");
+                if (k < 0 ? s.length() > 0 && t.equals(s) : t.startsWith(s.substring(0, k)) && t.endsWith(s.substring(k + 4))) return true;
+            } catch (Throwable ignored) { }
+        }
+        return false;
     }
 
     // ───── dnevnik launchera: jedini način da se na ekranu bez adb-a vidi šta Android-u obriše izbor „Uvek" ─────

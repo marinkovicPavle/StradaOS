@@ -20,11 +20,13 @@ import android.provider.Settings;
  * <ul>
  * <li><b>Kontakt:</b> {@code com.android.wwc2.wakeup} i {@code com.android.wwc2.main.wakeup} kad se upali,
  *     {@code com.android.wwc2.sleep} kad se ugasi, i isto to kao „true"/„false" u {@code acc_status}.</li>
- * <li><b>Napon:</b> {@code cur_voltage}, u 0,1 V, meri ga jedinica na svom napajanju.</li>
+ * <li><b>Napon:</b> {@code cur_voltage}, u 0,1 V. Neke jedinice ga ne mere i stalno vraćaju isti broj (W204: 12,0 V),
+ *     pa se prikazuje tek kad se bar jednom promeni.</li>
  * </ul>
  * Vrednosti se čitaju neobično, kao tip adrese: {@code getType(content://com.wwc2.main.provider.logic/<naziv>)}.
  *
  * Nazivi su iz javnog koda jedne wwc2 aplikacije (github.com/Vampaire27/NetworksService2, 2020); kod nije preuzet.
+ * Prelazak na originalni ekran kola i podaci sa CAN kutije su iz fabričke aplikacije com.wwc2.canmcusdk (2.133).
  * Ako ih neka jedinica nema, ništa se ne menja: Podešavanja → Tvoje vozilo → Jedinica tada piše da nema podataka.
  */
 final class Wwc2 {
@@ -54,6 +56,9 @@ final class Wwc2 {
     static volatile int acc = -1;
     /** Napon u 0,1 V ili -1. */
     static volatile int voltDeci = -1;
+    /** Napon se bar jednom promenio, znači da ga jedinica zaista meri. */
+    static volatile boolean voltReal;
+    private static final String P_VOLT = "wwc2_volt_first", P_VOLT_REAL = "wwc2_volt_real";
 
     private static Context app;
     private static Handler bg;
@@ -73,6 +78,7 @@ final class Wwc2 {
     static synchronized void start(Context c) {
         if (app != null || !detect(c)) return;
         app = c.getApplicationContext();
+        voltReal = app.getSharedPreferences("launcher", 0).getBoolean(P_VOLT_REAL, false);
         HandlerThread t = new HandlerThread("wwc2");   // odgovor daje proces proizvođača i ume da kasni: ne na glavnoj niti
         t.start();
         bg = new Handler(t.getLooper());
@@ -131,6 +137,12 @@ final class Wwc2 {
         if (vd < 60 || vd > 200) vd = -1;   // 6–20 V; van toga podatak nije ispravan
         boolean ch = vd != voltDeci;
         voltDeci = vd;
+        if (ch && vd > 0 && !voltReal) {
+            SharedPreferences p = app.getSharedPreferences("launcher", 0);
+            int first = p.getInt(P_VOLT, -1);   // u podešavanjima: na stajanju je napon drugačiji nego dok motor radi
+            if (first < 0) p.edit().putInt(P_VOLT, vd).apply();
+            else if (first != vd) { voltReal = true; p.edit().putBoolean(P_VOLT_REAL, true).apply(); }
+        }
         if ("true".equals(a) || "false".equals(a)) ignition(app, "true".equals(a), ACC);
         if (ch) tell(false);
     }
@@ -157,6 +169,35 @@ final class Wwc2 {
         if (ch) tell(false);
     }
 
+    // ───── originalni ekran kola i podaci sa CAN kutije (com.wwc2.canmcusdk) ─────
+
+    /** Oznaka u podešavanjima dugmeta: umesto aplikacije otvara originalni ekran kola. */
+    static final String CAR = "wwc2:car";
+    private static final String CAN_PKG = "com.wwc2.canmcusdk", A_CAR = "wwc2.com.wangyong.car";
+    private static final Uri CAN = Uri.parse("content://com.wwc2.canmcusdk.CanbusProvider");
+
+    static boolean hasCar(Context c) {
+        try { c.getPackageManager().getPackageInfo(CAN_PKG, 0); return detect(c); } catch (Throwable e) { return false; }
+    }
+
+    /** Prebacuje sliku na originalni sistem kola (radio, telefon, podešavanja vozila), istim signalom kao fabrički sistem. */
+    static boolean goCar(Context c) {
+        try { c.sendBroadcast(new Intent(A_CAR)); return true; } catch (Throwable e) { return false; }
+    }
+
+    /** Šta CAN kutija trenutno šalje (brzina, obrtaji, gorivo, vrata…), naziv = vrednost; samo čita. Prazno = ništa. */
+    static String canData(Context c) {
+        StringBuilder b = new StringBuilder();
+        for (String m : new String[]{"car_info", "air_info"}) {
+            try {
+                android.os.Bundle x = c.getContentResolver().call(CAN, m, null, null);
+                if (x == null) continue;
+                for (String k : new java.util.TreeSet<String>(x.keySet())) b.append(b.length() > 0 ? "\n" : "").append(k).append(" = ").append(x.get(k));
+            } catch (Throwable e) { b.append(b.length() > 0 ? "\n" : "").append(m).append(": ").append(e); }
+        }
+        return b.toString();
+    }
+
     /** Za dijagnostiku: sirove vrednosti, da se vidi koje od ovih naziva jedinica zaista ima. */
     static String report(Context c) {
         if (!detect(c)) return "wwc2: nije ta jedinica";
@@ -166,6 +207,8 @@ final class Wwc2 {
             try { v = c.getContentResolver().getType(uri(k)); } catch (Throwable e) { v = String.valueOf(e); }
             b.append("\n  ").append(k).append(" = ").append(v);
         }
+        b.append("\n  napon se menja: ").append(voltReal ? "da" : "ne");
+        if (hasCar(c)) b.append("\n  CAN kutija:\n    ").append(canData(c).replace("\n", "\n    "));
         return b.toString();
     }
 

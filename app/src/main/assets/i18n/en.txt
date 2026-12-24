@@ -2523,8 +2523,16 @@ Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa
 Ver cómo	See how
 Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android asks because there are two launchers, and this screen forgets “Always” when it turns off. With this, StradaOS stops being one of them, so there is nothing left to ask.\n\n• At startup, StradaOS opens by itself on top of the factory menu (which may show for a few seconds).\n• When you tap Home, you come back to StradaOS. For that, Android asks you to turn on StradaOS Accessibility.\n\nThe factory menu isn't touched and you can undo this right here.
 Esta pantalla no lo permite	This screen doesn't allow it
-Hay otra versión de StradaOS	There's another version of StradaOS
-También está instalada «{}» y sigue siendo launcher: mientras esté, la pantalla seguirá preguntando. Guarda antes una copia de tus ajustes si la usas, y desinstálala.	“{}” is also installed and is still a launcher: while it's there, the screen will keep asking. If you use it, save a backup of its settings first, then uninstall it.
+Hay otro launcher instalado	Another launcher is installed
+Por él la pantalla sigue preguntando cuál usar. Si no lo usas, desinstálalo; si lo usas, guarda antes una copia de sus ajustes.	Because of it the screen keeps asking which one to use. If you don't use it, uninstall it; if you do, back up its settings first.
+También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo	It's a launcher too: because of it the screen keeps asking. Tap to uninstall it
+★  Pantalla original del carro (su radio)	★  Original car screen (its radio)
+Pantalla original del carro	Original car screen
+Guardado: Pantalla original del carro	Saved: Original car screen
+La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar	The screen always reports the same value, so it isn't measuring it: it will only be shown if it starts changing
+Datos de la caja CAN	CAN box data
+Actualizar	Refresh
+Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen	Speed, fuel, doors… what your car sends to the screen. Read only
 Listo: la pantalla ya no preguntará	Done: the screen won't ask anymore
 Apagar pantalla	Screen off
 Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	It goes black and the music keeps playing. Touch it to turn it back on. It can also be a bar button: hold the button and pick the function
