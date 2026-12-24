@@ -425,6 +425,7 @@ public class LiveMapView extends View {
     public LiveMapView(Context c, float scale, float radiusPx) {
         super(c);
         s = scale;
+        unit = scale >= 0.7f && scale < 1f ? 256 : 256 * scale;
         ROAD_BELOW = 27 * s;
         ROAD_PH = 28 * s;
         radius = radiusPx;
@@ -570,6 +571,11 @@ public class LiveMapView extends View {
         return roadTxt.measureText(n) + 24 * s;
     }
 
+    /**
+     * Strana pločice na ekranu (px). Original je crta kao 256 * s, pa se na ekranima malo manjim od osnovnog (1280x480: s = 0,8)
+     * slika od 256 px skupljala na 205 i nazivi ulica su bili mutni. Tu ide piksel na piksel: oštro, i mapa za četvrtinu krupnija.
+     */
+    private final float unit;
     private final float ROAD_BELOW, ROAD_PH;   // separación carro → píldora y alto de la píldora (px)
 
     private void drawRoadName(Canvas c, float x, float y, float w, float h) {
@@ -921,6 +927,10 @@ public class LiveMapView extends View {
     }
 
     private static final float STILL_KMH = 3, STILL_M = 3;
+    /** Poslednji poznati smer kola (stepeni; NaN ako ga još nije bilo). Main ga čuva i preko gašenja. */
+    static float keepBr = Float.NaN;
+    /** Dugme koje bira kako mapa prati kola: pokazuje gde je sever (može da ga nema). */
+    Follow.Button compass;
 
     /** Manje od STILL_M metara od mesta na kom je strelica (ili ka kom klizi). */
     private boolean near(double la, double lo) {
@@ -944,7 +954,9 @@ public class LiveMapView extends View {
         }
         tLat = la;
         tLon = lo;
-        if (!Float.isNaN(br)) tBr = br;
+        // dok auto stoji GPS nema smer: nova mapa (promena teme, povratak iz podešavanja, paljenje) kreće od poslednjeg poznatog
+        if (!Float.isNaN(br)) keepBr = tBr = br;
+        else if (Float.isNaN(tBr)) tBr = keepBr;
         if (snap) {
             dLat = aLat = la; dLon = aLon = lo; dBr = aBr = tBr;
             aDur = 1;
@@ -980,8 +992,10 @@ public class LiveMapView extends View {
         else if (speedZoom == 0 && compact()) {
             // 2.49 (Andrés, Picanto): en un recuadro de mapa pequeño o en 3D, alejar a 15 deja las calles ilegibles; aquí
             // solo se aleja un nivel y desde 80 km/h (vuelve bajo 75)
-            near = kmh > 80 ? 16 : 17;
-            far = kmh > 75 ? 16 : 17;
+            // piksel na piksel je mapa za četvrtinu krupnija, pa se udaljava ranije da se vidi isto toliko puta ispred
+            int k = unit > 256 * s ? 50 : 80;
+            near = kmh > k ? 16 : 17;
+            far = kmh > k - 5 ? 16 : 17;
         } else {
             near = kmh > 70 ? 15 : kmh > 35 ? 16 : 17;   // lo más cerca que puede estar a esta velocidad
             far = kmh > 65 ? 15 : kmh > 30 ? 16 : 17;    // lo más lejos (con el margen); entre los dos, se queda
@@ -1155,7 +1169,7 @@ public class LiveMapView extends View {
         double ox = eX - wx(dLon), oy = eY - wy(dLat);
         ox -= Math.floor(ox + 0.5);   // por el camino corto (el mundo da la vuelta)
         int z0 = zoom;
-        double px = Math.hypot(ox, oy) * 256 * s * (1 << z0);   // a cuántos px del centro estaba el carro
+        double px = Math.hypot(ox, oy) * unit * (1 << z0);   // a cuántos px del centro estaba el carro
         autoZoom();
         if (px > 2 * Math.max(getWidth(), getHeight()) || Math.abs(zoom - z0) > 5) return;   // lejos: de golpe
         long now = SystemClock.uptimeMillis();
@@ -1279,6 +1293,48 @@ public class LiveMapView extends View {
         ui.removeCallbacks(returnCheck);
     }
 
+    // ── bez interneta: nivo koji je sačuvan ──
+    // U vožnji se skida nivo 16, a kad kola stanu mapa priđe na 17. Bez interneta tog nivoa nema, pa se 16 razvlačio duplo i sve
+    // je bilo mutno. Tada se bira nivo koji je sačuvan: malo dalje ili bliže, ali oštro. Čim se internet vrati, opet prilazi.
+    private static final int SAVED_MS = 4000;
+    private static final int[] SAVED_TRY = {0, -1, 1, -2, 2, -3};   // redom, od željenog nivoa
+    private int savWant = -1, savTx, savTy, savLv;
+    private long savAt;
+
+    /** Najbliži nivo do «want» čije su pločice oko kola sačuvane (najviše tri dalje; ako nema nijednog, ostaje «want»). */
+    private int savedLevel(int want, float w, float h, long now) {
+        double x = wx(dLon), y = wy(dLat);
+        if (Double.isNaN(x) || fileCovers()) return want;
+        int tx = (int) (x * (1 << want)), ty = (int) (y * (1 << want));
+        if (want == savWant && tx == savTx && ty == savTy && now - savAt < SAVED_MS) return savLv;
+        savWant = want; savTx = tx; savTy = ty; savAt = now; savLv = want;
+        for (int i0 = 0; i0 < SAVED_TRY.length; i0++) {
+            int z = want + SAVED_TRY[i0];
+            if (z < 10 || z > 18) continue;
+            double n = 1 << z, hx = w / 2f / unit, hy = h / 2f / unit;
+            int cx = (int) (x * n), cy = (int) (y * n), have = 0;
+            if (!saved(z, cx, cy)) continue;
+            for (int i = 0; i < 4; i++)
+                if (saved(z, (int) (x * n + (i % 2 == 0 ? -hx : hx)), (int) (y * n + (i < 2 ? -hy : hy)))) have++;
+            if (have >= 2) { savLv = z; break; }
+        }
+        // željeni nivo se i dalje traži (najviše jednom u 15 s, kao svaka neuspela pločica): tako se vidi da se internet vratio
+        if (savLv != want) get(want, tx, ty, L_BASE, true);
+        return savLv;
+    }
+
+    private boolean fileCovers() {
+        OfflineMap f = netFirst() ? null : fileMap;
+        return f != null && f.contains(dLat, dLon);
+    }
+
+    private boolean saved(int z, int x, int y) {
+        if (mem.get(key(L_BASE, provider, z, x, y)) != null) return true;
+        for (int q = 1; q < URLS.length; q++) if (tileFile(q, 0, z, x, y).exists()) return true;
+        if (provider == 0) return tileFile(0, 0, z, x, y).exists();   // sopstveni izvor
+        return false;
+    }
+
     private int maxZoom() {
         OfflineMap fm = netFirst() ? null : fileMap;
         if (fm != null && (exploring ? fm.contains(lat(eY), lon(eX)) : !Double.isNaN(dLat) && fm.contains(dLat, dLon))) return 18;
@@ -1295,7 +1351,7 @@ public class LiveMapView extends View {
 
     /** Mueve el centro explorado (px de pantalla, en el sentido contrario al dedo). */
     private void pan(float dx, float dy) {
-        double k = 256 * s * (double) (1 << zoom) * pinch;
+        double k = unit * (double) (1 << zoom) * pinch;
         eX += dx / k; eY += dy / k;
         eX -= Math.floor(eX);
         eY = Math.max(0, Math.min(1, eY));
@@ -1307,7 +1363,7 @@ public class LiveMapView extends View {
         int nz = Math.max(MINZ, Math.min(maxZoom(), zoom + dz));
         if (nz == zoom) return;
         float cx = midX(getWidth()), cy = getHeight() / 2f;
-        double k0 = 256 * s * (double) (1 << zoom), k1 = 256 * s * (double) (1 << nz);
+        double k0 = unit * (double) (1 << zoom), k1 = unit * (double) (1 << nz);
         double wxp = eX + (px - cx) / k0, wyp = eY + (py - cy) / k0;
         eX = wxp - (px - cx) / k1; eY = wyp - (py - cy) / k1;
         eX -= Math.floor(eX);
@@ -1487,6 +1543,10 @@ public class LiveMapView extends View {
         if (ex || !Double.isNaN(dLat)) {
             OfflineMap fm = netFirst() ? null : fileMap;   // 2.49: con el interruptor y con internet, el mapa de internet
             int mz = maxZoom();
+            if (!ex && !userZoom && !backing && netOffline) {
+                int sv = Math.min(mz, savedLevel(autoLevel(lastKmh), w, h, now));
+                if (sv != zoom || zooming) { zoom = sv; zFrom = zv = sv; lastLv = fadeLv = -1; zooming = false; }
+            }
             if (zoom > mz) {
                 zoom = mz;
                 zFrom = zv = Math.min(zv, zoom);   // sigue desde lo que se ve, sin pasar del máximo de la fuente
@@ -1518,7 +1578,7 @@ public class LiveMapView extends View {
                 double latR = Math.toRadians(dLat);
                 fy = ((1.0 - Math.log(Math.tan(latR) + 1.0 / Math.cos(latR)) / Math.PI) / 2.0 + backY * bk) * n;
             }
-            float ts = 256 * s * (float) Math.pow(2, zv - lv);   // tamaño de tesela en pantalla
+            float ts = unit * (float) Math.pow(2, zv - lv);   // tamaño de tesela en pantalla
             boolean rot = !ex && headingUp && !Float.isNaN(dBr);   // explorando: norte arriba
             float mapBr = rot ? dBr + backBr * bk : 0;             // al volver al carro, el giro también se desliza
             float hb = h - padB;   // Cristal en vertical: el panel tapa la parte de abajo
@@ -1600,6 +1660,10 @@ public class LiveMapView extends View {
             }
             boolean anyFile = false;
             int tiles = 0;
+            // mapa koja se ne okreće: pločice na cele piksele i tačno svoje veličine, bez ublažavanja (pikseli ostaju oštri)
+            final boolean even = !rot && !tilted && !(ex && pinch != 1f) && ts == Math.rint(ts);
+            final int side = (int) ts;
+            final int evenX = even ? Math.round(cx + (float) ((tx0 - fx) * ts)) : 0, evenY = even ? Math.round(cy + (float) ((ty0 - fy) * ts)) : 0;
             String trTpl = trafficTpl();
             int trPv = trTpl != null ? trafficEpochPv() : 0;
             for (int tx = tx0; tx <= tx1; tx++) {
@@ -1608,7 +1672,10 @@ public class LiveMapView extends View {
                     int wx = ((tx % n) + n) % n;
                     float left = cx + (float) ((tx - fx) * ts), top = cy + (float) ((ty - fy) * ts);
                     if (tilted && !inQuad(left + ts / 2f, top + ts / 2f, ts * 0.71f)) continue;   // fuera de lo que se ve
-                    dst.set(Math.round(left), Math.round(top), Math.round(left + ts) + 1, Math.round(top + ts) + 1);
+                    if (even) {
+                        int ix = evenX + (tx - tx0) * side, iy = evenY + (ty - ty0) * side;
+                        dst.set(ix, iy, ix + side, iy + side);
+                    } else dst.set(Math.round(left), Math.round(top), Math.round(left + ts) + 1, Math.round(top + ts) + 1);
                     tiles++;
                     // explorando lejos (zoom < 9) el archivo no se dibuja: serían teselas enormes y lentas
                     boolean fromFile = fm != null && (!ex || lv >= 9) && fm.coversFast(lv, wx, ty);
@@ -1650,6 +1717,7 @@ public class LiveMapView extends View {
                 if (t >= 1f) fadeLv = -1;
                 else { drawOld(c, fm, fx, fy, lv, cx, cy, w, h, rot || tilted, 1f - t); fading = true; }
             }
+            if (compass != null && !snapping) compass.north(-mapBr);
             drawRoute(c, fx, fy, cx, cy, ts, n);
             if (!Double.isNaN(pinLat)) drawPin(c, mapX(pinLon, fx, cx, ts, n), mapY(pinLat, fy, cy, ts, n), mapBr);
             // volviendo al carro: la flecha en su sitio del mapa, dentro del giro (apunta según el rumbo)
@@ -1782,7 +1850,7 @@ public class LiveMapView extends View {
     /** Fin del cambio de zoom: las teselas del nivel fadeLv (las que se veían) encima, con opacidad a. Solo de memoria. */
     private void drawOld(Canvas c, OfflineMap fm, double fx, double fy, int lv, float cx, float cy, float w, float h, boolean rot, float a) {
         double m = Math.pow(2, fadeLv - lv), gx = fx * m, gy = fy * m;   // posición en teselas de ese nivel
-        float ts = (float) (256 * s / m);
+        float ts = (float) (unit / m);
         int n = 1 << fadeLv;
         int[] r = range(gx, gy, ts, cx, cy, w, h, rot);
         Paint p = toned ? tileTone : tile;
@@ -1833,12 +1901,12 @@ public class LiveMapView extends View {
     private void prefetch(OfflineMap fm, double fx, double fy, int lv, float cx, float cy, float w, float h, boolean rot) {
         double m = Math.pow(2, zoom - lv), gx = fx * m, gy = fy * m;   // posición en teselas del nivel nuevo
         int n = 1 << zoom;
-        int[] r = range(gx, gy, 256 * s, cx, cy, w, h, rot);
+        int[] r = range(gx, gy, unit, cx, cy, w, h, rot);
         for (int tx = r[0]; tx <= r[1]; tx++) {
             for (int ty = r[2]; ty <= r[3]; ty++) {
                 if (ty < 0 || ty >= n) continue;
                 if (viewTilt) {
-                    float ts1 = 256 * s;
+                    float ts1 = unit;
                     if (!inQuad(cx + (float) ((tx - gx) * ts1) + ts1 / 2f, cy + (float) ((ty - gy) * ts1) + ts1 / 2f, ts1 * 0.71f)) continue;
                 }
                 int wx = ((tx % n) + n) % n;

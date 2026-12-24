@@ -3,7 +3,6 @@ package com.stradaos.launcher;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.KeyEvent;
 import android.view.View;
@@ -12,6 +11,8 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
+import android.widget.HorizontalScrollView;
+import android.widget.ScrollView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,7 +35,7 @@ import java.util.WeakHashMap;
  * ide redom čitanja (red po red, sleva nadesno, a unutar kartice njenim redom), nezavisno od geometrije kao kod
  * Android strelica. Strelice koje nisu naučene rade kao i ranije.
  *
- * Okvir u boji akcenta crta se iznad svega (ViewOverlay, Android 4.3+) oko izabranog dugmeta.
+ * Izgled izabranog dugmeta je u {@link FocusRing}.
  */
 final class Rotary {
     static final String P_NEXT = "rot_next", P_PREV = "rot_prev", P_OK = "rot_ok";
@@ -101,17 +102,13 @@ final class Rotary {
     private final Activity act;
     private final ViewGroup root;
     private final Scope scope;
-    private final GradientDrawable ring = new GradientDrawable();
-    private final Rect last = new Rect(), tmp = new Rect();
-    private final int[] loc = new int[2];
-    private float s = 1f;
-    private boolean overlayOn;
+    private final FocusRing ring;
 
     Rotary(Activity a, ViewGroup root, Scope scope) {
         this.act = a;
         this.root = root;
         this.scope = scope;
-        ring.setColor(0);
+        ring = new FocusRing((ViewGroup) a.getWindow().getDecorView());
         ViewTreeObserver vto = root.getViewTreeObserver();
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             public void onGlobalLayout() { try { apply(); } catch (Throwable ignored) { } }
@@ -121,11 +118,7 @@ final class Rotary {
         });
     }
 
-    void style(int color, float scale) {
-        s = scale > 0 ? scale : 1f;
-        ring.setStroke(Math.max(2, (int) (3 * s)), color);
-        last.set(-1, -1, -1, -1);   // ni prazan ni pravi okvir: sledeći crtež ga sigurno postavlja iznova
-    }
+    void style(int color, int text, int background, float scale) { ring.style(color, text, background, scale); }
 
     /** Ko može da dobije fokus: računa se posle svake promene rasporeda (jeftino je, nekoliko desetina view-ova). */
     void apply() {
@@ -166,6 +159,25 @@ final class Rotary {
         // ako je fokus ostao na nečemu što više ne može da se izabere (iza Podešavanja), pušta se
         View f = act.getCurrentFocus();
         if (f != null && !f.isFocusable() && f != root) { try { f.clearFocus(); } catch (Throwable ignored) { } }
+        restorePlace();
+    }
+
+    private int keep = -1;
+
+    /** Stranica Podešavanja se posle promene pravi iznova: izabrana ostaje ista stavka (po redu), a ne prva. */
+    void keepPlace(boolean yes) {
+        View f = act.getCurrentFocus();
+        if (!yes) keep = -1;
+        else if (f != null && !f.isInTouchMode()) { int i = order(scope.roots(), scope.home()).indexOf(f); if (i >= 0) keep = i; }
+    }
+
+    private void restorePlace() {
+        if (keep < 0) return;
+        List<View> all = order(scope.roots(), scope.home());
+        if (all.isEmpty()) return;
+        View t = all.get(Math.min(keep, all.size() - 1));
+        keep = -1;
+        t.requestFocusFromTouch();
     }
 
     /** Naučeni taster točkića. true = iskorišćen. */
@@ -201,6 +213,8 @@ final class Rotary {
         // unutar liste ili mreže (fioka aplikacija, liste u prozorima) ide se element po element
         AbsListView lv = listOf(focus);
         if (lv != null && lv.getCount() > 0) {
+            // prozor otvoren prstom je u režimu dodira: lista tada ne prihvata izbor, pa bi prvo okretanje stajalo u mestu
+            if (lv.isInTouchMode()) lv.requestFocusFromTouch();
             int pos = lv.getSelectedItemPosition() + dir;
             if (lv.getSelectedItemPosition() == AdapterView.INVALID_POSITION) pos = dir > 0 ? 0 : lv.getCount() - 1;
             if (pos >= 0 && pos < lv.getCount()) { lv.setSelection(pos); return; }
@@ -218,7 +232,7 @@ final class Rotary {
         }
     }
 
-    private static AbsListView listOf(View f) {
+    static AbsListView listOf(View f) {
         for (View v = f; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null)
             if (v instanceof AbsListView) return (AbsListView) v;
         return null;
@@ -255,6 +269,7 @@ final class Rotary {
             for (int i = 0; i < g.getChildCount(); i++) {
                 Grp gr = new Grp();
                 focusables(g.getChildAt(i), gr.items);
+                for (int k = gr.items.size() - 1; k >= 0; k--) if (hidden(gr.items.get(k))) gr.items.remove(k);
                 if (gr.items.isEmpty()) continue;
                 gr.r = screenRect(g.getChildAt(i), new Rect());
                 gr.idx = i;
@@ -283,7 +298,9 @@ final class Rotary {
 
     private static void focusables(View v, List<View> out) {
         if (v.getVisibility() != View.VISIBLE) return;
-        if (v.isFocusable() && v.isEnabled() && v.getWidth() > 0 && v.getHeight() > 0 && v.isShown()) {
+        int at = out.size();
+        boolean can = v.isFocusable() && v.isEnabled() && v.getWidth() > 0 && v.getHeight() > 0 && v.isShown();
+        if (can) {
             out.add(v);
             if (v instanceof AdapterView) return;
         }
@@ -291,38 +308,25 @@ final class Rotary {
             ViewGroup g = (ViewGroup) v;
             if (g.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS) return;
             for (int i = 0; i < g.getChildCount(); i++) focusables(g.getChildAt(i), out);
+            // i sam ScrollView prima fokus: ako u njemu ima šta da se izabere, on nije korak za sebe
+            if (can && (v instanceof ScrollView || v instanceof HorizontalScrollView) && out.size() > at + 1) out.remove(at);
         }
+    }
+
+    /** Sklonjeno iza ivice svoje kartice (Android Auto i CarPlay kad su sakriveni strelicom): točkić ga preskače. */
+    private static boolean hidden(View v) {
+        Rect r = new Rect();
+        return !v.getGlobalVisibleRect(r) || r.width() * r.height() * 2 < v.getWidth() * v.getHeight();
     }
 
     // ───────────────────────── okvir ─────────────────────────
 
     private void moveRing() {
-        if (Build.VERSION.SDK_INT < 18) return;
         View decor = act.getWindow().getDecorView();
         View f = act.getCurrentFocus();
-        View show = f;
-        AbsListView lv = listOf(f);
-        if (lv != null && lv.getSelectedView() != null) show = lv.getSelectedView();
-        boolean on = used && show != null && !show.isInTouchMode() && show != root && show != decor && show.isShown()
-            && show.getWidth() > 0 && show.getWidth() < decor.getWidth() * 0.9f;
-        if (on) {
-            show.getLocationInWindow(loc);
-            int pad = (int) (4 * s);
-            tmp.set(loc[0] - pad, loc[1] - pad, loc[0] + show.getWidth() + pad, loc[1] + show.getHeight() + pad);
-        } else tmp.setEmpty();
-        if (tmp.equals(last)) return;
-        last.set(tmp);
-        // Skida se i ponovo dodaje: tako se briše i sa starog mesta. Sama promena granica je ostavljala stari okvir preko
-        // Podešavanja kad ništa nije izabrano, jer se tada osvežavao samo prazan pravougaonik.
-        android.view.ViewGroupOverlay ov = ((ViewGroup) decor).getOverlay();
-        if (overlayOn) { ov.remove(ring); overlayOn = false; }
-        if (!on) return;
-        int w = tmp.width(), hh = tmp.height();
-        // okrugla dugmad: okrugao okvir; ostalo: blago zaobljeni uglovi
-        ring.setCornerRadius(Math.abs(w - hh) < Math.min(w, hh) * 0.15f ? Math.min(w, hh) / 2f : 16 * s);
-        ring.setBounds(tmp);
-        ov.add(ring);
-        overlayOn = true;
+        View show = f == root ? null : FocusRing.selected(f, decor);
+        if (show != null && show.getWidth() > decor.getWidth() * 0.9f) show = null;
+        ring.track(show);
     }
 
     // ───────────────────────── pomoćne ─────────────────────────
@@ -355,7 +359,7 @@ final class Rotary {
         return out;
     }
 
-    private static void noHighlight(View v) {
+    static void noHighlight(View v) {
         // sivo isticanje iz Androida 8+ dodaje se na naš okvir i jedva se vidi: gasi se
         if (Build.VERSION.SDK_INT >= 26) { try { v.setDefaultFocusHighlightEnabled(false); } catch (Throwable ignored) { } }
     }

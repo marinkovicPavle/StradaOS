@@ -204,7 +204,7 @@ final class Cristal {
      * cambia según dónde está la pieza (al mover el panel, el brillo corre por el borde). La sombra se dibuja por fuera:
      * su contenedor no recorta a sus hijos.
      */
-    static class Glass extends FrameLayout {
+    static class Glass extends FrameLayout implements FocusRing.Shaped {
         final float s, radius;
         final boolean light;
         private final Stage stage;
@@ -246,6 +246,7 @@ final class Cristal {
         void setVeil(int v) { if (v != veil) { veil = v; invalidate(); } }
 
         private float rad() { return Math.min(radius, Math.min(getWidth(), getHeight()) / 2f); }
+        @Override public float focusShape(RectF box) { return rad(); }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
@@ -376,7 +377,7 @@ final class Cristal {
     }
 
     /** Vidrio chico dentro del panel (botones, casillas): un velo claro con su borde de luz, sin desenfocar otra vez. */
-    static final class Pane extends Drawable {
+    static final class Pane extends Drawable implements FocusRing.Shaped {
         private final float radius, s;
         private final int fill;
         private final boolean light;
@@ -392,6 +393,8 @@ final class Cristal {
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(Math.max(1f, s));
         }
+
+        @Override public float focusShape(RectF box) { return Math.min(radius, Math.min(box.width(), box.height()) / 2f); }
 
         static Pane soft(float s, float radiusDp, boolean light) { return new Pane(s, radiusDp, light ? 0x66FFFFFF : 0x1FFFFFFF, light); }
 
@@ -437,6 +440,8 @@ final class Cristal {
             edge.setStrokeWidth(Math.max(1f, s));
             edge.setColor(0x40FFFFFF);
         }
+
+        @Override public float focusShape(RectF box) { return Math.min(radius, Math.min(box.width(), box.height()) / 2f); }
 
         void onArt(Runnable r) { onArt = r; }
         Bitmap shown() { return art != null && !art.isRecycled() ? art : null; }
