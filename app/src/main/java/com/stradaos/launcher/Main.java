@@ -218,6 +218,7 @@ public class Main extends Activity {
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (getPackageName().endsWith(".debug") && getIntent() != null && "saltar".equals(getIntent().getStringExtra("prueba")))
             prefs.edit().putBoolean("setup_done", true).apply();
+        NoAsk.heal(this);   // pre svega što pita ko je launcher
         migrateOrSetup();
         NoAsk.note(this, "StradaOS otvoren");
         if (Canal.PLAY) Pay.init(this, new Runnable() { public void run() { playOwnedChanged(); } });
@@ -557,7 +558,7 @@ public class Main extends Activity {
             if (winShown && SDK < 29 && SystemClock.elapsedRealtime() - winTouchAt > 1200) { h.removeCallbacks(winClosed); h.postDelayed(winClosed, 900); }
         }
         if (videoCard != null) videoCard.onResume();
-        Wwc2.poll(prefs != null && prefs.getBoolean("wwc2_volt", false));
+        pollWwc2();
         Wwc2Bt.refresh();
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
@@ -16412,6 +16413,11 @@ public class Main extends Activity {
         updateCarData();
     }
 
+    /** Napon ili temperatura sa jedinice čitaju se samo dok se nešto od toga prikazuje. */
+    private void pollWwc2() {
+        Wwc2.poll(prefs != null && (prefs.getBoolean("wwc2_volt", false) || prefs.getBoolean("wwc2_temp", true) && Wwc2.hasCar(this)));
+    }
+
     /** Sirovi podaci sa CAN kutije, da se vidi šta od njih ovaj auto zaista šalje. */
     private void showCanData() {
         final Context c = getApplicationContext();
@@ -16440,15 +16446,23 @@ public class Main extends Activity {
 
     /** all = true: todo lo que llegó, aunque no se muestre en el inicio (para Ajustes). */
     private String carDataText(boolean all) {
-        if (fyt == null) return Wwc2.voltDeci > 0 && (all || Wwc2.voltReal && prefs.getBoolean("wwc2_volt", false))
-            ? String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f) : "";
         StringBuilder b = new StringBuilder();
+        boolean f = "F".equals(prefs.getString("temp_unit", "C"));
+        if (fyt == null) {
+            if (Wwc2.voltDeci > 0 && (all || Wwc2.voltReal && prefs.getBoolean("wwc2_volt", false)))
+                b.append(String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f));
+            if (Wwc2.tempDeci != Wwc2.NO_TEMP && (all || prefs.getBoolean("wwc2_temp", true))) {
+                float c = Wwc2.tempDeci / 10f;   // sa pola stepena, kao na instrument tabli
+                b.append(b.length() > 0 ? "  ·  " : "").append(f ? Math.round(c * 9f / 5f + 32) + " °F"
+                    : String.format(java.util.Locale.getDefault(), "%.1f °C", c));
+            }
+            return b.toString();
+        }
         if (fyt.hasVolt() && (all || prefs.getBoolean("fyt_volt", false)))
             b.append(String.format(java.util.Locale.getDefault(), "%.1f V", fyt.voltDeci / 10f));
         if (fyt.hasTemp() && (all || prefs.getBoolean("fyt_temp", false))) {
             if (b.length() > 0) b.append("  ·  ");
             float c = fyt.tempDeci / 10f;
-            boolean f = "F".equals(prefs.getString("temp_unit", "C"));
             b.append(Math.round(f ? c * 9f / 5f + 32 : c)).append(f ? " °F" : " °C");
         }
         return b.toString();
@@ -17621,10 +17635,16 @@ public class Main extends Activity {
                     : "La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar",
                 prefs.getBoolean("wwc2_volt", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("wwc2_volt", i == 1).apply();
-                    Wwc2.poll(i == 1);
+                    pollWwc2();
                     updateCarData(); showSettings(settingsCat);
                 }});
-            String volt = Wwc2.voltDeci > 0 ? String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f) : "";
+            if (Wwc2.hasCar(this)) toggle(eq, "Temperatura exterior", "Del sensor del carro; necesita la caja CAN",
+                prefs.getBoolean("wwc2_temp", true), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("wwc2_temp", i == 1).apply();
+                    pollWwc2();
+                    updateCarData(); showSettings(settingsCat);
+                }});
+            String volt = carDataText(true);
             String acc = Wwc2.acc < 0 ? "" : I18n.t("Contacto:") + " " + I18n.t(Wwc2.acc == 1 ? "encendido" : "apagado");
             row(eq, "Lectura actual", "Lo que informa el sistema de fábrica de la pantalla",
                 volt.length() + acc.length() == 0 ? I18n.t("Sin datos") : acc + (volt.length() > 0 && acc.length() > 0 ? " · " : "") + volt,
@@ -19126,7 +19146,8 @@ public class Main extends Activity {
                 }});
         if (noAsk) for (final String[] x : NoAsk.extra(this))
             row(hm, x[1], "También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo", x[0], new Runnable() { public void run() { uninstall(x[0]); } });
-        if (noAsk) row(hm, "Estado del launcher", "Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué", null, new Runnable() { public void run() {
+        // i dok je opcija ugašena: tada se baš ovde vidi da li ju je ugasila jedinica
+        if (!Canal.PLAY && (noAsk || !otherHomes().isEmpty())) row(hm, "Estado del launcher", "Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué", null, new Runnable() { public void run() {
             new TB(Main.this, dlg()).diag().setTitle("Estado del launcher").setMessage(NoAsk.report(Main.this)).setPositiveButton("OK", null).show();
         }});
         // 2.47 (Keishan_k, A18 con Android 13): desde Android 10, abrirse solo necesita «Mostrar sobre otras apps»

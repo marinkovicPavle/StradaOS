@@ -41,6 +41,7 @@ public class BootReceiver extends BroadcastReceiver {
         // vreme od paljenja, ne sat: mnoge jedinice nemaju bateriju za sat i pale se u 1970.
         if (last >= 0 && last <= up && up - last < DEBOUNCE_MS) return;
         p.edit().putLong(P_UP, up).putString(P_ACTION, action).putLong(P_AT, System.currentTimeMillis()).remove(P_OK).apply();
+        NoAsk.heal(app);
         NoAsk.note(app, action.substring(action.lastIndexOf('.') + 1));
         if (!p.getBoolean("boot_open", false)) return;
         final PendingResult pending = from != null ? from.goAsync() : null;

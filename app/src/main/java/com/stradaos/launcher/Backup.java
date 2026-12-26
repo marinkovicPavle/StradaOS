@@ -37,7 +37,7 @@ public class Backup {
 
     /** Datos que no se copian ni se restauran: son de este equipo o de este momento (descargas, cachés, pruebas). */
     static final String[] SKIP = {"map_dl_", "map_file", "map_provider", "upd_last", "sim_screen", "city_key", "city_name",
-        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo"};
+        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo", "home_log"};
 
     static boolean skip(String k) {
         for (String p : SKIP) if (k.startsWith(p)) return true;
@@ -353,6 +353,7 @@ public class Backup {
         if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo";
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
+            boolean noAsk = NoAsk.wanted(c);
             SharedPreferences.Editor e = p.edit();
             // se quita lo actual (menos lo propio de este equipo) y se pone lo de la copia
             for (String k : p.getAll().keySet()) if (!skip(k)) e.remove(k);
@@ -387,6 +388,7 @@ public class Backup {
                 while (ik.hasNext()) { String n = ik.next(); icons.put(n, Base64.decode(ic.getString(n), Base64.DEFAULT)); }
             }
             if (!e.commit()) return "No se pudo guardar la configuración";
+            NoAsk.restored(c, noAsk);
             if (data != null && data.length > 0) {
                 FileOutputStream os = new FileOutputStream(new File(c.getFilesDir(), CarPhoto.FILE));
                 try { os.write(data); } finally { os.close(); }

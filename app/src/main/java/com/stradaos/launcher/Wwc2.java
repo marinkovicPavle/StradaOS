@@ -58,6 +58,9 @@ final class Wwc2 {
     static volatile int voltDeci = -1;
     /** Napon se bar jednom promenio, znači da ga jedinica zaista meri. */
     static volatile boolean voltReal;
+    /** Spoljna temperatura sa CAN kutije u 0,1 °C; NO_TEMP dok je kutija ne pošalje. */
+    static final int NO_TEMP = Integer.MIN_VALUE;
+    static volatile int tempDeci = NO_TEMP;
     private static final String P_VOLT = "wwc2_volt_first", P_VOLT_REAL = "wwc2_volt_real";
 
     private static Context app;
@@ -105,7 +108,7 @@ final class Wwc2 {
         ignition(c, !A_SLEEP.equals(action), action);
     }
 
-    /** Dok se StradaOS vidi, napon se čita na 10 s (ne zna se da li ga svaka jedinica sama javlja). */
+    /** Dok se StradaOS vidi, napon i temperatura se čitaju na 10 s (ne zna se da li ih svaka jedinica sama javlja). */
     static void poll(boolean on) {
         final Handler b = bg;
         if (b == null || polling == on) return;
@@ -143,6 +146,9 @@ final class Wwc2 {
             if (first < 0) p.edit().putInt(P_VOLT, vd).apply();
             else if (first != vd) { voltReal = true; p.edit().putBoolean(P_VOLT_REAL, true).apply(); }
         }
+        int td = readTemp();
+        ch |= td != tempDeci;
+        tempDeci = td;
         if ("true".equals(a) || "false".equals(a)) ignition(app, "true".equals(a), ACC);
         if (ch) tell(false);
     }
@@ -183,6 +189,22 @@ final class Wwc2 {
     /** Prebacuje sliku na originalni sistem kola (radio, telefon, podešavanja vozila), istim signalom kao fabrički sistem. */
     static boolean goCar(Context c) {
         try { c.sendBroadcast(new Intent(A_CAR)); return true; } catch (Throwable e) { return false; }
+    }
+
+    /**
+     * Fabrički servis upisuje vrednost tek kad se promeni od početne nule, pa bez ključa temperatura nije poznata.
+     * Jedinica (AIR_TEMPERATURE_UNIT) je 1 za Farenhajt; tada je i broj u Farenhajtima.
+     */
+    private static int readTemp() {
+        if (!hasCar(app)) return NO_TEMP;
+        try {
+            android.os.Bundle x = app.getContentResolver().call(CAN, "air_info", null, null);
+            Object v = x == null ? null : x.get("OUT_CAR_TEMPERATURE"), u = x == null ? null : x.get("AIR_TEMPERATURE_UNIT");
+            if (!(v instanceof Number)) return NO_TEMP;
+            float t = ((Number) v).floatValue();
+            if (u instanceof Number && ((Number) u).intValue() == 1) t = (t - 32) * 5f / 9f;
+            return t < -50 || t > 63 ? NO_TEMP : Math.round(t * 10);   // 63,5 je najveći broj koji kutija ume da pošalje: nema senzora
+        } catch (Throwable e) { return NO_TEMP; }
     }
 
     /** Šta CAN kutija trenutno šalje (brzina, obrtaji, gorivo, vrata…), naziv = vrednost; samo čita. Prazno = ništa. */

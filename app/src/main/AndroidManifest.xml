@@ -58,9 +58,11 @@
                 <data android:scheme="stradaos" android:host="probar"/>
             </intent-filter>
         </activity>
-        <!-- HOME je odvojen od Main da bi mogao da se ugasi: „Bez pitanja koji launcher" (NoAsk.java) -->
+        <!-- HOME je odvojen od Main da bi mogao da se ugasi: „Bez pitanja koji launcher" (NoAsk.java). Ovde je ugašen, a
+             uključuje ga NoAsk.heal: ako jedinica pri paljenju zaboravi stanje komponenti, StradaOS tako ne postaje
+             ponovo drugi launcher i Android nema šta da pita -->
         <activity-alias android:name="com.stradaos.launcher.Home" android:targetActivity="com.stradaos.launcher.Main"
-            android:exported="true" android:label="${appLabel}">
+            android:enabled="false" android:exported="true" android:label="${appLabel}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.HOME"/>

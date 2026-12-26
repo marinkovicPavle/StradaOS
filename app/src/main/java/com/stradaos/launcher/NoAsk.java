@@ -25,12 +25,17 @@ import java.util.Locale;
  * Firmver nekih jedinica to izazove pri svakom paljenju, a obična aplikacija izbor ne može sama da vrati. Zato se ovde
  * uklanja razlog za pitanje: StradaOS ugasi svoj HOME (alias `Home` u manifestu), ostane samo fabrički launcher, pa
  * Android nema šta da pita. StradaOS se onda otvara preko njega: BootReceiver pri paljenju, NotifArt na tasteru Početak.
- * Fabrički launcher se ne menja; opcija se gasi istim prekidačem. Stanje je sama komponenta, ne podešavanje.
+ * Fabrički launcher se ne menja; opcija se gasi istim prekidačem.
+ *
+ * Android stanje komponente čuva u istoj datoteci kao „Uvek", pa se može izgubiti zajedno sa njim (ili posle ponovne
+ * instalacije i vraćanja kopije podešavanja). Zato je izbor zapisan i u podešavanjima ({@link #wanted}), a {@link #heal}
+ * pri svakom pokretanju vraća stanje na izabrano.
  */
 final class NoAsk {
     private NoAsk() { }
 
     private static final String ALIAS = "com.stradaos.launcher.Home";
+    /** P_BOOT i P_GUARD pamte kako je bilo pre uključivanja; dok P_BOOT postoji, opcija je izabrana. */
     private static final String P_BOOT = "noask_boot", P_GUARD = "noask_guard", P_LOG = "home_log";
     /** Izbor „Uvek" je bar jednom važio: ako posle ne važi, Android ga je zaboravio. */
     static final String P_WAS = "home_was";
@@ -39,32 +44,73 @@ final class NoAsk {
 
     private static Intent home() { return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME); }
 
-    /** true dok StradaOS nije među launcherima. */
+    /** true dok StradaOS nije među launcherima (u manifestu je alias ugašen, pa to važi i za neodređeno stanje). */
     static boolean on(Context c) {
         try {
-            return c.getPackageManager().getComponentEnabledSetting(alias(c)) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            return c.getPackageManager().getComponentEnabledSetting(alias(c)) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
         } catch (Throwable e) { return false; }
+    }
+
+    /** Opcija je izabrana, bez obzira na to da li je jedinica sačuvala stanje. */
+    static boolean wanted(Context c) { return c.getSharedPreferences("launcher", 0).contains(P_BOOT); }
+
+    private static void state(Context c, boolean home) {
+        c.getPackageManager().setComponentEnabledSetting(alias(c), home ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+            : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+    }
+
+    private static void forgetAlways(Context c) {
+        try { c.getPackageManager().clearPackagePreferredActivities(c.getPackageName()); } catch (Throwable ignored) { }
+    }
+
+    /**
+     * Prvo što radi svako pokretanje (Main, NotifArt, BootReceiver): stanje aliasa vraća na ono što je izabrano. Bez
+     * drugog launchera StradaOS uvek ostaje na spisku, da ekran ne bi ostao bez početnog.
+     */
+    static synchronized void heal(Context c) {
+        try {
+            int st = c.getPackageManager().getComponentEnabledSetting(alias(c));
+            if (st == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return;
+            if (!wanted(c) || NotifArt.otherHomes(c).isEmpty()) {
+                if (st == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT) state(c, true);
+                return;
+            }
+            note(c, "izgubljeno stanje opcije", true);
+            forgetAlways(c);
+            state(c, false);
+            note(c, "opcija vraćena");
+        } catch (Throwable e) { Guard.log("NoAsk: " + e); }
+    }
+
+    /** Posle vraćanja kopije podešavanja: opcija ostaje ako je bila uključena ovde ili u kopiji. */
+    static void restored(Context c, boolean was) {
+        if (was && !wanted(c)) remember(c);
+        heal(c);
+        NotifArt.refresh();
+    }
+
+    /** Upis je odmah na disku (commit): jedinica ume da ostane bez struje čim se ugasi kontakt. */
+    private static void remember(Context c) {
+        SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        SharedPreferences.Editor e = p.edit();
+        if (!p.contains(P_BOOT)) e.putBoolean(P_BOOT, p.getBoolean("boot_open", false)).putBoolean(P_GUARD, p.getBoolean("home_guard", false));
+        e.putBoolean("boot_open", true).putBoolean("home_guard", true).commit();
     }
 
     /** Sa ili bez StradaOS-a među launcherima. Pri gašenju opcije vraća „otvori pri paljenju" i „vrati se" kako su bili. */
     static boolean set(Context c, boolean on) {
-        if (on == on(c)) return true;
-        SharedPreferences p = c.getSharedPreferences("launcher", 0);
-        PackageManager pm = c.getPackageManager();
+        if (on == on(c) && on == wanted(c)) return true;
         try {
-            if (on) { try { pm.clearPackagePreferredActivities(c.getPackageName()); } catch (Throwable ignored) { } }
-            pm.setComponentEnabledSetting(alias(c), on ? PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                : PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
+            if (on) forgetAlways(c);
+            state(c, !on);
         } catch (Throwable e) { return false; }
-        SharedPreferences.Editor e = p.edit();
-        if (on) {
-            e.putBoolean(P_BOOT, p.getBoolean("boot_open", false)).putBoolean(P_GUARD, p.getBoolean("home_guard", false))
-                .putBoolean("boot_open", true).putBoolean("home_guard", true);
-        } else {
-            e.putBoolean("boot_open", p.getBoolean(P_BOOT, false)).putBoolean("home_guard", p.getBoolean(P_GUARD, false))
-                .remove(P_BOOT).remove(P_GUARD).remove(P_WAS);
+        if (on) remember(c);
+        else {
+            SharedPreferences p = c.getSharedPreferences("launcher", 0);
+            SharedPreferences.Editor e = p.edit();
+            if (p.contains(P_BOOT)) e.putBoolean("boot_open", p.getBoolean(P_BOOT, false)).putBoolean("home_guard", p.getBoolean(P_GUARD, false));
+            e.remove(P_BOOT).remove(P_GUARD).remove(P_WAS).commit();
         }
-        e.apply();
         NotifArt.refresh();
         note(c, on ? "StradaOS nije launcher" : "StradaOS je launcher");
         return true;
@@ -72,9 +118,7 @@ final class NoAsk {
 
     /** Alias se gasi i pri „Isključi StradaOS" (Main je tada ugašen, a launcher koji ne radi ne sme da ostane na spisku). */
     static void disableAlias(Context c) {
-        try {
-            c.getPackageManager().setComponentEnabledSetting(alias(c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-        } catch (Throwable ignored) { }
+        try { state(c, false); } catch (Throwable ignored) { }
     }
 
     /**
@@ -159,6 +203,12 @@ final class NoAsk {
     /** Za dijagnostiku: svi launcheri (i ugašeni), zapamćeni izbori „Uvek" i dnevnik promena. */
     static String report(Context c) {
         StringBuilder b = new StringBuilder("Launcheri\n");
+        SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        int st = -1;
+        try { st = c.getPackageManager().getComponentEnabledSetting(alias(c)); } catch (Throwable ignored) { }
+        b.append("  bez pitanja: ").append(on(c) ? "uključeno" : "isključeno").append(" · izabrano: ").append(wanted(c) ? "da" : "ne").append(" · stanje ").append(st).append('\n');
+        b.append("  pristupačnost: ").append(NotifArt.running ? "radi" : "NE RADI").append(" · otvori pri paljenju: ").append(p.getBoolean("boot_open", false) ? "da" : "ne")
+            .append(" · vrati se na Početak: ").append(p.getBoolean("home_guard", false) ? "da" : "ne").append('\n');
         b.append("  otvara se: ").append(current(c)).append(on(c) ? " · StradaOS namerno nije launcher" : "").append('\n');
         b.append("  uključeni: ").append(candidates(c, 0)).append('\n');
         b.append("  svi, i ugašeni: ").append(candidates(c, PackageManager.GET_DISABLED_COMPONENTS)).append('\n');
@@ -169,8 +219,12 @@ final class NoAsk {
             for (int i = 0; i < f.size() && i < a.size(); i++)
                 if (f.get(i).hasCategory(Intent.CATEGORY_HOME)) b.append("  „Uvek“: ").append(a.get(i).flattenToShortString()).append('\n');
         } catch (Throwable e) { b.append("  „Uvek“: ").append(e).append('\n'); }
-        String log = c.getSharedPreferences("launcher", 0).getString(P_LOG, "");
-        if (log.length() > 0) b.append("  promene:\n    ").append(log.replace("\n", "\n    ")).append('\n');
+        String log = p.getString(P_LOG, "");
+        if (log.length() > 0) {
+            b.append("  promene, najnovije prvo:\n");   // na slici ekrana se vidi samo početak
+            String[] l = log.split("\n");
+            for (int i = l.length - 1; i >= 0; i--) b.append("    ").append(l[i]).append('\n');
+        }
         return b.toString();
     }
 }
