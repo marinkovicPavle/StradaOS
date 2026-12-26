@@ -2524,3 +2524,12 @@ Apagar pantalla	Ugasi ekran
 Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	Ekran je crn, a muzika svira dalje. Pali se dodirom. Može da bude i dugme u traci: drži dugme i izaberi funkciju
 Lo que informa el sistema de fábrica de la pantalla	Ono što javlja fabrički sistem jedinice
 Contacto:	Kontakt:
+Aviso pequeño de puertas	Malo obaveštenje o vratima
+En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Umesto fabričkog koje prekrije ceo ekran: malo pri vrhu, dok ne zatvoriš vrata
+Puerta delantera izquierda abierta	Otvorena prednja leva vrata
+Puerta delantera derecha abierta	Otvorena prednja desna vrata
+Puerta trasera izquierda abierta	Otvorena zadnja leva vrata
+Puerta trasera derecha abierta	Otvorena zadnja desna vrata
+Maletero abierto	Otvoren gepek
+Capó abierto	Otvorena hauba
+Hay varias puertas abiertas	Otvoreno je više vrata

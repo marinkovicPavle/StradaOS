@@ -67,6 +67,7 @@ public class NotifArt extends AccessibilityService {
         NoAsk.heal(this);   // pre otvaranja: jedinica je možda pri paljenju zaboravila da StradaOS nije launcher
         applyGuard();
         Wwc2.start(this);   // ovaj servis drži proces živim i kad je preko StradaOS-a otvorena druga aplikacija
+        Doors.refresh(this);   // Wwc2 je možda već pokrenuo Main, a obaveštenje o vratima crta tek ovaj servis
         // Bez StradaOS-a među launcherima („Bez pitanja koji launcher"): Android pokreće ovaj servis pre nego što javi
         // kraj paljenja, pa se StradaOS otvara odmah, umesto da fabrički meni stoji dok ne stigne BOOT_COMPLETED.
         if (NoAsk.on(this) && guardOn(this) && listener == null && android.os.SystemClock.elapsedRealtime() < 180000) {
@@ -87,6 +88,8 @@ public class NotifArt extends AccessibilityService {
 
     // ───── 2.47: «Volver a StradaOS si aparece el menú de fábrica» (pantallas que no respetan el launcher elegido) ─────
     private static NotifArt self;
+    /** Servis dok je uključen, za prozor preko drugih aplikacija bez posebne dozvole (Doors). */
+    static android.accessibilityservice.AccessibilityService service() { return self; }
     /** true mientras el usuario abrió el launcher de fábrica desde StradaOS (Salir de StradaOS): no se le saca de ahí. */
     static volatile boolean factoryAllowed;
     static volatile long guardAt;
@@ -180,6 +183,7 @@ public class NotifArt extends AccessibilityService {
     public boolean onUnbind(android.content.Intent intent) {
         running = false;
         self = null;
+        Doors.refresh(this);
         return super.onUnbind(intent);
     }
 

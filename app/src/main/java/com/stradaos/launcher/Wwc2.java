@@ -34,6 +34,8 @@ final class Wwc2 {
 
     private static final String PKG = "com.wwc2.main", AUTH = "com.wwc2.main.provider.logic";
     private static final String ACC = "acc_status", VOLT = "cur_voltage";
+    /** „true" dok je na ekranu slika kamere za rikverc. */
+    static final String CAMERA = "camera_status";
     private static final String A_WAKE = "com.android.wwc2.wakeup", A_MAIN_WAKE = "com.android.wwc2.main.wakeup", A_SLEEP = "com.android.wwc2.sleep";
     private static final String P_OFF = "wwc2_off_up", P_OFF_BOOT = "wwc2_off_boot";
 
@@ -99,7 +101,11 @@ final class Wwc2 {
         for (String k : new String[]{ACC, VOLT})
             try { app.getContentResolver().registerContentObserver(uri(k), true, o); } catch (Throwable ignored) { }   // nema ga: ostaju signali
         bg.post(new Runnable() { public void run() { readAll(); } });
+        Doors.refresh(app);
     }
+
+    /** Nit na kojoj se čita iz fabričkih aplikacija; null dok {@link #start} nije prepoznao jedinicu. */
+    static Handler handler() { return bg; }
 
     static boolean isSignal(String action) { return A_WAKE.equals(action) || A_MAIN_WAKE.equals(action) || A_SLEEP.equals(action); }
 
@@ -127,10 +133,12 @@ final class Wwc2 {
         if (polling) bg.postDelayed(this, VOLT_EVERY_MS);
     }};
 
-    private static Uri uri(String key) { return Uri.parse("content://" + AUTH + "/" + key); }
+    static Uri uri(String key) { return Uri.parse("content://" + AUTH + "/" + key); }
 
-    private static String read(String key) {
-        try { return app.getContentResolver().getType(uri(key)); } catch (Throwable e) { return null; }
+    private static String read(String key) { return read(app, key); }
+
+    static String read(Context c, String key) {
+        try { return c.getContentResolver().getType(uri(key)); } catch (Throwable e) { return null; }
     }
 
     private static void readAll() {
@@ -180,7 +188,7 @@ final class Wwc2 {
     /** Oznaka u podešavanjima dugmeta: umesto aplikacije otvara originalni ekran kola. */
     static final String CAR = "wwc2:car";
     private static final String CAN_PKG = "com.wwc2.canmcusdk", A_CAR = "wwc2.com.wangyong.car";
-    private static final Uri CAN = Uri.parse("content://com.wwc2.canmcusdk.CanbusProvider");
+    static final Uri CAN = Uri.parse("content://com.wwc2.canmcusdk.CanbusProvider");
 
     static boolean hasCar(Context c) {
         try { c.getPackageManager().getPackageInfo(CAN_PKG, 0); return detect(c); } catch (Throwable e) { return false; }
@@ -224,12 +232,13 @@ final class Wwc2 {
     static String report(Context c) {
         if (!detect(c)) return "wwc2: nije ta jedinica";
         StringBuilder b = new StringBuilder("wwc2:");
-        for (String k : new String[]{ACC, "real_acc_status", VOLT, "camera_status", "version_app", "version_mcu"}) {
+        for (String k : new String[]{ACC, "real_acc_status", VOLT, CAMERA, "version_app", "version_mcu"}) {
             String v;
             try { v = c.getContentResolver().getType(uri(k)); } catch (Throwable e) { v = String.valueOf(e); }
             b.append("\n  ").append(k).append(" = ").append(v);
         }
         b.append("\n  napon se menja: ").append(voltReal ? "da" : "ne");
+        if (Doors.supported(c)) b.append("\n  ").append(Doors.report(c));
         if (hasCar(c)) b.append("\n  CAN kutija:\n    ").append(canData(c).replace("\n", "\n    "));
         return b.toString();
     }

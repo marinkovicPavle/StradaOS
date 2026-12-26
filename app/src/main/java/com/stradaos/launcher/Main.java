@@ -17644,6 +17644,16 @@ public class Main extends Activity {
                     pollWwc2();
                     updateCarData(); showSettings(settingsCat);
                 }});
+            if (Doors.supported(this)) {
+                final boolean dOn = prefs.getBoolean(Doors.P_ON, false);
+                toggle(eq, "Aviso pequeño de puertas", dOn && !NotifArt.running ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                        : "En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta",
+                    dOn, new IntCb() { public void on(int i) {
+                        prefs.edit().putBoolean(Doors.P_ON, i == 1).apply();
+                        Doors.refresh(Main.this);
+                        if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
+                    }});
+            }
             String volt = carDataText(true);
             String acc = Wwc2.acc < 0 ? "" : I18n.t("Contacto:") + " " + I18n.t(Wwc2.acc == 1 ? "encendido" : "apagado");
             row(eq, "Lectura actual", "Lo que informa el sistema de fábrica de la pantalla",

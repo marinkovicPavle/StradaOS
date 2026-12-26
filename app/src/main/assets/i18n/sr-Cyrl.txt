@@ -2524,3 +2524,12 @@ Apagar pantalla	Угаси екран
 Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	Екран је црн, а музика свира даље. Пали се додиром. Може да буде и дугме у траци: држи дугме и изабери функцију
 Lo que informa el sistema de fábrica de la pantalla	Оно што јавља фабрички систем јединице
 Contacto:	Контакт:
+Aviso pequeño de puertas	Мало обавештење о вратима
+En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Уместо фабричког које прекрије цео екран: мало при врху, док не затвориш врата
+Puerta delantera izquierda abierta	Отворена предња лева врата
+Puerta delantera derecha abierta	Отворена предња десна врата
+Puerta trasera izquierda abierta	Отворена задња лева врата
+Puerta trasera derecha abierta	Отворена задња десна врата
+Maletero abierto	Отворен гепек
+Capó abierto	Отворена хауба
+Hay varias puertas abiertas	Отворено је више врата

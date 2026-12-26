@@ -2540,3 +2540,12 @@ Apagar pantalla	Screen off
 Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	It goes black and the music keeps playing. Touch it to turn it back on. It can also be a bar button: hold the button and pick the function
 Lo que informa el sistema de fábrica de la pantalla	What the head unit's factory system reports
 Contacto:	Ignition:
+Aviso pequeño de puertas	Small door notice
+En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Instead of the factory notice that covers the whole screen: a small one at the top, until you close the door
+Puerta delantera izquierda abierta	Front left door open
+Puerta delantera derecha abierta	Front right door open
+Puerta trasera izquierda abierta	Rear left door open
+Puerta trasera derecha abierta	Rear right door open
+Maletero abierto	Trunk open
+Capó abierto	Hood open
+Hay varias puertas abiertas	Several doors open
