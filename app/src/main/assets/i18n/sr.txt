@@ -2530,10 +2530,13 @@ Lo que informa el sistema de fábrica de la pantalla	Ono što javlja fabrički s
 Contacto:	Kontakt:
 Aviso pequeño de puertas	Malo obaveštenje o vratima
 En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Umesto fabričkog koje prekrije ceo ekran: malo pri vrhu, dok ne zatvoriš vrata
-Puerta delantera izquierda abierta	Otvorena prednja leva vrata
-Puerta delantera derecha abierta	Otvorena prednja desna vrata
-Puerta trasera izquierda abierta	Otvorena zadnja leva vrata
-Puerta trasera derecha abierta	Otvorena zadnja desna vrata
-Maletero abierto	Otvoren gepek
-Capó abierto	Otvorena hauba
-Hay varias puertas abiertas	Otvoreno je više vrata
+Puerta delantera izquierda	Prednja leva vrata
+Puerta delantera derecha	Prednja desna vrata
+Puerta trasera izquierda	Zadnja leva vrata
+Puerta trasera derecha	Zadnja desna vrata
+Maletero	Gepek
+Capó	Hauba
+Varias puertas	Više vrata
+Abierto	Otvoreno
+Auto del aviso de puertas	Slika auta u obaveštenju o vratima
+«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	„Mercedes-Benz W204 2007-2014" autora Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0

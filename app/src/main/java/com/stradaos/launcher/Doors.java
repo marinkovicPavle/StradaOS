@@ -6,11 +6,18 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.database.ContentObserver;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -21,6 +28,8 @@ import android.os.SystemClock;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+
+import java.io.InputStream;
 
 /**
  * wwc2 jedinice: malo obaveštenje o otvorenim vratima umesto fabričkog, koje prekrije ceo ekran.
@@ -37,9 +46,8 @@ final class Doors {
 
     static final String P_ON = "doors_mini";
     private static final String[] KEYS = {"LEFT_FRONT_DOOR", "RIGHT_FRONT_DOOR", "LEFT_BACK_DOOR", "RIGHT_BACK_DOOR", "TRUNK_DOOR", "CAR_HOOD"};
-    private static final String[] TEXT = {"Puerta delantera izquierda abierta", "Puerta delantera derecha abierta",
-        "Puerta trasera izquierda abierta", "Puerta trasera derecha abierta", "Maletero abierto", "Capó abierto"};
-    static final int LF = 1, RF = 2, LB = 4, RB = 8, TRUNK = 16, HOOD = 32;
+    private static final String[] TEXT = {"Puerta delantera izquierda", "Puerta delantera derecha",
+        "Puerta trasera izquierda", "Puerta trasera derecha", "Maletero", "Capó"};
     private static final ComponentName POPUP = new ComponentName("com.wwc2.canbusapk", "com.wwc2.canbusapk.CarDoorService");
     /** Kad se gasi fabrički prikaz posle otvaranja: pokreće se tek pošto podaci stignu, na sporoj jedinici i kasnije. */
     private static final int[] CLOSE_AT = {0, 100, 250, 500, 1000, 2000, 3500};
@@ -172,9 +180,12 @@ final class Doors {
         if (v != null) try { wm.removeView(v); } catch (Throwable ignored) { }
     }
 
-    static String text(int m) {
-        for (int i = 0; i < TEXT.length; i++) if (m == 1 << i) return TEXT[i];
-        return "Hay varias puertas abiertas";
+    /** Šta je otvoreno, prevedeno: jedan ili dva naziva, a za više od toga zbirni (koja su, vidi se na slici). */
+    static String[] names(int m) {
+        if (Integer.bitCount(m) > 2) return new String[]{I18n.t("Varias puertas")};
+        String[] out = new String[Integer.bitCount(m)];
+        for (int i = 0, n = 0; i < TEXT.length; i++) if ((m & 1 << i) != 0) out[n++] = I18n.t(TEXT[i]);
+        return out;
     }
 
     static String report(Context c) {
@@ -182,91 +193,128 @@ final class Doors {
             + " · fabričko zatvoreno " + closed + " puta" + (closedMs >= 0 ? ", poslednji put posle " + closedMs + " ms" : "");
     }
 
-    /** Auto odozgo sa crvenim otvorenim vratima, i naziv onoga što je otvoreno. Mere su za ekran visine 480. */
+    /**
+     * Auto odozgo, sa otvorenim i crvenim delovima, i nazivi onoga što je otvoreno. Mere su za ekran visine 480.
+     *
+     * Stanje se sastavlja od dve slike istog kadra (assets/doors): isečak otvorenog dela je iz `open`, ostalo iz `closed`.
+     * Model: „Mercedes-Benz W204 2007-2014", autor Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk), CC BY 4.0; slike
+     * pravi .github/scripts/doors_render.py (Blender).
+     */
     private static final class Card extends View {
-        private static final int WARN = 0xFFFF453A;
+        private static final int WARN = 0xFFFF5A4F;
+        /** Isečci u pikselima slike, redom kao KEYS: levo, gore, desno, dole. */
+        private static final int[][] CUT = {{0, 151, 147, 262}, {253, 151, 400, 262}, {0, 262, 147, 405}, {253, 262, 400, 405}, {0, 405, 400, 480}, {0, 0, 400, 151}};
+        /** Visina samog auta u slici i na kartici. */
+        private static final float CAR_PX = 457, CAR_H = 122;
         final float u;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF r = new RectF();
-        private final Path path = new Path();
-        private int m;
-        private String t = "";
+        private Shader back, glow;
+        private Bitmap closed, open, car;
+        private String[] t = {};
+        private String state = "";
 
         Card(Context c) {
             super(c);
             android.util.DisplayMetrics d = c.getResources().getDisplayMetrics();
             u = Math.min(d.widthPixels, d.heightPixels) / 480f;
+            closed = load(c, "closed");
+            open = load(c, "open");
+        }
+
+        private static Bitmap load(Context c, String name) {
+            InputStream in = null;
+            try {
+                in = c.getAssets().open("doors/" + name + ".webp");
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inScaled = false;
+                return BitmapFactory.decodeStream(in, null, o);
+            } catch (Throwable e) {
+                Guard.log("Vrata, slika: " + e);
+                return null;
+            } finally {
+                if (in != null) try { in.close(); } catch (Throwable ignored) { }
+            }
         }
 
         void set(int mask) {
-            m = mask;
-            t = I18n.t(text(mask));
-            setContentDescription(t);
+            t = names(mask);
+            state = I18n.t("Abierto");
+            StringBuilder b = new StringBuilder();
+            for (String x : t) b.append(b.length() > 0 ? ", " : "").append(x);
+            setContentDescription(b.append(": ").append(state));
+            car = compose(mask);
             invalidate();
         }
 
-        private void font() {
-            p.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            p.setTextSize(20 * u);
+        /** Slika stanja u veličini za karticu. Smanjuje se u koracima do pola, inače ivice na malom ekranu trepere. */
+        private Bitmap compose(int mask) {
+            if (closed == null || open == null) return null;
+            try {
+                Bitmap b = closed.copy(Bitmap.Config.ARGB_8888, true);
+                Canvas c = new Canvas(b);
+                Paint copy = new Paint();
+                copy.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
+                Rect q = new Rect();
+                for (int i = 0; i < CUT.length; i++) if ((mask & 1 << i) != 0) {
+                    q.set(CUT[i][0], CUT[i][1], CUT[i][2], CUT[i][3]);
+                    c.drawBitmap(open, q, q, copy);
+                }
+                float k = CAR_H * u / CAR_PX;
+                int w = Math.round(b.getWidth() * k), h = Math.round(b.getHeight() * k);
+                while (b.getWidth() / 2 >= w) b = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true);
+                return Bitmap.createScaledBitmap(b, w, h, true);
+            } catch (Throwable e) { Guard.log("Vrata, slika: " + e); return null; }
         }
 
-        int width() { font(); return Math.round(p.measureText(t) + 100 * u); }
+        private void font(boolean name) {
+            p.setTypeface(Typeface.create(name ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+            p.setTextSize((name ? t.length > 1 ? 20 : 22 : 15) * u);
+        }
 
-        int height() { return Math.round(76 * u); }
+        int width() {
+            font(false);
+            float w = p.measureText(state) + 16 * u;
+            font(true);
+            for (String x : t) w = Math.max(w, p.measureText(x));
+            return Math.round(w + 170 * u);
+        }
+
+        int height() { return Math.round(138 * u); }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            back = new LinearGradient(0, 0, 0, h, 0xFA2A2F39, 0xFA171A20, Shader.TileMode.CLAMP);
+            glow = new RadialGradient(74 * u, h / 2f, 69 * u, 0x40FF453A, 0x00FF453A, Shader.TileMode.CLAMP);
+        }
 
         @Override protected void onDraw(Canvas c) {
-            float h = getHeight(), w = getWidth();
+            float h = getHeight(), ra = 26 * u;
+            r.set(0, 0, getWidth(), h);
+            p.setColor(0xFFFFFFFF);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(0xF21B1E25);
-            r.set(0, 0, w, h);
-            c.drawRoundRect(r, 20 * u, 20 * u, p);
+            p.setShader(back);
+            c.drawRoundRect(r, ra, ra, p);
+            p.setShader(glow);
+            c.drawCircle(74 * u, h / 2, 69 * u, p);
+            p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(1.5f * u);
-            p.setColor(0x66FF453A);
+            p.setStrokeWidth(Math.max(1, u));
+            p.setColor(0x30FFFFFF);
             r.inset(p.getStrokeWidth() / 2, p.getStrokeWidth() / 2);
-            c.drawRoundRect(r, 19 * u, 19 * u, p);
+            c.drawRoundRect(r, ra, ra, p);
             p.setStyle(Paint.Style.FILL);
-            car(c, 42 * u, h / 2);
-            font();
-            p.setColor(0xFFF2F3F5);
-            c.drawText(t, 80 * u, h / 2 - (p.ascent() + p.descent()) / 2, p);
-        }
+            p.setColor(0xFFFFFFFF);
+            if (car != null) c.drawBitmap(car, Math.round(74 * u - car.getWidth() / 2f), Math.round((h - car.getHeight()) / 2), p);
 
-        private void car(Canvas c, float x, float y) {
-            float a = 12 * u, b = 30 * u;   // pola širine i pola dužine
-            door(c, x - a, y - 10 * u, -1, LF);
-            door(c, x + a, y - 10 * u, 1, RF);
-            door(c, x - a, y + 4 * u, -1, LB);
-            door(c, x + a, y + 4 * u, 1, RB);
-            p.setColor(0xFFD5D9DF);
-            r.set(x - a, y - b, x + a, y + b);
-            c.drawRoundRect(r, 8 * u, 9 * u, p);
-            if ((m & HOOD) != 0) { p.setColor(WARN); r.set(x - a + 2 * u, y - b + 1.5f * u, x + a - 2 * u, y - 14 * u); c.drawRoundRect(r, 6 * u, 6 * u, p); }
-            if ((m & TRUNK) != 0) { p.setColor(WARN); r.set(x - a + 2 * u, y + 20 * u, x + a - 2 * u, y + b - u); c.drawRoundRect(r, 5 * u, 5 * u, p); }
-            p.setColor(0xFF2A2F38);   // prednje i zadnje staklo
-            glass(c, x, y - 13 * u, 9.5f * u, y - 6 * u, 7.5f * u);
-            glass(c, x, y + 18 * u, 9 * u, y + 12 * u, 7.5f * u);
-        }
-
-        private void glass(Canvas c, float x, float y1, float w1, float y2, float w2) {
-            path.reset();
-            path.moveTo(x - w1, y1);
-            path.lineTo(x + w1, y1);
-            path.lineTo(x + w2, y2);
-            path.lineTo(x - w2, y2);
-            path.close();
-            c.drawPath(path, p);
-        }
-
-        /** Otvorena vrata: šarka je napred, pa su zakrenuta ka zadnjem delu. */
-        private void door(Canvas c, float x, float y, int side, int bit) {
-            if ((m & bit) == 0) return;
+            float x = 142 * u, y = h / 2 - (t.length > 1 ? 16 : 2) * u;
+            font(true);
+            p.setColor(0xFFF5F6F8);
+            for (String s : t) { c.drawText(s, x, y, p); y += 26 * u; }
+            y += (t.length > 1 ? -1 : 1) * u;
+            font(false);
             p.setColor(WARN);
-            c.save();
-            c.rotate(-side * 50, x, y);
-            r.set(x - 1.8f * u, y, x + 1.8f * u, y + 15 * u);
-            c.drawRoundRect(r, 1.5f * u, 1.5f * u, p);
-            c.restore();
+            c.drawCircle(x + 5 * u, y - 5 * u, 4.5f * u, p);
+            c.drawText(state, x + 16 * u, y, p);
         }
     }
 }

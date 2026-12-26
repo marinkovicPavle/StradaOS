@@ -19805,6 +19805,7 @@ public class Main extends Activity {
         row(l, "Íconos", "Material Symbols (Apache 2.0)", null, null);
         if (CarSpin.available(this))
             row(l, "Auto 3D", "«2008 Mercedes-Benz C63 AMG» de 007 (sketchfab.com/tangwang920) · CC BY 4.0", null, null);
+        row(l, "Auto del aviso de puertas", "«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0", null, null);
         row(l, "Certificados raíz", "Mozilla CA (certifi, MPL-2.0)", null, null);
     }
 

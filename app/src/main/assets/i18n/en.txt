@@ -2546,10 +2546,13 @@ Lo que informa el sistema de fábrica de la pantalla	What the head unit's factor
 Contacto:	Ignition:
 Aviso pequeño de puertas	Small door notice
 En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Instead of the factory notice that covers the whole screen: a small one at the top, until you close the door
-Puerta delantera izquierda abierta	Front left door open
-Puerta delantera derecha abierta	Front right door open
-Puerta trasera izquierda abierta	Rear left door open
-Puerta trasera derecha abierta	Rear right door open
-Maletero abierto	Trunk open
-Capó abierto	Hood open
-Hay varias puertas abiertas	Several doors open
+Puerta delantera izquierda	Front left door
+Puerta delantera derecha	Front right door
+Puerta trasera izquierda	Rear left door
+Puerta trasera derecha	Rear right door
+Maletero	Trunk
+Capó	Hood
+Varias puertas	Several doors
+Abierto	Open
+Auto del aviso de puertas	Car in the door notice
+«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
