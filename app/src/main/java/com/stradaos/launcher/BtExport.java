@@ -42,7 +42,8 @@ final class BtExport {
             "traversal", "video", "backcar", "mycar", "can.help", "can.setting", "check.appver", "toolallinone", "production", "whole.machine"};
 
     private static final String[] KEYS = {"bt", "blue", "a2dp", "avrcp", "music", "musica", "audio", "media", "nwd", "nowada",
-            "phone", "dialer", "goc", "mcu", "canbus", "carservice", "sound", "radio", "tuner"};
+            "phone", "dialer", "goc", "mcu", "canbus", "carservice", "sound", "radio", "tuner",
+            "com.wwc2.main"};   // na wwc2 jedinicama naslov pesme šalje glavna fabrička aplikacija
     private static final long MAX_APP = 80L * 1024 * 1024;
     /** Una app que instaló el usuario (Spotify elegida como música Bluetooth) no ayuda y pesa: hasta aquí. */
     private static final long MAX_USER_APP = 20L * 1024 * 1024;

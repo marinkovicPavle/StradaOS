@@ -48,7 +48,9 @@ android {
                 storeFile file(ksPath)
                 storePassword System.getenv('STRADAOS_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('STRADAOS_KEY_ALIAS')
-                keyPassword System.getenv('STRADAOS_KEY_PASSWORD')
+                // w204.yml ne postavlja STRADAOS_KEY_PASSWORD: iz nje se gore računa ključ za probu tema, a on važi samo uz
+                // autorov servis. U PKCS12 je lozinka ključa ista kao lozinka fajla.
+                keyPassword System.getenv('STRADAOS_KEY_PASSWORD') ?: System.getenv('STRADAOS_KEYSTORE_PASSWORD')
                 enableV1Signing true   // Android 4.x solo entiende la firma v1
                 enableV2Signing true
             }
@@ -65,6 +67,8 @@ android {
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-prueba'
+            // ova probna verzija se stvarno koristi u autu: dok je debuggable, Android 8 joj kod ne optimizuje i sve ide sporije
+            debuggable false
             manifestPlaceholders = [appLabel: play ? 'StradaOS Play Prueba' : 'StradaOS Prueba']
             if (ksPath) signingConfig signingConfigs.release
         }

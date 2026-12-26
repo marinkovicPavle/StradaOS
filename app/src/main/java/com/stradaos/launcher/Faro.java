@@ -156,7 +156,7 @@ final class Faro {
      * tenues, sin desenfoque: barato en Android 4.1). La tarjeta se dibuja «m» px adentro de la vista: ese margen es
      * para la sombra.
      */
-    static final class Card extends Drawable {
+    static final class Card extends Drawable implements FocusRing.Shaped {
         private final boolean light;
         private final float r, m, k;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -168,6 +168,8 @@ final class Faro {
             m = marginPx;
             k = scale;
         }
+
+        @Override public float focusShape(RectF box) { box.inset(m, m); return Math.min(r, Math.min(box.width(), box.height()) / 2f); }
 
         @Override public void draw(Canvas c) {
             Rect bd = getBounds();

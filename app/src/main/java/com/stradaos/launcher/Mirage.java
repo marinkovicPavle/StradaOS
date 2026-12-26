@@ -437,6 +437,8 @@ final class Mirage {
             pEdge.setColor(0x4DFFFFFF);
         }
 
+        @Override public float focusShape(RectF box) { return Math.min(radius, Math.min(box.width(), box.height()) / 2f); }
+
         @Override public void setArt(Bitmap b) {
             if (b == art) return;
             art = b;

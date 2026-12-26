@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
@@ -22,6 +23,8 @@
     <!-- Android 9+: «Desinstalar» desde el cajón (abre la confirmación de Android) -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- osvetljenost dan/noć: korisnik je daje u „Menjanje sistemskih podešavanja" -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
     <!-- 2.47: «Abrir StradaOS al encender» en Android 10+ (sin «Mostrar sobre otras apps», Android no deja abrirse solo) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -44,7 +47,6 @@
             android:windowSoftInputMode="adjustNothing">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
@@ -56,6 +58,17 @@
                 <data android:scheme="stradaos" android:host="probar"/>
             </intent-filter>
         </activity>
+        <!-- HOME je odvojen od Main da bi mogao da se ugasi: „Bez pitanja koji launcher" (NoAsk.java). Ovde je ugašen, a
+             uključuje ga NoAsk.heal: ako jedinica pri paljenju zaboravi stanje komponenti, StradaOS tako ne postaje
+             ponovo drugi launcher i Android nema šta da pita -->
+        <activity-alias android:name="com.stradaos.launcher.Home" android:targetActivity="com.stradaos.launcher.Main"
+            android:enabled="false" android:exported="true" android:label="${appLabel}">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
         <activity android:name="com.stradaos.launcher.FakeHome" android:enabled="false" android:exported="true"
             android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay">
             <intent-filter>
@@ -83,6 +96,16 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+                <!-- buđenje MediaTek jedinica iz sna i paljenje kontakta (ACC) kod nekih proizvođača -->
+                <action android:name="android.intent.action.ACTION_BOOT_IPO"/>
+                <action android:name="com.fyt.boot.ACCON"/>
+                <action android:name="com.glsx.boot.ACCON"/>
+                <action android:name="com.cayboy.action.ACC_ON"/>
+                <action android:name="com.carboy.action.ACC_ON"/>
+                <!-- wwc2 (vidi Wwc2.java); Android 8 ih ovde isporučuje samo dok StradaOS nije u mirovanju -->
+                <action android:name="com.android.wwc2.wakeup"/>
+                <action android:name="com.android.wwc2.main.wakeup"/>
+                <action android:name="com.android.wwc2.sleep"/>
             </intent-filter>
         </receiver>
         <service android:name="com.stradaos.launcher.NotifArt" android:label="@string/acc_label"

@@ -9,6 +9,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -156,7 +157,7 @@ public class Main extends Activity {
     private NowPlaying nowPlaying;
     private Boolean playingState;
     private TextView sourceTv, timePosTv, mapTagTv, cpSubTv;
-    private View mapTagBox, navSearchBtn, navHud, navLaneBox, topNavPill;
+    private View mapTagBox, navSearchBtn, navHud, navLaneBox, topNavPill, followBtn;
     private Nav.ManeuverView navTurnIc, topNavIc;
     private Nav.LaneStripView navLaneView;
     private TextView navDistTv, navStepTv, navEtaTv, speedSignTv, camBadgeTv, topNavDistTv;
@@ -206,16 +207,20 @@ public class Main extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setBackgroundDrawable(new ColorDrawable(BG));
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        Lite.init(this);   // pre LiveMapView: od RAM-a zavisi koliko mapa sme da zauzme
         I18n.init(this, prefs);
         Mirage.init(this, prefs);
         Trial.refresh(this, false);              // 2.51: interruptor de la prueba de temas (prueba.json)
         if (Trial.theme(this) != null) h.postDelayed(trialTick, 15000);
+        Follow.init(prefs);   // mapa u smeru vožnje dok se ne izabere drugačije, i poslednji poznati smer kola
         LiveMapView.headingUp = prefs.getBoolean("map_heading", false);
         LiveMapView.carLow = prefs.getInt("map_car_pos", 0) == 1;
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (getPackageName().endsWith(".debug") && getIntent() != null && "saltar".equals(getIntent().getStringExtra("prueba")))
             prefs.edit().putBoolean("setup_done", true).apply();
+        NoAsk.heal(this);   // pre svega što pita ko je launcher
         migrateOrSetup();
+        NoAsk.note(this, "StradaOS otvoren");
         if (Canal.PLAY) Pay.init(this, new Runnable() { public void run() { playOwnedChanged(); } });
         testHook(getIntent());
         applyTheme();
@@ -238,6 +243,14 @@ public class Main extends Activity {
         };
         root.setBackgroundColor(BG);
         setContentView(root);
+        // točkić i tasteri: svako dugme posebno i okvir oko izabranog (vidi Rotary)
+        Rotary.load(prefs);
+        rotary = new Rotary(this, root, new Rotary.Scope() {
+            public View[] roots() { return focusRoots(); }
+            public boolean home() {
+                return settingsView == null && drawer == null && (vpanel == null || !vpanel.isOpen()) && (ppanel == null || !ppanel.isOpen());
+            }
+        });
         // Versión Play (targetSdk 36): desde Android 15 la ventana va siempre de borde a borde; el inicio no se mete
         // debajo de la barra de navegación (si no se ocultó) ni del recorte de la cámara
         if (Canal.PLAY && SDK >= 35) try { Bars.edgeToEdge(this); } catch (Throwable ignored) { }
@@ -270,10 +283,10 @@ public class Main extends Activity {
             getContentResolver().registerContentObserver(
                 android.provider.Settings.System.getUriFor(android.provider.Settings.System.SCREEN_BRIGHTNESS), false, brightObs);
         } catch (Throwable ignored) { }
-        try {
-            getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(Fyt.CAR_MODE), false, lightsObs);
-        } catch (Throwable ignored) { }
+        watchLights();
         startFyt();
+        Wwc2.listener = wwc2;
+        Wwc2.start(this);
         IntentFilter t = new IntentFilter(Intent.ACTION_TIME_TICK);
         t.addAction(Intent.ACTION_TIME_CHANGED);
         t.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -292,6 +305,7 @@ public class Main extends Activity {
             public void onAaNotification(final Bitmap art, final java.util.List<String> texts) {
                 h.post(new Runnable() { public void run() { applyAaNotif(art, texts); } });
             }
+            public void onHome() { h.post(new Runnable() { public void run() { goDashboard(); } }); }
         };
         if (SDK >= 21) {
             try {
@@ -505,6 +519,7 @@ public class Main extends Activity {
         }}, "StradaObsOff").start();
         h.removeCallbacks(themeRecheck);
         stopFyt();
+        if (Wwc2.listener == wwc2) { Wwc2.listener = null; Wwc2.poll(false); }
         try { unregisterReceiver(screenReceiver); } catch (Throwable ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(backupWatch); } catch (Throwable ignored) { }
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
@@ -531,6 +546,9 @@ public class Main extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Projection.closed(this);
+        h.removeCallbacks(aotRun);
+        h.postDelayed(aotRun, 60000);
         if (Trial.theme(this) != null) { h.removeCallbacks(trialTick); h.post(trialTick); }   // 2.51
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
@@ -540,9 +558,14 @@ public class Main extends Activity {
             if (winShown && SDK < 29 && SystemClock.elapsedRealtime() - winTouchAt > 1200) { h.removeCallbacks(winClosed); h.postDelayed(winClosed, 900); }
         }
         if (videoCard != null) videoCard.onResume();
+        pollWwc2();
+        Wwc2Bt.refresh();
+        Wwc2Sound.resumed(this);
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
+        // povratak iz „Menjanje sistemskih podešavanja": ponovo primeni osvetljenost (sistemsku ili prozora)
+        if (prefs != null && prefs.getBoolean("dn_bright", false)) { brightApplied = -1; try { applyBrightness(); } catch (Throwable ignored) { } }
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
         immersive();
         if (SDK >= 23 && !askedPerms) {
@@ -561,6 +584,7 @@ public class Main extends Activity {
         h.removeCallbacks(progressTick);
         h.post(progressTick);
         applyAaNotif(NotifArt.lastArt, NotifArt.lastTexts);
+        hideDark();
         hideIdle();
         idleReset();
         syncLink();
@@ -597,9 +621,9 @@ public class Main extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent e) {
-        if (idleView != null || idleSwallow) {
+        if (idleView != null || darkView != null || idleSwallow) {
             // el toque que despierta la pantalla no hace nada más
-            if (e.getAction() == MotionEvent.ACTION_DOWN) { hideIdle(); idleSwallow = true; }
+            if (e.getAction() == MotionEvent.ACTION_DOWN) { hideDark(); hideIdle(); idleSwallow = true; }
             if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) { idleSwallow = false; idleReset(); }
             return true;
         }
@@ -612,13 +636,111 @@ public class Main extends Activity {
         return super.dispatchTouchEvent(e);
     }
 
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (Rotary.isNavKey(code)) {
+            Rotary.used = true;
+            if (idleView != null || darkView != null || idleSwallow) {
+                // kao dodir: taster koji gasi screensaver ne radi ništa drugo
+                if (e.getAction() == KeyEvent.ACTION_DOWN) { hideDark(); hideIdle(); idleSwallow = true; }
+                if (e.getAction() == KeyEvent.ACTION_UP) { idleSwallow = false; idleReset(); }
+                return true;
+            }
+            if (e.getAction() == KeyEvent.ACTION_DOWN) idleReset();
+            if (rotary != null && rotary.key(e)) return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    private Rotary rotary;
+
+    /** Šta točkić i strelice sada mogu da obiđu: ono što je gore pokriva ono ispod. */
+    private View[] focusRoots() {
+        if (settingsView != null && settingsView.getParent() != null) return new View[]{settingsView};
+        if (drawer != null && drawer.getParent() != null) return new View[]{drawer};
+        if (vpanel != null && vpanel.isOpen()) return new View[]{vpanel};
+        if (ppanel != null && ppanel.isOpen()) return new View[]{ppanel};
+        if (idleView != null || darkView != null) return new View[0];
+        return new View[]{board, vhandle};
+    }
+
+    /**
+     * Uči koje tastere šalje točkić u kolima: korak udesno, korak ulevo i pritisak. Prikazuje svaki taster koji
+     * stigne (ime, kod i scan kod): ako se pri okretanju ništa ne pojavi, jedinica ne prosleđuje točkić aplikacijama
+     * (koristi ga sistem ili CAN kutija) i nema šta da se nauči.
+     */
+    private void learnKnob() {
+        final int keepN = Rotary.next, keepP = Rotary.prev, keepO = Rotary.ok;
+        Rotary.next = Rotary.prev = Rotary.ok = -1;   // dok uči, tasteri ništa ne pomeraju
+        final String[] ask = {"Gira la perilla un paso a la derecha", "Ahora gírala un paso a la izquierda",
+            "Ahora presiónala (aceptar)"};
+        final int[] got = {-1, -1, -1};
+        final int[] step = {0};
+        final boolean[] done = {false};
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final TextView msg = tv(ask[0], 17, TEXT, true);
+        msg.setSingleLine(false);
+        msg.setEllipsize(null);
+        final TextView seen = tv("Esperando una tecla…", 14, MUTED, false);
+        seen.setSingleLine(false);
+        seen.setEllipsize(null);
+        seen.setPadding(0, (int) (10 * s), 0, 0);
+        final TextView skip = tv("Omitir este paso", 14, RED, true);
+        skip.setPadding(0, (int) (16 * s), 0, (int) (4 * s));
+        box.addView(msg);
+        box.addView(seen);
+        box.addView(skip);
+        final AlertDialog d = new TB(this, dlg()).setTitle("Aprender la perilla").setView(box)
+            .setNegativeButton("Cancelar", null).create();
+        final Runnable finish = new Runnable() { public void run() {
+            done[0] = true;
+            SharedPreferences.Editor ed = prefs.edit();
+            String[] keys = {Rotary.P_NEXT, Rotary.P_PREV, Rotary.P_OK};
+            for (int k = 0; k < 3; k++) { if (got[k] > 0) ed.putInt(keys[k], got[k]); else ed.remove(keys[k]); }
+            ed.apply();
+            Rotary.load(prefs);
+            try { d.dismiss(); } catch (Throwable ignored) { }
+            toast(Rotary.learned() ? "Listo: gira la perilla para elegir y presiónala para abrir" : "No se aprendió ninguna tecla");
+            if (settingsView != null) showSettings(settingsCat);
+        }};
+        final Runnable advance = new Runnable() { public void run() {
+            step[0]++;
+            if (step[0] >= 3) { finish.run(); return; }
+            msg.setText(I18n.t(ask[step[0]]));
+        }};
+        skip.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { advance.run(); } });
+        d.setOnKeyListener(new DialogInterface.OnKeyListener() {
+            public boolean onKey(DialogInterface di, int code, KeyEvent e) {
+                if (code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_HOME) return false;
+                if (e.getAction() != KeyEvent.ACTION_DOWN || e.getRepeatCount() > 0) return true;
+                seen.setText(I18n.t("Llegó:") + " " + Rotary.keyName(code) + " · scan " + e.getScanCode());
+                int st = step[0];
+                if ((st == 1 && code == got[0]) || (st == 2 && (code == got[0] || code == got[1]) && code > 0)) {
+                    seen.setText(seen.getText() + "\n" + I18n.t("Es la misma tecla del paso anterior: prueba al otro lado"));
+                    return true;
+                }
+                got[st] = code;
+                advance.run();
+                return true;
+            }
+        });
+        d.setOnDismissListener(new DialogInterface.OnDismissListener() {
+            public void onDismiss(DialogInterface di) {
+                if (!done[0]) { Rotary.next = keepN; Rotary.prev = keepP; Rotary.ok = keepO; }   // otkazano: ostaje kao pre
+            }
+        });
+        d.show();
+    }
+
     private int idleColor() {
         int c = IDLE_COLORS[Math.max(0, Math.min(IDLE_COLORS.length - 1, prefs.getInt("idle_color", 0)))];
         return c == 0 ? RED : c;
     }
 
     private void showIdle() {
-        if (root == null || idleView != null) return;
+        if (root == null || idleView != null || darkView != null) return;
         if (winShown) { idleReset(); return; }   // se está viendo Waze o Maps: la pantalla no se pone en reposo
         float keep = s;
         s = uiS > 0 ? uiS : s;
@@ -687,14 +809,48 @@ public class Main extends Activity {
         idleView = null; idleClock = idleDate = idleSpeedTv = null; idleGauge = null;
     }
 
+    // ── crn ekran na dugme (ideja iz LiteDash-a, ScreenOffActivity.kt, GPL-3.0, github.com/IrvingGuerra/litedash) ──
+    // Za vožnju noću: sve je crno, a muzika i upozorenja zvukom idu dalje. Vraća dodir, točkić, Nazad, Početak ili kontakt.
+    // Osvetljenost se namerno ne smanjuje: Android bi je primenio i na ono što jedinica nacrta preko StradaOS-a, pa bi i
+    // slika kamere za rikverc bila tamna. Tasteri za muziku i jačinu ne pale ekran.
+    private View darkView;
+
+    private void showDark() {
+        if (root == null || darkView != null) return;
+        hideIdle();
+        View v = new View(this);
+        v.setBackgroundColor(Color.BLACK);
+        // iznad celog StradaOS-a, ne u root: upozorenja na putu izlaze ispred svega u njemu
+        try { addContentView(v, new ViewGroup.LayoutParams(-1, -1)); } catch (Throwable e) { return; }
+        darkView = v;
+        root.setVisibility(View.INVISIBLE);   // mapa i satovi se ne crtaju dok se ne vide
+        immersive();
+        winSoon(0);
+        if (!prefs.getBoolean("dark_seen", false)) {
+            prefs.edit().putBoolean("dark_seen", true).apply();
+            toast("Toca la pantalla para volver");
+        }
+    }
+
+    private void hideDark() {
+        View v = darkView;
+        if (v == null) return;
+        darkView = null;
+        try { ((ViewGroup) v.getParent()).removeView(v); } catch (Throwable ignored) { }
+        root.setVisibility(View.VISIBLE);
+        immersive();
+        idleReset();
+        winSoon(300);
+    }
+
     private void updateIdleClock() {
         if (idleClock == null) return;
         Date now = new Date();
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
-        idleClock.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
+        txt(idleClock, I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
         String d = I18n.sdf(I18n.datePattern()).format(now);
-        idleDate.setText(d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
+        txt(idleDate, d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
     }
 
     /** Android 6+: respuesta a la solicitud de permisos. */
@@ -721,6 +877,7 @@ public class Main extends Activity {
             else toast("Sin permiso de almacenamiento no se pueden buscar mapas");
             return;
         }
+        if (req == REQ_DIAG_W) { h.post(new Runnable() { public void run() { runDiag(); } }); return; }   // con o sin permiso se sigue
         if (req == REQ_BACKUP_W) { h.post(new Runnable() { public void run() { backupSave0(); } }); return; }   // con o sin permiso se sigue
         if (req == REQ_BACKUP_R) { h.post(new Runnable() { public void run() { backupRestore0(); } }); return; }
         if (req != 77 && req != 78) return;
@@ -743,6 +900,7 @@ public class Main extends Activity {
     }
 
     private void pauseAll() {
+        Wwc2.poll(false);
         resumed = false;
         front = false;
         if (videoCard != null) videoCard.onPause();
@@ -767,6 +925,7 @@ public class Main extends Activity {
         super.onTrimMemory(level);
         // poca memoria con StradaOS a la vista (10, 15) o detrás y de los primeros en la lista para cerrar (80)
         if (appCache != null && (level == 10 || level == 15 || level >= 80)) appCache.trim();
+        if (level == 10 || level == 15 || level >= 40) LiveMapView.trim();
     }
 
     /** Tema «Sistema»: la pantalla pasó a modo oscuro o claro (p. ej. al encender las luces): se cambia al instante. */
@@ -1200,6 +1359,7 @@ public class Main extends Activity {
                     }
                 }
                 else if ("reposo".equals(v)) h.postDelayed(new Runnable() { public void run() { showIdle(); } }, 1500);
+                else if ("oscuro".equals(v)) h.postDelayed(new Runnable() { public void run() { showDark(); } }, 1500);
                 else if (v.startsWith("pref:") && v.indexOf('=') > 5) {
                     // pref:clave=valor (true/false, número o texto); «pref:clave=» la borra
                     String k = v.substring(5, v.indexOf('=')), val = v.substring(v.indexOf('=') + 1);
@@ -1256,6 +1416,7 @@ public class Main extends Activity {
                 else if ("asistente".equals(v)) wizard();
                 else if (v.startsWith("idioma:")) setLanguage(v.substring(7));
                 else if ("fijar-inicio".equals(v)) makeDefaultHome();
+                else if (v.startsWith("bez-pitanja:")) android.util.Log.i("StradaOS", "bez pitanja: " + NoAsk.set(Main.this, v.endsWith("1")) + "\n" + NoAsk.report(Main.this));
                 else if (v.startsWith("sim:")) { prefs.edit().putInt("sim_screen", Integer.parseInt(v.substring(4))).apply(); rebuild(); }
                 else if ("diag-mapa".equals(v)) showMapDiag();
                 else if (v.startsWith("bt-probar:")) { prefs.edit().putString("btaudio", v.substring(10)).apply(); openBtAudioApp(true); }
@@ -1577,6 +1738,7 @@ public class Main extends Activity {
     @Override
     public void onBackPressed() {
         if (welcome != null) { welcome.skip(); return; }   // 2.38: Atrás salta la bienvenida
+        if (darkView != null) { hideDark(); return; }
         if (mirageWallOpen()) { closeMirageWall(); return; }   // 2.46: la ventana del fondo de Mirage Glass
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
@@ -1618,7 +1780,8 @@ public class Main extends Activity {
         try {
             getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_FULLSCREEN | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */);
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | nav | 0x00001000 /* IMMERSIVE_STICKY, API 19 */
+                | (darkView != null ? View.SYSTEM_UI_FLAG_LOW_PROFILE : 0));   // crn ekran: i Androidova dugmad bleđa
         } catch (Exception ignored) { }
         // Android 11+: la barra de navegación y la barra de tareas se esconden (o vuelven) con el método nuevo
         if (SDK >= 30) try { Bars.navigation(getWindow(), nav != 0); } catch (Throwable ignored) { }
@@ -1910,6 +2073,7 @@ public class Main extends Activity {
 
         drawer = null;
         settingsView = null;
+        if (rotary != null) rotary.style(RED, TEXT, BG, s);
         updateClock();
         refreshStates();
         updateStatusIcons();
@@ -2045,7 +2209,9 @@ public class Main extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setBaselineAligned(true);
-        timeTv = tv("", 30, TEXT, true);
+        // sat je po sredini reda sa ikonama desno (y = 30), sa istim razmakom gore i dole i kad je slovo veće
+        timeTv = tv("", 24, TEXT, true);
+        final float topY = Math.max(6, 30 - 24 * FONT * 0.57f);
         dateTv = tv("", 14, MUTED, false);
         dateTv.setPadding((int) (12 * s), 0, 0, 0);
         row.addView(timeTv);
@@ -2090,7 +2256,7 @@ public class Main extends Activity {
         pill.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openNavMenu(); } });
         topNavPill = pill;
         row.addView(pill, plp);
-        placeWrap(board, row, ox + 24, 10);
+        placeWrap(board, row, ox + 24, topY);
 
         LinearLayout right = new LinearLayout(this);
         right.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -2147,7 +2313,7 @@ public class Main extends Activity {
         // #81 (shaharyarz): la fecha y la velocidad van alineadas por la base del texto de la hora; el clima y el saludo
         // iban centrados en su caja y quedaban ~6 px más altos. Se bajan a la misma línea (con la métrica real de la
         // fuente, así cuadra también con los textos más grandes). Wi-Fi, Bluetooth y el engranaje no se mueven.
-        float leftBase = 10 * s - timeTv.getPaint().getFontMetrics().ascent;
+        float leftBase = topY * s - timeTv.getPaint().getFontMetrics().ascent;
         alignToBase(weatherBox, weatherTv, 20 * s, 14 * s, 32 * s, leftBase);
         alignToBase(greetTv, greetTv, 0, 14 * s, 32 * s, leftBase);
         if (noDock) {
@@ -2333,8 +2499,11 @@ public class Main extends Activity {
         chip.setVisibility(prefs.getString("car_tag", "").trim().length() == 0 ? View.GONE : View.VISIBLE);
         placeWrap(card, chip, 20, 46);
 
-        Bitmap photo = CarPhoto.load(this);
-        if (photo != null) {
+        boolean spin3d = CarSpin.on(this, prefs);
+        Bitmap photo = spin3d ? null : CarPhoto.load(this);
+        if (spin3d) {
+            place(card, carSpin(null), 18, 78, 264, 160 + dy);
+        } else if (photo != null) {
             ImageView car = new ImageView(this);
             // 2.18: una foto con fondo (sin recortar) llena el recuadro con esquinas redondas; la recortada, como siempre
             boolean cutout = false;
@@ -3614,6 +3783,18 @@ public class Main extends Activity {
         if (premium && Prem.mirage()) { tag.setVisibility(View.GONE); ((LinearLayout.LayoutParams) goBtn.getLayoutParams()).leftMargin = 0; }
         placeWrap(card, topRow, premium && Prem.mirage() ? 10 : 16, premium && Prem.mirage() ? 10 : 16);
         }
+        followBtn = null;   // dugme za način praćenja: ispod natpisa OSM-a, gore desno (teme sa svojim dugmićima na mapi ga nemaju)
+        if (!premium && liveMap != null) {
+            final Follow.Button fb = new Follow.Button(this, s);
+            fb.setContentDescription(I18n.t("El mapa apunta"));
+            fb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                String name = Follow.next(prefs);
+                fb.invalidate();
+                if (liveMap != null) { liveMap.follow(); liveMap.refreshAutoZoom(); liveMap.invalidate(); }
+                toast(name);
+            }});
+            followBtn = liveMap.compass = fb;
+        }
 
         LinearLayout hud = new LinearLayout(this);
         hud.setOrientation(LinearLayout.HORIZONTAL);
@@ -3662,6 +3843,7 @@ public class Main extends Activity {
             public void onClick(View v) { openNavMenu(); }
         });
         navHud = hud;
+        Rotary.proxy(turnBox, hud);   // točkić: strelica skretanja otvara meni rute (✕ je zaustavlja)
         place(card, hud, 12, 12, mapW - 24, 72);
 
         // 2.18: qué botones de conexión se ven (Reinaldo, MIGSGx #12). Con uno o ninguno, el clima usa el espacio libre.
@@ -3729,7 +3911,12 @@ public class Main extends Activity {
         // 2.50 r3: lo que flota sobre el mapa (botón del navegador, mini velocímetro, «Mapa en vivo» / «Ir a…»): los
         // globitos de las calles que cruzan no se ponen encima (ahora bajan hasta el panel plegado, donde está el botón)
         // (en Faro, Carbono, Cards y Cockpit mapTagBox es una capa del tamaño del mapa: van sus hijos, con setFloatingGroup)
-        if (liveMap != null) liveMap.setFloating(navBtn, gaugeView, faroT ? null : mapTagBox, navHud);
+        if (followBtn != null) {
+            float fy = Math.max(22, ctlTopEdge + 4);
+            place(card, followBtn, mapW - 12 - 48, fy, 48, 48);
+            ctlTopEdge = fy + 48;
+        }
+        if (liveMap != null) liveMap.setFloating(navBtn, gaugeView, faroT ? null : mapTagBox, navHud, followBtn);
         // 2.35: los botones de «Explorar» (a la derecha) quedan entre lo de arriba y lo de abajo de este tema
         if (liveMap != null && !faroT) {
             float cb = Math.min(hasPanel ? panelY - 28 : mapH, ctlBottomEdge);
@@ -3835,6 +4022,10 @@ public class Main extends Activity {
                 else setOpen[isOpen ? 1 : 0].run();
                 return true;
             }
+        });
+        // točkić: i strelica može da se izabere i pritisne (prstom i dalje radi dodir/prevlačenje odozgo)
+        handle.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { setOpen[prefs.getBoolean("aa_panel_open", true) ? 1 : 0].run(); }
         });
         View.OnTouchListener swipeDown = new View.OnTouchListener() {
             float x0, y0;
@@ -4118,10 +4309,18 @@ public class Main extends Activity {
     /** Guarda la última ubicación buena del GPS (cada 2 min como mucho) para cuando la pantalla arranque sin señal. */
     private void saveLoc(Location l) {
         long now = SystemClock.elapsedRealtime();
-        if (locSavedAt != 0 && now - locSavedAt < 120000) return;
+        // čim kola stanu, jednom odmah: posle gašenja i paljenja mapa kreće tačno odatle i okrenuta kao kola
+        boolean stop = locMoved && l.hasSpeed() && l.getSpeed() < 0.8f;
+        if (l.hasSpeed() && l.getSpeed() > 3f) locMoved = true;
+        if (!stop && locSavedAt != 0 && now - locSavedAt < 120000) return;
+        if (stop) locMoved = false;
         locSavedAt = now;
-        prefs.edit().putFloat("last_lat", (float) l.getLatitude()).putFloat("last_lon", (float) l.getLongitude()).apply();
+        SharedPreferences.Editor e = prefs.edit().putFloat("last_lat", (float) l.getLatitude()).putFloat("last_lon", (float) l.getLongitude());
+        if (!Float.isNaN(LiveMapView.keepBr)) e.putFloat("last_br", LiveMapView.keepBr);
+        e.apply();
     }
+
+    private boolean locMoved;   // vozilo se od poslednjeg čuvanja pri zaustavljanju
 
     private Location savedLoc() {
         if (prefs == null || !prefs.contains("last_lat")) return null;
@@ -4299,14 +4498,14 @@ public class Main extends Activity {
         if (mapTagTv == null) return;
         boolean live = lastFix > 0;
         int st = gpsState();
-        if (!prefs.getBoolean("map_live", true)) mapTagTv.setText(I18n.t("Mapa en vivo apagado"));
-        else if (!live && st == 1) mapTagTv.setText(I18n.t("Sin permiso de ubicación · toca aquí"));
-        else if (!live && st == 2) mapTagTv.setText(I18n.t("Ubicación apagada · toca aquí"));
+        if (!prefs.getBoolean("map_live", true)) txt(mapTagTv, I18n.t("Mapa en vivo apagado"));
+        else if (!live && st == 1) txt(mapTagTv, I18n.t("Sin permiso de ubicación · toca aquí"));
+        else if (!live && st == 2) txt(mapTagTv, I18n.t("Ubicación apagada · toca aquí"));
         else if (liveMap == null || !liveMap.hasFix())
-            mapTagTv.setText(I18n.t(gpsStartAt > 0 && SystemClock.elapsedRealtime() - gpsStartAt > 180000 ? "Sin señal GPS · toca aquí" : "Buscando GPS…"));
-        else if (liveMap.usingFile()) mapTagTv.setText(I18n.t(live ? "Mapa sin conexión" : "Sin señal GPS · mapa sin conexión"));
-        else if (liveMap.offline()) mapTagTv.setText(I18n.t(live ? "En vivo · sin internet" : "Sin señal GPS ni internet"));
-        else mapTagTv.setText(I18n.t(live ? "Mapa en vivo" : "Sin señal GPS · última posición"));
+            txt(mapTagTv, I18n.t(gpsStartAt > 0 && SystemClock.elapsedRealtime() - gpsStartAt > 180000 ? "Sin señal GPS · toca aquí" : "Buscando GPS…"));
+        else if (liveMap.usingFile()) txt(mapTagTv, I18n.t(live ? "Mapa sin conexión" : "Sin señal GPS · mapa sin conexión"));
+        else if (liveMap.offline()) txt(mapTagTv, I18n.t(live ? "En vivo · sin internet" : "Sin señal GPS ni internet"));
+        else txt(mapTagTv, I18n.t(live ? "Mapa en vivo" : "Sin señal GPS · última posición"));
         updateFaroPill();
     }
 
@@ -4334,9 +4533,11 @@ public class Main extends Activity {
             paintLimitSign();   // 2.48: el límite de la vía también se ve sin ruta
             if (camBadgeTv != null) camBadgeTv.setVisibility(View.GONE);
             mapTagBox.setVisibility(View.VISIBLE);
+            if (followBtn != null) followBtn.setVisibility(View.VISIBLE);
             return;
         }
         mapTagBox.setVisibility(View.GONE);
+        if (followBtn != null) followBtn.setVisibility(View.GONE);   // tu je uputstvo rute; način se tada bira u meniju rute
         navHud.setVisibility(View.VISIBLE);
         if (navTurnIc != null) navTurnIc.setIcon(st != null ? st.icon : 0);
         if (navEtaTv != null) {
@@ -4502,6 +4703,7 @@ public class Main extends Activity {
         card.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { openMusicApp(); }
         });
+        Rotary.proxy(playerArt, card);   // točkić: omot zamenjuje karticu (otvara muzičku aplikaciju)
         renderTrack();
         // Oculta (2.18): se arma igual (la música sigue actualizándose sin fallar) pero no se muestra
         if (!showPlayer) board.removeView(card);
@@ -4540,6 +4742,7 @@ public class Main extends Activity {
         {"carplay", "CarPlay", "phone_iphone"}, {"web", "Navegador web", "public"}, {"files", "Archivos", "folder"},
         {"nav_home", "Ir a Casa", "location_on"}, {"nav_work", "Ir a Trabajo", "directions_car"},
         {"obd", "Vehículo (OBD-II)", "car_repair"}, {"phone", "Celular", "phone_android"},
+        {"dark", "Apagar pantalla", "dark_mode"},
         {"settings", "Ajustes", "settings"}, {"apps", "Apps", "apps"},
     };
 
@@ -4656,6 +4859,7 @@ public class Main extends Activity {
             else if ("music".equals(id)) saved = prefs.getString("music_app", null);
             else return null;
             if (slot >= 0) {
+                if (slot == 0 && carRadio()) return null;
                 saved = prefs.getString(SLOTS[slot][0], null);
                 if (saved == null) {
                     ResolveInfo r = find(SLOTS[slot][2], SLOTS[slot][3]);
@@ -5202,6 +5406,7 @@ public class Main extends Activity {
         });
         card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        Rotary.proxy(playerArt, card);
         renderTrack();
     }
 
@@ -5274,8 +5479,11 @@ public class Main extends Activity {
         View.OnLongClickListener photoLong = new View.OnLongClickListener() {
             public boolean onLongClick(View v) { photoMenu(); return true; }
         };
-        Bitmap photo = CarPhoto.load(this);
-        if (photo != null) {
+        boolean spin3d = CarSpin.on(this, prefs);
+        Bitmap photo = spin3d ? null : CarPhoto.load(this);
+        if (spin3d) {
+            place(card, carSpin(cardTap), px0, cy + 4, pw, ch - 8);
+        } else if (photo != null) {
             boolean cut = false;
             try { cut = CarPhoto.hasTransparency(photo); } catch (Throwable ignored) { }
             View pv;
@@ -5814,6 +6022,7 @@ public class Main extends Activity {
         });
         card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        Rotary.proxy(playerArt, card);
         renderTrack();
     }
 
@@ -6860,7 +7069,7 @@ public class Main extends Activity {
 
     /** Algo de StradaOS está abierto encima del inicio. */
     private boolean winBusy() {
-        return settingsView != null || drawer != null || Dlg.open > 0 || welcome != null || videoBig != null || idleView != null
+        return settingsView != null || drawer != null || Dlg.open > 0 || welcome != null || videoBig != null || idleView != null || darkView != null
             || (vpanel != null && vpanel.isOpen()) || (ppanel != null && ppanel.isOpen()) || mirageWallOpen();
     }
 
@@ -7113,14 +7322,22 @@ public class Main extends Activity {
         if (top && winShown) { winSure = false; h.postDelayed(winClosed, 900); }   // quizá la cerraron con su X
     }
 
+    /** Dok je ispred CarPlay ili druga aplikacija, mapa ne drži memoriju (samo na jedinicama sa malo RAM-a). */
+    private final Runnable mapTrim = new Runnable() { public void run() { LiveMapView.trim(); } };
+    /** Minut posle otvaranja, kad se sve smirilo (vidi Aot). */
+    private final Runnable aotRun = new Runnable() { public void run() { if (resumed) Aot.maybe(getApplicationContext()); } };
+
     @Override protected void onStart() {
         super.onStart();
+        h.removeCallbacks(mapTrim);
         winStarted = true;
         winSoon(350);
     }
 
     @Override protected void onStop() {
         super.onStop();
+        h.removeCallbacks(mapTrim);
+        h.postDelayed(mapTrim, 20000);
         winStarted = false;
         winSure = false;   // por fuera de StradaOS la pueden cerrar (Recientes) o abrir otra vez
         if (winHeld) { winHeld = false; pauseAll(); }
@@ -9882,7 +10099,7 @@ public class Main extends Activity {
         if (!carSpeed) ckGauge.setAlpha(0.35f);
         ckGauge.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (ckWide) ckSetWide(false, true); } });   // el chico (vista Mapa) vuelve a Cabina
         // tocar el mapa redondo lo agranda (en la vista Mapa, tocarlo entra a «Explorar» como siempre)
-        ckTap = new View(this);
+        ckTap = new FocusRing.Disc(this);
         place(stage, ckTap, ckMx - ckD / 2, ckCy - ckD / 2, ckD, ckD);
         ckTap.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ckSetWide(true, true); } });
         ckTap.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showMapDiag(); return true; } });
@@ -11213,6 +11430,11 @@ public class Main extends Activity {
             try { cut = CarPhoto.hasTransparency(photo); } catch (Throwable ignored) { }
             if (!cut) photo = CarPhoto.cardCrop(photo, (int) (pw * s), (int) (ph * s), 14 * s);
         }
+        if (CarSpin.on(this, prefs)) {
+            place(card, carSpin(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } }), p - 4, textB, pw, ph);
+            card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
+            return;
+        }
         View car = new Arco.Car(this, photo, cut, Carbono.car(prefs.getString("carb_car", "silver")), LIGHT, RED);
         place(card, car, p - 4, textB, pw, ph);
         car.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showSettings(C_VEHICLE); } });
@@ -12091,6 +12313,7 @@ public class Main extends Activity {
         });
         card.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { showPlayerDiag(); return true; } });
         card.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openMusicApp(); } });
+        Rotary.proxy(playerArt, card);
         renderTrack();
     }
 
@@ -12141,9 +12364,12 @@ public class Main extends Activity {
             // carros sin GPS: la foto del vehículo (o su ícono) en lugar de la velocidad
             sv.setVisibility(View.GONE);
             g.setVisibility(View.GONE);
-            Bitmap photo = CarPhoto.load(this);
+            boolean spin3d = CarSpin.on(this, prefs);
+            Bitmap photo = spin3d ? null : CarPhoto.load(this);
             float pw = w - 2 * m + 8, ph = hh - 34 - 10;
-            if (photo != null) {
+            if (spin3d) {
+                place(card, carSpin(null), m - 4, 34, pw, ph);
+            } else if (photo != null) {
                 ImageView car = new ImageView(this);
                 boolean cut = false;
                 try { cut = CarPhoto.hasTransparency(photo); } catch (Throwable ignored) { }
@@ -13056,6 +13282,7 @@ public class Main extends Activity {
         else if ("nav_work".equals(id)) navigateSavedSlot("nav_work", "Trabajo");
         else if ("obd".equals(id)) openVehiclePanel();
         else if ("phone".equals(id)) openPhonePanel();
+        else if ("dark".equals(id)) showDark();
         else openDrawer();
     }
 
@@ -13191,7 +13418,7 @@ public class Main extends Activity {
     static final String[] MUSIC_PKGS = {"com.spotify.music", "in.krosbits.musicolet", "com.google.android.apps.youtube.music",
         "com.maxrave.simpmusic", "com.maxmpz.audioplayer", "org.videolan.vlc", "deezer.android.app", "com.amazon.mp3",
         "com.apple.android.music", "com.soundcloud.android", "com.google.android.youtube", "com.aspiro.tidal", "com.zionhuang.music",
-        "it.vfsfitvnm.vimusic", "app.vitune.android", "com.kapp.youtube.final"};
+        "it.vfsfitvnm.vimusic", "app.vitune.android", "com.kapp.youtube.final", "com.aimp.player"};
     static final String[] NAV_PKGS = {"com.waze", "com.google.android.apps.maps", "com.google.android.apps.mapslite", "com.sygic.aura",
         "net.osmand", "net.osmand.plus", "app.organicmaps", "com.mapswithme.maps.pro", "com.here.app.maps", "ru.yandex.yandexnavi",
         "com.huawei.maps.app", "cz.seznam.mapy", "com.tomtom.gplay.navapp", "com.navitel", "com.magicearth.app"};
@@ -14041,7 +14268,7 @@ public class Main extends Activity {
         Date now = new Date();
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
-        timeTv.setText(I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
+        txt(timeTv, I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
         if ((cardsClock || ckClock || mgClock || arClock) && !h24) {
             // Premium Cards: la hora llena la tarjeta; «a. m.»/«PM» en pequeño para que quepa (Sport Cockpit: un poco)
             String tt = timeTv.getText().toString();
@@ -14057,11 +14284,20 @@ public class Main extends Activity {
             String tt = timeTv.getText().toString();
             int sp = tt.indexOf(' ');
             if (!h24 && sp > 0) { timeTv.setText(tt.substring(0, sp)); crAmTv.setText(tt.substring(sp + 1)); }
-            else crAmTv.setText(I18n.sdf("EEE d").format(now));
+            else txt(crAmTv, I18n.sdf("EEE d").format(now));
         }
         String d = I18n.sdf(ckClock || mgClock || arClock || (vertical && !(premium && !mapOnly)) || (obdShortDate && obdBarOn()) ? "EEE d MMM" : I18n.datePattern()).format(now);
-        dateTv.setText(d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
-        greetTv.setText(greetingText());
+        txt(dateTv, d.substring(0, 1).toUpperCase(I18n.loc) + d.substring(1));
+        txt(greetTv, boldName(greetingText()));
+    }
+
+    /** Ime u pozdravu gore desno podebljano. */
+    private CharSequence boldName(String t) {
+        String n = prefs.getString("user_name", "").trim();
+        if (n.length() == 0 || !t.endsWith(n)) return t;
+        android.text.SpannableString b = new android.text.SpannableString(t);
+        b.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), t.length() - n.length(), t.length(), 0);
+        return b;
     }
 
     /** «Buenos días/Buenas tardes/Buenas noches, <nombre>» en el idioma del launcher (inicio y bienvenida). */
@@ -14372,7 +14608,7 @@ public class Main extends Activity {
         if (!fromObd) conv = speedFix(conv);      // la corrección del velocímetro es para el GPS
         if (idleView != null) {
             float iv = conv;
-            if (idleSpeedTv != null) idleSpeedTv.setText(ok ? String.valueOf(Math.round(kmh < 2 ? 0 : iv)) : "--");
+            if (idleSpeedTv != null) txt(idleSpeedTv, ok ? String.valueOf(Math.round(kmh < 2 ? 0 : iv)) : "--");
             if (idleGauge != null) idleGauge.setSpeed(kmh < 2 ? 0 : iv, ok);
         }
         if (ppanel != null) ppanel.setSpeed(kmh < 2 ? 0 : conv, ok);
@@ -14380,7 +14616,7 @@ public class Main extends Activity {
         try { limitCheck(ok && kmh >= 2 ? conv : 0); } catch (Throwable ignored) { }
         if (speedTv == null) return;
         float v = conv;
-        speedTv.setText(ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--");
+        txt(speedTv, ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--");
         if (carGauge != null) carGauge.setSpeed(kmh < 2 ? 0 : v, ok);
         if (mapGauge != null) mapGauge.setSpeed(kmh < 2 ? 0 : v, ok);
         if (faroGauge != null) {
@@ -14391,7 +14627,7 @@ public class Main extends Activity {
         if (crStripV != null) crStripV.setSpeed(kmh < 2 ? 0 : v, ok);
         if (crBig != null) crBig.setSpeed(kmh < 2 ? 0 : v, ok);
         crLimit();
-        if (mgSpeedHead != null) mgSpeedHead.setText(I18n.t("Velocidad") + " · " + (fromObd ? "OBD" : "GPS"));
+        if (mgSpeedHead != null) txt(mgSpeedHead, I18n.t("Velocidad") + " · " + (fromObd ? "OBD" : "GPS"));
         if (ckGauge != null) {
             ckGauge.setSpeed(kmh < 2 ? 0 : v, ok);
             ckGauge.setLimit(limitShown());
@@ -14400,10 +14636,11 @@ public class Main extends Activity {
             arGauge.setSpeed(kmh < 2 ? 0 : v, ok);
             arGauge.setLimit(limitShown());
         }
-        if (topSpeedTv != null) topSpeedTv.setText((ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--") + " " + (useMph() ? "mph" : "km/h"));
+        if (topSpeedTv != null) txt(topSpeedTv, (ok ? String.valueOf(Math.round(kmh < 2 ? 0 : v)) : "--") + " " + (useMph() ? "mph" : "km/h"));
         int gs = ok ? 0 : gpsState();
-        gpsTv.setText(fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
-        gpsDot.setBackground(round(ok ? 0xFF3DDC84 : MUTED, 4));
+        txt(gpsTv, fromObd ? "OBD" : ok ? "GPS" : I18n.t(gs == 1 ? "Sin permiso" : gs == 2 ? "GPS apagado" : "Buscando GPS"));
+        int dot = ok ? 0xFF3DDC84 : MUTED;
+        if (!Integer.valueOf(dot).equals(gpsDot.getTag())) { gpsDot.setTag(dot); gpsDot.setBackground(round(dot, 4)); }
         updateMapTag();
     }
 
@@ -14494,6 +14731,7 @@ public class Main extends Activity {
         if (Tw.present && Tw.command(this, code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
         // 2.49 (#128, #127): pantallas FYT (com.syu.bt): por el módulo Bluetooth de com.syu.ms
         if (FytBt.present && FytBt.command(code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
+        if (Wwc2Bt.present && Wwc2Bt.command(code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
         // 2.55.1 (#157): pantallas con el Bluetooth NWD com.bt.bc03 + «Musica BT» com.nwd.bt.music y la canción de ese
         // Bluetooth: por su servicio (en las demás pantallas NwdBt devuelve false y todo sigue igual)
         if ("bt".equals(curOrigin) && NwdBt.command(this, code == KeyEvent.KEYCODE_MEDIA_NEXT ? 1 : code == KeyEvent.KEYCODE_MEDIA_PREVIOUS ? -1 : 0)) return true;
@@ -14528,11 +14766,23 @@ public class Main extends Activity {
         sendOrderedBroadcast(i2, null);
     }
 
+    /** Isti tekst se ne postavlja ponovo: TextView bi se svake sekunde iznova merio i crtao. */
+    private static void txt(TextView v, CharSequence t) {
+        if (!android.text.TextUtils.equals(v.getText(), t)) v.setText(t);
+    }
+
+    private void setPlayIcon(boolean on) {
+        Bitmap b = asset(on ? "ic/pause.png" : "ic/play_arrow.png");
+        if (playIc.getTag() == b) return;
+        playIc.setTag(b);
+        playIc.setImageBitmap(b);
+    }
+
     private void updatePlayIcon() {
         if (playIc == null) return;
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         boolean on = playingState != null ? playingState : am.isMusicActive();
-        playIc.setImageBitmap(asset(on ? "ic/pause.png" : "ic/play_arrow.png"));
+        setPlayIcon(on);
         if (ckDot != null) ckDot.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
         crPlaying();
     }
@@ -14541,10 +14791,14 @@ public class Main extends Activity {
 
     private void showTrack(NowPlaying.Track t) {
         long now = SystemClock.elapsedRealtime();
+        if (Wwc2Bt.present && !"bt".equals(t.origin)) Wwc2Sound.local(t.clear ? Boolean.FALSE : t.playing);
         if ("bt".equals(t.origin) && t.positionMs >= 0) { btPosMs = t.positionMs; btPosAt = now; }
         // Pantalla HCN con una canción local sonando (issue #5): el celular conectado por Bluetooth manda su canción
         // aunque esté en pausa; no reemplaza la del equipo. Al cambiar de fuente, el equipo borra el archivo y entra.
         if ("bt".equals(t.origin) && "hcn".equals(curOrigin) && Hcn.blocksBt()) return;
+        // wwc2: povezan telefon javlja svoju pesmu i dok stoji; ne sme da skloni ono što svira na jedinici (npr. AIMP)
+        if (Wwc2Bt.present && "bt".equals(t.origin) && !Boolean.TRUE.equals(t.playing) && curOrigin != null && !"bt".equals(curOrigin)
+                && Boolean.TRUE.equals(playingState)) return;
         boolean hasContent = t.title != null || t.artist != null;
         // Un aviso sin pista de otra fuente (p. ej. el sistema cuando entra la cámara de reversa)
         // no debe borrar ni pausar lo que muestra la fuente actual.
@@ -14861,6 +15115,7 @@ public class Main extends Activity {
                 + "\n\n" + Hcn.report()
                 + "\n" + Tw.report()
                 + "\n" + FytBt.report()
+                + "\n" + Wwc2Bt.report()
                 + (Fyt.detect(this) ? "\nMúsica USB FYT (com.syu.music): " + NowPlaying.fytMusicGot + " avisos" + (NowPlaying.fytMusicAt > 0 ? ", el último hace " + ((SystemClock.elapsedRealtime() - NowPlaying.fytMusicAt) / 1000) + " s: " + NowPlaying.fytMusicLast : "") : "")
                 + "\nBluetooth del sistema (AVRCP): " + (NowPlaying.avrcpAt == 0 ? "ningún aviso"
                     : NowPlaying.avrcpCount + " avisos, el último hace " + ((SystemClock.elapsedRealtime() - NowPlaying.avrcpAt) / 1000)
@@ -15059,28 +15314,28 @@ public class Main extends Activity {
         if (trackTv == null) return;
         if (curTitle == null && curArtist == null) {
             notifHint = wantsNotifAccess();
-            trackTv.setText(I18n.t(notifHint ? "Música sonando" : "Nada sonando"));
-            artistTv.setText(I18n.t(notifHint ? "Toca para ver la canción" : "Radio, Bluetooth o USB"));
-            sourceTv.setText("");
-            timePosTv.setText("");
+            txt(trackTv, I18n.t(notifHint ? "Música sonando" : "Nada sonando"));
+            txt(artistTv, I18n.t(notifHint ? "Toca para ver la canción" : "Radio, Bluetooth o USB"));
+            txt(sourceTv, "");
+            txt(timePosTv, "");
             playerArt.setArt(null);
             playerArt.setProgress(-1);
             if (faroBar != null) faroBar.set(-1);
             if (crWave != null) crWave.set(0);
-            if (cdPosTv != null) { cdPosTv.setText(""); cdDurTv.setText(""); }
+            if (cdPosTv != null) { txt(cdPosTv, ""); txt(cdDurTv, ""); }
         } else {
             boolean aaOff = curSource != null && curSource.toLowerCase(ES).contains("headunit")
                     && ("Conectado".equalsIgnoreCase(curArtist) || "Connected".equalsIgnoreCase(curArtist));
-            trackTv.setText(curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
-            artistTv.setText(aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
-            sourceTv.setText(curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
+            txt(trackTv, curTitle != null ? curTitle : (curSource != null ? I18n.t(curSource) : ""));
+            txt(artistTv, aaOff ? I18n.t("Activa «Pista actual de AA» en Open Headunit") : (curArtist != null ? curArtist : ""));
+            txt(sourceTv, curSource != null ? I18n.t(curSource).toUpperCase(I18n.loc) : "");
             playerArt.setArt(curArt != null || aaOff ? curArt : onlineCover());
             updateProgress();
         }
         if (playIc != null) {
             boolean on = playingState != null ? playingState
                     : ((AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive();
-            playIc.setImageBitmap(asset(on ? "ic/pause.png" : "ic/play_arrow.png"));
+            setPlayIcon(on);
             if (ckDot != null) ckDot.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             crPlaying();
         }
@@ -15146,23 +15401,23 @@ public class Main extends Activity {
         updateCardsVol();
         if (cdPosTv != null) {
             boolean has = playerArt != null && (curTitle != null || curArtist != null) && durMs > 0;
-            cdPosTv.setText(has && posKnown ? fmt(currentPos()) : "");
-            cdDurTv.setText(has ? fmt(durMs) : "");
+            txt(cdPosTv, has && posKnown ? fmt(currentPos()) : "");
+            txt(cdDurTv, has ? fmt(durMs) : "");
         }
         if (playerArt == null || (curTitle == null && curArtist == null)) return;
         if (durMs > 0 && posKnown) {
             long p = currentPos();
             playerArt.setProgress(p / (float) durMs);
-            timePosTv.setText(fmt(p) + "  /  " + fmt(durMs));
+            txt(timePosTv, fmt(p) + "  /  " + fmt(durMs));
             if (faroBar != null) faroBar.set(p / (float) durMs);
             if (crWave != null) crWave.set(p / (float) durMs);
         } else if (durMs > 0) {
             playerArt.setProgress(-1);
-            timePosTv.setText(fmt(durMs));
+            txt(timePosTv, fmt(durMs));
             if (faroBar != null) faroBar.set(-1);
         } else {
             playerArt.setProgress(-1);
-            timePosTv.setText("");
+            txt(timePosTv, "");
             if (faroBar != null) faroBar.set(-1);
         }
     }
@@ -15195,7 +15450,17 @@ public class Main extends Activity {
             .setNegativeButton("Cerrar", null).show();
     }
 
+    private static final int REQ_DIAG_W = 85;
+    private boolean askedDiagWrite;
+
     private void runDiag() {
+        // Android 6–9: dozvola za memoriju, da StradaDiag bude u glavnoj memoriji; bez nje ide u folder aplikacije
+        if (SDK >= 23 && SDK <= 28 && !askedDiagWrite
+                && checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            askedDiagWrite = true;
+            requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_DIAG_W);
+            return;
+        }
         toast("Exportando… puede tardar un minuto");
         new Thread(new Runnable() {
             public void run() {
@@ -15204,7 +15469,9 @@ public class Main extends Activity {
                     public void run() {
                         new TB(Main.this, dlg())
                             .setTitle("Diagnóstico listo")
-                            .setMessage("Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub.")
+                            .setMessage(r.contains("\nUSB: ")
+                                ? "Se guardó en:\n" + r + "\n\nLa carpeta StradaDiag ya está también en la memoria USB (Android/data). Adjúntala en un «issue» del repositorio de StradaOS en GitHub."
+                                : "Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub. Si conectas una memoria USB antes de exportar, se copia sola.")
                             .setPositiveButton("OK", null).show();
                     }
                 });
@@ -15382,6 +15649,7 @@ public class Main extends Activity {
 
     /** Qué app abre cada botón en esta pantalla: la elegida o la que StradaOS detectó. */
     private String shortcutLabel(String key) {
+        if ("radio".equals(key) && carRadio()) return (prefs.contains(key) ? "" : "Automático · ") + I18n.t("Pantalla original del carro");
         String c = prefs.getString(key, null);
         if (c != null) return labelOf(c);
         if ("btaudio".equals(key)) { ComponentName cn = btMusicApp(); return cn != null ? "Automático · " + labelOf(cn.flattenToString()) : "No encontrada"; }
@@ -15493,15 +15761,31 @@ public class Main extends Activity {
 
     private void photoMenu() {
         final boolean has = CarPhoto.load(this) != null;
-        String[] opts = has ? new String[]{"Elegir otra foto", "Quitar la foto"} : new String[]{"Elegir foto"};
+        final boolean can3d = CarSpin.available(this), on3d = CarSpin.on(this, prefs);
+        final java.util.List<String> opts = new java.util.ArrayList<String>();
+        opts.add(has ? "Elegir otra foto" : "Elegir foto");
+        if (has) opts.add("Quitar la foto");
+        if (can3d) opts.add(on3d ? "Usar la foto en vez del auto 3D" : "Usar el auto 3D (W204)");
         new TB(this, dlg())
             .setTitle("Foto del vehículo")
-            .setItems(opts, new DialogInterface.OnClickListener() {
+            .setItems(opts.toArray(new String[0]), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int w) {
-                    if (w == 0) pickPhoto();
-                    else { CarPhoto.delete(Main.this); rebuild(); }
+                    String o = opts.get(w);
+                    if (o.startsWith("Elegir")) pickPhoto();
+                    else if (o.equals("Quitar la foto")) { CarPhoto.delete(Main.this); rebuild(); }
+                    else { prefs.edit().putBoolean(CarSpin.P_ON, !on3d).apply(); rebuild(); }
                 }
             }).show();
+    }
+
+    /** Auto 3D (CarSpin) na kartici vozila: prevlačenje ga okreće, dodir kao na kartici, držanje otvara meni fotografije. */
+    private View carSpin(View.OnClickListener tap) {
+        CarSpin sp = new CarSpin(this, prefs);
+        if (tap != null) sp.setOnClickListener(tap);
+        sp.setOnLongClickListener(new View.OnLongClickListener() {
+            public boolean onLongClick(View v) { photoMenu(); return true; }
+        });
+        return sp;
     }
 
     private void pickPhoto() {
@@ -15825,6 +16109,85 @@ public class Main extends Activity {
             BG = 0xFF15171C; CARD = 0xFF1E2128; INNER = 0xFF262A33; BTN = 0xFF2A2E37; DOCK = 0xFF0D0E11;
             TEXT = 0xFFF2F3F5; MUTED = 0xFF8B9099; SOFT = 0xFFC5C8CE; CIRCLE = 0xFF23262E; ICON = 0xFFFFFFFF;
         }
+        try { applyBrightness(); } catch (Throwable e) { Guard.log("Osvetljenost: " + e); }
+    }
+
+    // ── Osvetljenost ekrana za dan i noć (ideja iz LiteDash-a, Brightness.kt, GPL-3.0) ──
+    // Sa dozvolom „Menjanje sistemskih podešavanja" menja osvetljenost sistema i pri isključivanju vraća korisnikovu;
+    // bez nje važi samo dok se vidi StradaOS (osvetljenost prozora).
+    static final int[] BRIGHT_LV = {5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100};
+    private int brightApplied = -2;
+
+    private boolean canWriteSettings() {
+        if (SDK < 23) return true;
+        try { return android.provider.Settings.System.canWrite(this); } catch (Throwable e) { return false; }
+    }
+
+    /** Noć za osvetljenost: u Auto i Sistem isto što i tema; inače po satima ili suncu (bez merenja osvetljenosti). */
+    private boolean brightNight() {
+        String mode = prefs.getString("theme", "dark");
+        if ("system".equals(mode) || ("auto".equals(mode) && !prefs.getBoolean("auto_bright", false))) return !LIGHT;
+        return darkHours(false);
+    }
+
+    private void applyBrightness() {
+        if (prefs == null) return;
+        if (!prefs.getBoolean("dn_bright", false)) { if (brightApplied != -2 || prefs.contains("dn_bright_user")) restoreBrightness(); return; }
+        int pct = brightNight() ? prefs.getInt("dn_bright_night", 30) : prefs.getInt("dn_bright_day", 100);
+        if (pct == brightApplied) return;
+        brightApplied = pct;
+        final int v = Math.max(1, Math.round(pct * 255f / 100f));
+        if (canWriteSettings()) {
+            final Context app = getApplicationContext();
+            if (!prefs.contains("dn_bright_user")) {
+                int cur = -1;
+                try { cur = android.provider.Settings.System.getInt(getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, -1); } catch (Throwable ignored) { }
+                if (cur >= 0) prefs.edit().putInt("dn_bright_user", cur).apply();
+            }
+            windowBrightness(-1f);
+            new Thread(new Runnable() { public void run() {
+                try {
+                    android.content.ContentResolver r = app.getContentResolver();
+                    android.provider.Settings.System.putInt(r, android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE,
+                        android.provider.Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+                    android.provider.Settings.System.putInt(r, android.provider.Settings.System.SCREEN_BRIGHTNESS, v);
+                } catch (Throwable e) { Guard.log("Osvetljenost sistema: " + e); }
+            }}).start();
+        } else {
+            windowBrightness(pct / 100f);
+        }
+    }
+
+    /** Isključeno: vraća osvetljenost koju je korisnik imao pre (ako je StradaOS menjao sistemsku). */
+    private void restoreBrightness() {
+        brightApplied = -2;
+        windowBrightness(-1f);
+        final int user = prefs.getInt("dn_bright_user", -1);
+        prefs.edit().remove("dn_bright_user").apply();
+        if (user < 0 || !canWriteSettings()) return;
+        final Context app = getApplicationContext();
+        new Thread(new Runnable() { public void run() {
+            try { android.provider.Settings.System.putInt(app.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, user); }
+            catch (Throwable ignored) { }
+        }}).start();
+    }
+
+    private void windowBrightness(float f) {
+        try {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            if (lp.screenBrightness == f) return;
+            lp.screenBrightness = f;
+            getWindow().setAttributes(lp);
+        } catch (Throwable ignored) { }
+    }
+
+    private void askWriteSettings() {
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                android.net.Uri.parse("package:" + getPackageName())));
+        } catch (Throwable e) {
+            toast("Esta pantalla no tiene ese ajuste: el brillo cambia solo mientras se ve StradaOS");
+        }
     }
 
     // ── Espera antes de cambiar de tema (Auto, Sistema y Luces) ──
@@ -15923,12 +16286,96 @@ public class Main extends Activity {
     private final android.database.ContentObserver lightsObs = new android.database.ContentObserver(new Handler(android.os.Looper.getMainLooper())) {
         @Override public void onChange(boolean selfChange) {
             try {
-                if (prefs == null || root == null || !themeUses("system") || !fytOn()) return;
+                if (prefs == null || root == null || !themeUses("system")) return;
+                if (!fytOn() && !Lights.learned(prefs)) return;
                 h.removeCallbacks(brightApply);
                 h.postDelayed(brightApply, 300);
             } catch (Throwable ignored) { }
         }
     };
+
+    /** Prati car_mode (FYT) i, ako su naučena, svetla kola iz sistemskih podešavanja (Lights). */
+    private void watchLights() {
+        try { getContentResolver().unregisterContentObserver(lightsObs); } catch (Throwable ignored) { }
+        try {
+            getContentResolver().registerContentObserver(android.provider.Settings.System.getUriFor(Fyt.CAR_MODE), false, lightsObs);
+        } catch (Throwable ignored) { }
+        android.net.Uri u = Lights.uri(prefs);
+        if (u != null) try { getContentResolver().registerContentObserver(u, false, lightsObs); } catch (Throwable ignored) { }
+    }
+
+    /** Svetla kola: naučena (bilo koji ekran) imaju prednost, pa FYT; 1 upaljena, 0 ugašena, -1 ne zna se. */
+    private int carLights() {
+        int l = Lights.state(this, prefs);
+        return l >= 0 ? l : fytLights();
+    }
+
+    /** „Nauči svetla kola": snimak podešavanja sa ugašenim, pa sa upaljenim svetlima; ono što se promenilo su farovi. */
+    private void learnLights() {
+        final String[] ask = {"Apaga las luces del carro y toca Siguiente", "Ahora enciende las luces (de posición o bajas) y toca Siguiente"};
+        final int[] step = {0};
+        final java.util.Map<String, String>[] off = new java.util.Map[1];
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        final TextView msg = tv(ask[0], 17, TEXT, true);
+        msg.setSingleLine(false);
+        msg.setEllipsize(null);
+        box.addView(msg);
+        final AlertDialog d = new TB(this, dlg()).setTitle("Aprender las luces del carro").setView(box)
+            .setPositiveButton("Siguiente", null).setNegativeButton("Cancelar", null).create();
+        d.setOnShowListener(new DialogInterface.OnShowListener() { public void onShow(DialogInterface di) {
+            final android.widget.Button next = d.getButton(AlertDialog.BUTTON_POSITIVE);
+            next.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+                next.setEnabled(false);
+                msg.setText(I18n.t("Leyendo los ajustes de la pantalla…"));
+                final Context app = getApplicationContext();
+                new Thread(new Runnable() { public void run() {
+                    final java.util.Map<String, String> snap = Lights.snapshot(app);
+                    h.post(new Runnable() { public void run() {
+                        if (!d.isShowing()) return;
+                        next.setEnabled(true);
+                        if (step[0] == 0) {
+                            off[0] = snap;
+                            step[0] = 1;
+                            msg.setText(I18n.t(ask[1]));
+                            return;
+                        }
+                        d.dismiss();
+                        lightsResult(Lights.changed(off[0], snap));
+                    }});
+                }}).start();
+            }});
+        }});
+        d.show();
+    }
+
+    /** Rezultat učenja: jedno podešavanje koje zvuči kao svetla se čuva odmah; inače korisnik bira. */
+    private void lightsResult(final java.util.List<String[]> ch) {
+        if (ch.isEmpty()) {
+            new TB(this, dlg()).setTitle("No cambió ningún ajuste")
+                .setMessage("Esta pantalla no guarda las luces en sus ajustes. Para el tema por horario usa Apariencia → Tema → Auto.")
+                .setPositiveButton("Aceptar", null).show();
+            return;
+        }
+        if (Lights.soundsLikeLights(ch.get(0)[0]) && (ch.size() == 1 || !Lights.soundsLikeLights(ch.get(1)[0]))) {
+            lightsSaved(ch.get(0));
+            return;
+        }
+        int n = Math.min(8, ch.size());
+        final String[] opts = new String[n];
+        for (int i = 0; i < n; i++) opts[i] = ch.get(i)[0] + " = " + ch.get(i)[1];
+        new TB(this, dlg()).setTitle("¿Cuáles son las luces?").setItems(opts, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface di, int w) { lightsSaved(ch.get(w)); }
+        }).setNegativeButton("Cancelar", null).show();
+    }
+
+    private void lightsSaved(String[] kv) {
+        Lights.save(prefs, kv[0], kv[1]);
+        watchLights();
+        toast(I18n.t("Luces aprendidas:") + " " + kv[0]);
+        if (themeUses("system")) { int was = themeKey(); applyThemeNow(); if (was != themeKey()) { applyAccent(); rebuild(); } }
+        if (settingsView != null) showSettings(settingsCat);
+    }
 
     // ── Equipo: marca de la pantalla (Ajustes → Tu vehículo → Equipo) ──
 
@@ -15943,6 +16390,16 @@ public class Main extends Activity {
 
     private Fyt fyt;
     private TextView carDataTv;
+
+    /** Kontakt i napon na wwc2 jedinicama. */
+    private final Wwc2.Listener wwc2 = new Wwc2.Listener() {
+        public void onIgnition() {
+            hideDark();
+            Wwc2Sound.forget();
+            bootMusic(3000);   // ne radi ništa ako muzika već svira ili ako je povezan CarPlay
+        }
+        public void onData() { updateCarData(); }
+    };
 
     /** Datos del carro de la FYT (batería y temperatura exterior): solo con la opción activada. */
     private void startFyt() {
@@ -15959,6 +16416,26 @@ public class Main extends Activity {
         updateCarData();
     }
 
+    /** Napon ili temperatura sa jedinice čitaju se samo dok se nešto od toga prikazuje. */
+    private void pollWwc2() {
+        Wwc2.poll(prefs != null && (prefs.getBoolean("wwc2_volt", false) || prefs.getBoolean("wwc2_temp", true) && Wwc2.hasCar(this)));
+    }
+
+    /** Sirovi podaci sa CAN kutije, da se vidi šta od njih ovaj auto zaista šalje. */
+    private void showCanData() {
+        final Context c = getApplicationContext();
+        new Thread(new Runnable() { public void run() {
+            final String d = Wwc2.canData(c);   // odgovara druga aplikacija i ume da kasni
+            h.post(new Runnable() { public void run() {
+                if (isFinishing()) return;
+                new TB(Main.this, dlg()).diag().setTitle("Datos de la caja CAN").setMessage(d.length() > 0 ? d : I18n.t("Sin datos"))
+                    .setPositiveButton("OK", null)
+                    .setNeutralButton("Actualizar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface x, int w) { showCanData(); } })
+                    .show();
+            }});
+        }}, "wwc2-can").start();
+    }
+
     /** Datos del carro en la barra de arriba, a la izquierda de los íconos de Wi-Fi y Bluetooth. */
     private void addCarData(LinearLayout bar) {
         carDataTv = tv("", 15, TEXT, true);
@@ -15972,14 +16449,23 @@ public class Main extends Activity {
 
     /** all = true: todo lo que llegó, aunque no se muestre en el inicio (para Ajustes). */
     private String carDataText(boolean all) {
-        if (fyt == null) return "";
         StringBuilder b = new StringBuilder();
+        boolean f = "F".equals(prefs.getString("temp_unit", "C"));
+        if (fyt == null) {
+            if (Wwc2.voltDeci > 0 && (all || Wwc2.voltReal && prefs.getBoolean("wwc2_volt", false)))
+                b.append(String.format(java.util.Locale.getDefault(), "%.1f V", Wwc2.voltDeci / 10f));
+            if (Wwc2.tempDeci != Wwc2.NO_TEMP && (all || prefs.getBoolean("wwc2_temp", true))) {
+                float c = Wwc2.tempDeci / 10f;   // sa pola stepena, kao na instrument tabli
+                b.append(b.length() > 0 ? "  ·  " : "").append(f ? Math.round(c * 9f / 5f + 32) + " °F"
+                    : String.format(java.util.Locale.getDefault(), "%.1f °C", c));
+            }
+            return b.toString();
+        }
         if (fyt.hasVolt() && (all || prefs.getBoolean("fyt_volt", false)))
             b.append(String.format(java.util.Locale.getDefault(), "%.1f V", fyt.voltDeci / 10f));
         if (fyt.hasTemp() && (all || prefs.getBoolean("fyt_temp", false))) {
             if (b.length() > 0) b.append("  ·  ");
             float c = fyt.tempDeci / 10f;
-            boolean f = "F".equals(prefs.getString("temp_unit", "C"));
             b.append(Math.round(f ? c * 9f / 5f + 32 : c)).append(f ? " °F" : " °C");
         }
         return b.toString();
@@ -16201,10 +16687,13 @@ public class Main extends Activity {
     }
 
     /** Modo automático: ¿estamos en el horario oscuro? (por defecto de 6 p. m. a 6 a. m., como siempre). */
-    private boolean darkHours() {
+    private boolean darkHours() { return darkHours(true); }
+
+    /** byBright = false: bez merenja osvetljenosti (za osvetljenost dan/noć, da ne prati samu sebe). */
+    private boolean darkHours(boolean byBright) {
         // #36 (RGalindo2004): pantallas que bajan el brillo al prender las luces → oscuro con poco brillo.
         // Si la pantalla no informa su brillo, siguen las horas fijas.
-        if (prefs.getBoolean("auto_bright", false)) {
+        if (byBright && prefs.getBoolean("auto_bright", false)) {
             int b = brightnessPct();
             if (b >= 0) {
                 int thr = prefs.getInt("bright_dark", 40);
@@ -16257,7 +16746,7 @@ public class Main extends Activity {
 
     /** Modo «Sistema»: sigue el modo oscuro de la pantalla (algunas lo activan al encender las luces del carro). */
     private boolean systemNight() {
-        int l = fytLights();   // FYT: las luces del carro (car_mode); las demás pantallas, el modo oscuro de Android
+        int l = carLights();   // svetla kola (naučena ili FYT car_mode); inače tamni režim Androida
         if (l >= 0) return l == 1;
         try {
             return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -16448,6 +16937,7 @@ public class Main extends Activity {
     private int settingsPendingY = -1;   // posición por restaurar en una página que aún no se ha acomodado
 
     private void closeSettings() {
+        if (rotary != null) rotary.keepPlace(false);
         settingsCat = -1;
         styleTab = -1;
         styleFlip.clear();
@@ -16459,6 +16949,7 @@ public class Main extends Activity {
     }
 
     private void showSettings(int cat) {
+        if (rotary != null) rotary.keepPlace(cat != 0 && settingsView != null);
         float keep = s;
         s = uiS;
         try { showSettings0(cat); } finally { s = keep; }
@@ -17080,6 +17571,10 @@ public class Main extends Activity {
         LinearLayout f = section(body, "Foto");
         row(f, "Foto del vehículo", "Se usa tal cual; si quieres, le puedes quitar el fondo", CarPhoto.load(this) != null ? "Configurada" : "Sin foto",
             new Runnable() { public void run() { photoMenu(); } });
+        if (CarSpin.available(this))
+            toggle(f, "Auto 3D en la tarjeta", "En vez de la foto: un W204 que giras con el dedo", prefs.getBoolean(CarSpin.P_ON, false), new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean(CarSpin.P_ON, i == 1).apply(); rebuild(); showSettings(settingsCat);
+            }});
         LinearLayout un = section(body, "Unidades");
         String su = prefs.getString("speed_unit", "auto");
         segmented(un, "Velocidad", "Automático: mph en EE. UU. y Reino Unido", new String[]{"Auto", "km/h", "mph"}, "kmh".equals(su) ? 1 : "mph".equals(su) ? 2 : 0,
@@ -17129,14 +17624,50 @@ public class Main extends Activity {
         LinearLayout eq = section(body, "Equipo");
         final String[] hws = {"auto", "generic", "fyt"};
         boolean det = Fyt.detect(this);
+        boolean wwc = !det && Wwc2.detect(this);
         String detTxt = det ? I18n.t("Detectada:") + " FYT" + (Fyt.platform().length() > 0 ? " · " + Fyt.platform() : "")
-                : I18n.t("No se detectó una marca con funciones propias");
+                : wwc ? I18n.t("Detectada:") + " wwc2" : I18n.t("No se detectó una marca con funciones propias");
         segmented(eq, "Marca de la pantalla", detTxt, new String[]{"Auto", "Genérica", "FYT"},
             Math.max(0, java.util.Arrays.asList(hws).indexOf(prefs.getString("hw", "generic"))), new IntCb() { public void on(int i) {
                 prefs.edit().putString("hw", hws[i]).apply();
                 stopFyt(); startFyt();
                 applyThemeNow(); applyAccent(); rebuild(); showSettings(settingsCat);   // «Sistema» pasa a seguir (o no) las luces
             }});
+        if (wwc) {
+            toggle(eq, "Tensión de la batería", Wwc2.voltReal || Wwc2.voltDeci < 0 ? "Medida por la pantalla; no necesita la caja CAN"
+                    : "La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar",
+                prefs.getBoolean("wwc2_volt", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("wwc2_volt", i == 1).apply();
+                    pollWwc2();
+                    updateCarData(); showSettings(settingsCat);
+                }});
+            if (Wwc2.hasCar(this)) toggle(eq, "Temperatura exterior", "Del sensor del carro; necesita la caja CAN",
+                prefs.getBoolean("wwc2_temp", true), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("wwc2_temp", i == 1).apply();
+                    pollWwc2();
+                    updateCarData(); showSettings(settingsCat);
+                }});
+            if (Doors.supported(this)) {
+                final boolean dOn = prefs.getBoolean(Doors.P_ON, false);
+                toggle(eq, "Aviso pequeño de puertas", dOn && !NotifArt.running ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                        : "En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta",
+                    dOn, new IntCb() { public void on(int i) {
+                        prefs.edit().putBoolean(Doors.P_ON, i == 1).apply();
+                        Doors.refresh(Main.this);
+                        if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
+                    }});
+            }
+            String volt = carDataText(true);
+            String acc = Wwc2.acc < 0 ? "" : I18n.t("Contacto:") + " " + I18n.t(Wwc2.acc == 1 ? "encendido" : "apagado");
+            row(eq, "Lectura actual", "Lo que informa el sistema de fábrica de la pantalla",
+                volt.length() + acc.length() == 0 ? I18n.t("Sin datos") : acc + (volt.length() > 0 && acc.length() > 0 ? " · " : "") + volt,
+                new Runnable() { public void run() {
+                    Wwc2.refresh();
+                    h.postDelayed(new Runnable() { public void run() { if (settingsView != null) showSettings(settingsCat); } }, 500);
+                }});
+            if (Wwc2.hasCar(this)) row(eq, "Datos de la caja CAN", "Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen", null,
+                new Runnable() { public void run() { showCanData(); } });
+        }
         if (fytOn()) {
             toggle(eq, "Datos del carro", "Elige qué datos del carro se ven arriba, junto al Wi-Fi",
                 prefs.getBoolean("fyt_data", false), new IntCb() { public void on(int i) {
@@ -17242,13 +17773,28 @@ public class Main extends Activity {
         String t = prefs.getString("theme", "dark");
         final String[] themes = {"dark", "light", "auto", "system"};
         final boolean fy = fytOn();
-        segmented(c, "Modo", fy ? "Auto: por horario. Sistema: sigue las luces del carro (pantalla FYT)"
+        segmented(c, "Modo", fy || Lights.learned(prefs) ? "Auto: por horario. Sistema: sigue las luces del carro"
                 : "Auto: por horario. Sistema: sigue el modo oscuro de la pantalla (algunas lo cambian al encender las luces)",
             new String[]{"Oscuro", "Claro", "Auto", "Sistema"},
             Math.max(0, java.util.Arrays.asList(themes).indexOf(t)), new IntCb() { public void on(int i) {
                 prefs.edit().putString("theme", themes[i]).apply();
                 applyThemeNow(); applyAccent(); rebuild(); showSettings(settingsCat);
             }});
+        if ("system".equals(t)) {
+            // svetla kola učenjem (Lights): za ekrane koji nisu FYT, npr. wwc2
+            final boolean lo = Lights.learned(prefs);
+            int l = carLights();
+            row(c, "Aprender las luces del carro", "StradaOS compara los ajustes de la pantalla con las luces apagadas y encendidas para seguir tus faros",
+                lo ? I18n.t("Aprendidas ✓") : I18n.t("No aprendidas"), new Runnable() { public void run() { learnLights(); } });
+            if (lo || fy) row(c, "Luces del carro", lo ? prefs.getString(Lights.P_KEY, "") : null,
+                l < 0 ? I18n.t("Sin datos") : I18n.t(l == 1 ? "Encendidas" : "Apagadas"), new Runnable() { public void run() { showSettings(settingsCat); } });
+            if (lo) row(c, "Olvidar las luces", "Vuelve al modo oscuro de la pantalla", null, new Runnable() { public void run() {
+                Lights.forget(prefs);
+                watchLights();
+                boolean was = LIGHT; applyThemeNow(); if (was != LIGHT) { applyAccent(); rebuild(); }
+                showSettings(settingsCat);
+            }});
+        }
         if ("auto".equals(t)) {
             final boolean sunOn = prefs.getBoolean("auto_sun", false);
             final boolean brOn = prefs.getBoolean("auto_bright", false);
@@ -17314,6 +17860,32 @@ public class Main extends Activity {
                     prefs.edit().putInt("theme_delay_light", THEME_DELAYS[i]).apply();
                     showSettings(settingsCat);
                 }});
+        }
+        // osvetljenost ekrana za dan i noć (podrazumevano isključeno)
+        LinearLayout bs = section(body, "Brillo de día y de noche");
+        final boolean dnOn = prefs.getBoolean("dn_bright", false);
+        toggle(bs, "Cambiar el brillo de la pantalla", "De noche baja el brillo solo. Sigue el tema (Auto o Sistema) o, si no, el horario",
+            dnOn, new IntCb() { public void on(int i) {
+                prefs.edit().putBoolean("dn_bright", i == 1).apply();
+                if (i == 1) brightApplied = -1;
+                applyBrightness();
+                showSettings(settingsCat);
+            }});
+        if (dnOn) {
+            String[] bl = new String[BRIGHT_LV.length];
+            int curD = prefs.getInt("dn_bright_day", 100), curN = prefs.getInt("dn_bright_night", 30), sd = BRIGHT_LV.length - 1, sn = 5;
+            for (int i = 0; i < BRIGHT_LV.length; i++) { bl[i] = BRIGHT_LV[i] + " %"; if (BRIGHT_LV[i] == curD) sd = i; if (BRIGHT_LV[i] == curN) sn = i; }
+            choice(bs, "Brillo de día", null, bl, sd, new IntCb() { public void on(int i) {
+                prefs.edit().putInt("dn_bright_day", BRIGHT_LV[i]).apply(); brightApplied = -1; applyBrightness(); showSettings(settingsCat);
+            }});
+            choice(bs, "Brillo de noche", null, bl, sn, new IntCb() { public void on(int i) {
+                prefs.edit().putInt("dn_bright_night", BRIGHT_LV[i]).apply(); brightApplied = -1; applyBrightness(); showSettings(settingsCat);
+            }});
+            row(bs, "Ahora", null, I18n.t(brightNight() ? "Noche" : "Día"), null);
+            if (!canWriteSettings()) row(bs, "Permitir cambiar el brillo del sistema",
+                "Sin este permiso el brillo cambia solo mientras se ve StradaOS", I18n.t("Sin permiso"), new Runnable() { public void run() { askWriteSettings(); } });
+            if ("auto".equals(t) && prefs.getBoolean("auto_bright", false))
+                row(bs, "El tema sigue el brillo de la pantalla", "Con esta opción el día y la noche salen del horario fijo o del sol", "", null);
         }
         LinearLayout a = section(body, "Color de acento");
         LinearLayout r = rowBase(a, "Color", "Botones, anillo del reproductor, ruta y etiquetas");
@@ -17456,6 +18028,8 @@ public class Main extends Activity {
     private void secIdle(LinearLayout body) {
         // 2.22: pantalla en reposo (#27, #28), apagada por defecto
         LinearLayout idl = section(body, "Pantalla en reposo");
+        row(idl, "Apagar pantalla", "Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función",
+            null, new Runnable() { public void run() { closeSettings(); showDark(); } });
         final boolean idleOn = prefs.getBoolean("idle_on", false);
         toggle(idl, "Pantalla en reposo", "Si no tocas la pantalla un rato, se pone negra con la hora, la fecha y la velocidad. Un toque la quita",
             idleOn, new IntCb() { public void on(int i) {
@@ -18505,7 +19079,12 @@ public class Main extends Activity {
             row(b, "Probar ahora", "Abre «Audio Bluetooth» un instante y vuelve al inicio", null,
                 new Runnable() { public void run() { closeSettings(); openBtAudioApp(true); } });
         } else {
-            toggle(b, "Abrir la app de música Bluetooth al conectar el celular", "Para pantallas que solo dejan sonar el Bluetooth con su app abierta: la abre un momento y vuelve al inicio",
+            // na wwc2 Android ne zna za telefon, pa „kad se telefon poveže" tu nikad ne bi radilo
+            if (Wwc2Bt.present) toggle(b, "Sonido del celular sin abrir Bluetooth", "Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve",
+                Wwc2Sound.on(this), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean(Wwc2Sound.P_ON, i == 1).apply(); showSettings(settingsCat);
+                }});
+            else toggle(b, "Abrir la app de música Bluetooth al conectar el celular", "Para pantallas que solo dejan sonar el Bluetooth con su app abierta: la abre un momento y vuelve al inicio",
                 prefs.getBoolean("bt_open_connect", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("bt_open_connect", i == 1).apply(); showSettings(settingsCat);
                 }});
@@ -18553,10 +19132,40 @@ public class Main extends Activity {
             if (i == 1) { h.removeCallbacks(autoBackup); h.postDelayed(autoBackup, 500); }
             showSettings(settingsCat);
         }});
+        // točkić u kolima (W204 sa COMAND-om): nauči njegove tastere da se početni ekran obilazi bez dodira
+        LinearLayout kn = section(body, "Perilla y teclas del carro");
+        row(kn, "Aprender la perilla", "Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla",
+            Rotary.learned() ? "Aprendida ✓" : "Sin aprender", new Runnable() { public void run() { learnKnob(); } });
+        if (Rotary.learned()) {
+            row(kn, "Olvidar la perilla", "Las flechas vuelven a moverse como siempre", null, new Runnable() { public void run() {
+                prefs.edit().remove(Rotary.P_NEXT).remove(Rotary.P_PREV).remove(Rotary.P_OK).apply();
+                Rotary.load(prefs);
+                showSettings(settingsCat);
+            }});
+        }
         LinearLayout hm = section(body, "Al encender");
-        final boolean def = isDefaultHome();
-        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio", def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
-            if (isDefaultHome()) homeHelp(); else makeDefaultHome();
+        final boolean def = isDefaultHome(), noAsk = NoAsk.on(this);
+        row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio",
+            NoAsk.opens(this) ? "StradaOS ✓ · sin preguntar" : noAsk ? "El de fábrica, sin preguntar" : def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+            if (NoAsk.on(Main.this)) noAskInfo();
+            else if (isDefaultHome()) homeHelp(); else makeDefaultHome();
+        }});
+        // za ekrane koji pri svakom paljenju ponovo pitaju, i pored „Uvek" (vidi NoAsk)
+        if (!Canal.PLAY && (noAsk || !otherHomes().isEmpty()))
+            toggle(hm, "Sin preguntar qué launcher usar", noAsk && !NotifArt.running
+                    ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                    : "Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima",
+                noAsk, new IntCb() { public void on(int i) {
+                    if (i == 1) { askNoAsk(); return; }
+                    // ugašeno iz stanja „nedostaje pristupačnost": prvo je ponudi, pa tek onda gasi
+                    if (!NotifArt.running && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
+                    askNoAskOff();
+                }});
+        if (noAsk) for (final String[] x : NoAsk.extra(this))
+            row(hm, x[1], "También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo", x[0], new Runnable() { public void run() { uninstall(x[0]); } });
+        // i dok je opcija ugašena: tada se baš ovde vidi da li ju je ugasila jedinica
+        if (!Canal.PLAY && (noAsk || !otherHomes().isEmpty())) row(hm, "Estado del launcher", "Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué", null, new Runnable() { public void run() {
+            new TB(Main.this, dlg()).diag().setTitle("Estado del launcher").setMessage(NoAsk.report(Main.this)).setPositiveButton("OK", null).show();
         }});
         // 2.47 (Keishan_k, A18 con Android 13): desde Android 10, abrirse solo necesita «Mostrar sobre otras apps»
         final boolean needOverlay = !Canal.PLAY && SDK >= 29 && !Modern.canOverlay(this);
@@ -18569,6 +19178,15 @@ public class Main extends Activity {
                 prefs.edit().putBoolean("boot_open", i == 1).apply();
                 if (i == 1 && needOverlay) askOverlay(); else showSettings(settingsCat);
             }});
+        // poslednji signal paljenja koji je stigao (BootReceiver), da se vidi šta ekran šalje
+        String bootAct = prefs.getString(BootReceiver.P_ACTION, "");
+        if (bootAct.length() > 0) {
+            String sh = bootAct.substring(bootAct.lastIndexOf('.') + 1);
+            long ago = Math.max(0, (System.currentTimeMillis() - prefs.getLong(BootReceiver.P_AT, 0)) / 60000);
+            String opened = !prefs.getBoolean("boot_open", false) ? "" : !prefs.contains(BootReceiver.P_OK) ? ""
+                : " · " + I18n.t(prefs.getBoolean(BootReceiver.P_OK, false) ? "se abrió StradaOS" : "no se pudo abrir");
+            row(hm, "Último encendido", I18n.t("Señal " + sh + " hace " + ago + " min") + opened, null, null);
+        }
         if (!Canal.PLAY) {
             final boolean gOn = prefs.getBoolean("home_guard", false);
             toggle(hm, "Volver a StradaOS al tocar Inicio", gOn && !NotifArt.running
@@ -18598,6 +19216,17 @@ public class Main extends Activity {
                 prefs.getBoolean("boot_play", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("boot_play", i == 1).apply(); showSettings(settingsCat);
                 }});
+        if (SDK >= 21) {
+            String mp = prefs.getString("music_app", null);
+            ComponentName mcn = mp != null ? ComponentName.unflattenFromString(mp) : null;
+            String mpkg = mcn != null ? mcn.getPackageName() : firstInstalled(MUSIC_PKGS);
+            toggle(hm, "Seguir con la música al encender", mpkg != null
+                    ? I18n.t("Le da ▶ a " + labelOf(mpkg) + " sin abrirla. No con CarPlay o Android Auto conectado")
+                    : "Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado",
+                prefs.getBoolean("boot_music", false), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean("boot_music", i == 1).apply();
+                }});
+        }
         // 2.38 (#80, #48): bienvenida con el logo y saludo por voz; al activarla la voz viene encendida y se muestra una vez
         final boolean wOn = prefs.getBoolean("welcome_on", false);
         toggle(hm, "Bienvenida al encender", "Una luz pasa detrás del logo y del nombre, todo se ilumina y te saluda (unos 7 segundos). Tócala para saltarla",
@@ -18654,7 +19283,7 @@ public class Main extends Activity {
         LinearLayout k = section(body, "Compatibilidad");
         row(k, "Qué funciona en esta pantalla", "Cada función, desde qué Android sirve y su estado aquí", null, new Runnable() { public void run() { showCompat(); } });
         LinearLayout d = section(body, "Soporte");
-        row(d, "Exportar diagnóstico", Canal.PLAY ? "Guarda información de las apps de audio en la carpeta Download" : "Guarda información de las apps de audio en la memoria interna", null, new Runnable() { public void run() { runDiag(); } });
+        row(d, "Exportar diagnóstico", Canal.PLAY ? "Guarda información de las apps de audio en la carpeta Download" : "Guarda información de las apps de audio en la memoria interna y en la USB si está conectada", null, new Runnable() { public void run() { runDiag(); } });
     }
 
     // ───────────────────────── copia de seguridad (2.21) ─────────────────────────
@@ -18934,6 +19563,7 @@ public class Main extends Activity {
         bootAppDone = true;
         if (SystemClock.elapsedRealtime() > 4 * 60000L) return;
         runBootApp(2000);
+        bootMusic(6000);
     }
 
     /**
@@ -18945,7 +19575,7 @@ public class Main extends Activity {
         public void onReceive(Context c, Intent i) {
             if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) { screenOffAt = SystemClock.elapsedRealtime(); return; }
             obdEnsure("se encendió la pantalla", true);
-            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) winBoot(1500);
+            if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L) { winBoot(1500); bootMusic(3000); }
             if (screenOffAt > 0 && SystemClock.elapsedRealtime() - screenOffAt > 5 * 60000L && hasWindowFocus()) {
                 if (welcomeOn()) showWelcome(-1);
                 runBootApp(1500);
@@ -18953,6 +19583,38 @@ public class Main extends Activity {
             screenOffAt = 0;
         }
     };
+
+    /**
+     * „Nastavi muziku pri paljenju" (ideja iz Dashphonic-a): pošalje ▶ aplikaciji za muziku (izabranoj ili prvoj
+     * poznatoj, npr. AIMP), bez otvaranja. Ako posle 3 s i dalje ništa ne svira, ▶ ide preko Androida, koji ga daje
+     * poslednjoj aplikaciji koja je svirala. Ne radi ništa ako muzika već svira ili su povezani CarPlay / Android Auto
+     * (tada muzika ide sa telefona).
+     */
+    private void bootMusic(long delay) {
+        if (SDK < 21 || !prefs.getBoolean("boot_music", false) || !prefs.getBoolean("setup_done", false)) return;
+        if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);   // posle dobrodošlice: njen glas se inače računa kao muzika
+        h.postDelayed(new Runnable() { public void run() {
+            final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this) || Wwc2Bt.sounding()) return;
+            String saved = prefs.getString("music_app", null);
+            ComponentName cn = saved != null ? ComponentName.unflattenFromString(saved) : null;
+            String pkg = cn != null ? cn.getPackageName() : firstInstalled(MUSIC_PKGS);
+            if (pkg != null) {
+                long t = SystemClock.uptimeMillis();
+                for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                    Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
+                    i.setPackage(pkg);
+                    i.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(t, t, a, KeyEvent.KEYCODE_MEDIA_PLAY, 0));
+                    try { sendBroadcast(i); } catch (Throwable ignored) { }
+                }
+            }
+            h.postDelayed(new Runnable() { public void run() {
+                if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this) || Wwc2Bt.sounding()) return;
+                sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
+                h.postDelayed(new Runnable() { public void run() { updatePlayIcon(); } }, 800);
+            }}, pkg != null ? 3000 : 0);
+        }}, delay);
+    }
 
     private void runBootApp(long delay) {
         final String comp = prefs.getString("boot_app", "");
@@ -19149,6 +19811,9 @@ public class Main extends Activity {
         row(l, "Android Auto", "Open Headunit (GPL-3.0) · Android Auto es marca de Google", null, null);
         row(l, "Códigos QR", "QR Code generator library · Project Nayuki (MIT)", null, null);
         row(l, "Íconos", "Material Symbols (Apache 2.0)", null, null);
+        if (CarSpin.available(this))
+            row(l, "Auto 3D", "«2008 Mercedes-Benz C63 AMG» de 007 (sketchfab.com/tangwang920) · CC BY 4.0", null, null);
+        row(l, "Auto del aviso de puertas", "«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0", null, null);
         row(l, "Certificados raíz", "Mozilla CA (certifi, MPL-2.0)", null, null);
     }
 
@@ -19161,6 +19826,7 @@ public class Main extends Activity {
         if (welcome != null) { h.postDelayed(new Runnable() { public void run() { autoChecks(); } }, welcome.remaining() + 800); return; }
         if (!hasWindowFocus() || settingsView != null || drawer != null) return;
         if (!homeAsked && prefs.getBoolean("setup_done", false) && !prefs.getBoolean("home_never", false) && askDefaultHome(null)) return;
+        if (!homeAsked && NoAsk.on(this) && askExtraLauncher(null)) { homeAsked = true; return; }
         if (oilAlert()) return;
         if (maintAlert()) return;
         long now = System.currentTimeMillis();
@@ -19631,9 +20297,16 @@ public class Main extends Activity {
     @Override public void startActivity(Intent intent) {
         if (winLaunch(intent)) return;   // 2.53: la app del mapa del inicio va a su ventana
         NotifArt.noteLaunch(intent);
+        Wwc2Sound.launched(intent);
         super.startActivity(intent);
+        Projection.launched(this, intent);
     }
-    @Override public void startActivity(Intent intent, Bundle options) { NotifArt.noteLaunch(intent); super.startActivity(intent, options); }
+    @Override public void startActivity(Intent intent, Bundle options) {
+        NotifArt.noteLaunch(intent);
+        Wwc2Sound.launched(intent);
+        super.startActivity(intent, options);
+        Projection.launched(this, intent);
+    }
 
     private boolean launchPkg(String pkg) {
         Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
@@ -19722,6 +20395,7 @@ public class Main extends Activity {
     }
 
     private void goHome(ResolveInfo r) {
+        prefs.edit().remove(NoAsk.P_WAS).apply();   // izbor „Uvek" ovde briše StradaOS, a ne ekran
         try { getPackageManager().clearPackagePreferredActivities(getPackageName()); } catch (Throwable ignored) { }
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -19755,6 +20429,7 @@ public class Main extends Activity {
         NotifArt.refresh();
         try { pm.clearPackagePreferredActivities(getPackageName()); } catch (Throwable ignored) { }
         goHome(home);
+        NoAsk.disableAlias(this);
         for (Class<?> c : new Class<?>[]{BootReceiver.class, FakeHome.class, Main.class}) {
             try {
                 pm.setComponentEnabledSetting(new ComponentName(this, c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
@@ -19763,9 +20438,12 @@ public class Main extends Activity {
         h.postDelayed(new Runnable() { public void run() { finish(); } }, 800);
     }
 
-    private void uninstallSelf() {
+    private void uninstallSelf() { uninstall(getPackageName()); }
+
+    /** Otvara Android-ov prozor za deinstalaciju; potvrđuje korisnik. */
+    private void uninstall(String pkg) {
         try {
-            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable e) { toast("No se pudo abrir el ajuste"); }
     }
 
@@ -19782,8 +20460,12 @@ public class Main extends Activity {
 
     /** Aviso: StradaOS no es la pantalla de inicio (por eso al encender aparece el menú de fábrica). */
     private boolean askDefaultHome(final Runnable after) {
-        if (isDefaultHome()) return false;
+        if (NoAsk.on(this)) return false;   // namerno nije launcher
+        if (isDefaultHome()) { if (!prefs.getBoolean(NoAsk.P_WAS, false)) prefs.edit().putBoolean(NoAsk.P_WAS, true).apply(); return false; }
         homeAsked = true;
+        // bio je izabran sa „Uvek", a sada više nije: ekran zaboravlja izbor, pa ponovno biranje ne bi pomoglo
+        if (after == null && prefs.getBoolean(NoAsk.P_WAS, false) && !Canal.PLAY && SystemClock.elapsedRealtime() < 600000
+                && !otherHomes().isEmpty()) { offerNoAsk(); return true; }
         new TB(this, dlg())
             .setTitle("StradaOS aún no es tu pantalla de inicio")
             .setMessage("Por eso al encender el carro o al tocar Inicio aparece el menú de fábrica.\n\nToca «Fijar ahora», elige StradaOS y luego «Siempre».")
@@ -19795,8 +20477,86 @@ public class Main extends Activity {
         return true;
     }
 
+    private boolean noAskGuardShown;
+
+    /** Ekran je zaboravio „Uvek" (obično pri paljenju): ponudi opciju koja uklanja pitanje. */
+    private void offerNoAsk() {
+        new TB(this, dlg())
+            .setTitle("Esta pantalla olvidó el «Siempre»")
+            .setMessage("Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.")
+            .setPositiveButton("Ver cómo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { askNoAsk(); } })
+            .setNegativeButton("Ahora no", null)
+            .setNeutralButton("No volver a preguntar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                prefs.edit().putBoolean("home_never", true).apply(); } })
+            .show();
+    }
+
+    /** Objašnjava i uključuje „Bez pitanja koji launcher"; bez drugog launchera se ne nudi (ekran bi ostao bez početnog). */
+    private void askNoAsk() {
+        if (otherHomes().isEmpty()) { toast("No encontré otra pantalla de inicio en este equipo"); return; }
+        new TB(this, dlg()).setTitle("Sin preguntar qué launcher usar")
+            .setMessage("Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.")
+            .setPositiveButton("Activar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                if (!NoAsk.set(Main.this, true)) { toast("Esta pantalla no lo permite"); return; }
+                if (!askExtraLauncher(new Runnable() { public void run() { noAskNext(); } })) noAskNext();
+            }})
+            .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Dodir na „podrazumevani launcher" dok je opcija uključena: ranije je pisalo „prvo je isključi", pa je izgledalo kao greška. */
+    private void noAskInfo() {
+        if (!NotifArt.running) { askGuardAccess(); return; }
+        new TB(this, dlg()).setTitle("Launcher predeterminado")
+            .setMessage("Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.")
+            .setPositiveButton("OK", null).show();
+    }
+
+    /** Gašenje vraća StradaOS među launchere, pa Android pri sledećem paljenju opet pita: to mora da piše pre nego što se ugasi. */
+    private void askNoAskOff() {
+        new TB(this, dlg()).setTitle("¿Desactivar «Sin preguntar qué launcher usar»?")
+            .setMessage("StradaOS vuelve a la lista de launchers y la pantalla preguntará otra vez cuál usar al encender. Algunas pantallas olvidan el «Siempre».")
+            .setPositiveButton("Dejar activada", null)
+            .setNegativeButton("Desactivar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                NoAsk.set(Main.this, false);
+                showSettings(settingsCat);
+            }})
+            .show();
+    }
+
+    private static final String P_EXTRA = "noask_extra";   // za koje druge launchere je već odgovoreno „Ne sada"
+
+    /** „Bez pitanja" je uključeno, a instaliran je još neki launcher: zbog njega Android i dalje pita. false = nema ga. */
+    private boolean askExtraLauncher(final Runnable after) {
+        List<String[]> l = NoAsk.extra(this);
+        if (l.isEmpty()) return false;
+        final String pkg = l.get(0)[0];
+        if (after == null && pkg.equals(prefs.getString(P_EXTRA, null))) return false;
+        new TB(this, dlg()).setTitle("Hay otro launcher instalado")
+            .setMessage(I18n.t("Por él la pantalla sigue preguntando cuál usar. Si no lo usas, desinstálalo; si lo usas, guarda antes una copia de sus ajustes.") + "\n\n" + l.get(0)[1] + "\n" + pkg)
+            .setPositiveButton("Desinstalar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                uninstall(pkg);
+                if (after != null) after.run();
+            }})
+            .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                prefs.edit().putString(P_EXTRA, pkg).apply();
+                if (after != null) after.run();
+            }})
+            .show();
+        return true;
+    }
+
+    /** Posle uključivanja: dozvole bez kojih StradaOS ne može sam da se otvori. */
+    private void noAskNext() {
+        if (settingsView != null) showSettings(settingsCat);
+        if (SDK >= 29 && !Modern.canOverlay(this)) askOverlay();
+        else if (!NotifArt.running) askGuardAccess();
+        else toast("Listo: la pantalla ya no preguntará");
+    }
+
     /** Android 10+: ventana del sistema para elegir la app de inicio. Android 4–9: lista «¿Qué app usar?». */
     private void makeDefaultHome() {
+        NoAsk.set(this, false);
         homeFixing = true;
         if (SDK >= 29) {
             try { if (Modern.requestHomeRole(this, REQ_HOME)) return; } catch (Throwable ignored) { }
@@ -19833,6 +20593,7 @@ public class Main extends Activity {
 
     private void openSlot(int idx) {
         String key = SLOTS[idx][0];
+        if ("radio".equals(key) && carRadio()) { if (!Wwc2.goCar(this)) toast("No se pudo abrir"); return; }
         if (launchSaved(key)) return;
         if ("settings".equals(key)) {
             openSystemSettings();
@@ -19847,12 +20608,25 @@ public class Main extends Activity {
         }
     }
 
+    /**
+     * Dugme Radio otvara originalni ekran kola: izabrano je, ili ništa nije izabrano, a jedinica nema svoj radio (W204: radio
+     * je u fabričkom uređaju kola). Radio aplikacija koju je korisnik sam instalirao ne zamenjuje ga dok je ne izabere.
+     */
+    private boolean carRadio() {
+        String c = prefs.getString("radio", null);
+        if (c != null) return Wwc2.CAR.equals(c);
+        if (!Wwc2.hasCar(this)) return false;
+        ResolveInfo r = find(SLOTS[0][2], SLOTS[0][3]);
+        return r == null || (r.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0;
+    }
+
     private void pickFor(final String key, String name) { pickFor(key, name, null); }
 
     private void pickFor(final String key, String name, final Runnable after) {
         List<String[]> extra = new ArrayList<String[]>();
         extra.add(new String[]{"auto", "↺  Automático (por defecto)", "restart_alt"});
         if ("nav_app".equals(key)) extra.add(new String[]{"internal", "★  En el mapa de StradaOS (integrada)", "navigation"});
+        if ("radio".equals(key) && Wwc2.hasCar(this)) extra.add(new String[]{Wwc2.CAR, "★  Pantalla original del carro (su radio)", "radio"});
         String[] pin = "nav_app".equals(key) ? NAV_PKGS : "music_app".equals(key) ? MUSIC_PKGS : null;
         pickApp("¿Qué app abre «" + name + "»?", extra, pin, true, new TargetCb() { public void on(String target) {
             if ("auto".equals(target)) {
@@ -19861,6 +20635,9 @@ public class Main extends Activity {
             } else if ("internal".equals(target)) {
                 prefs.edit().putString(key, "internal").apply();
                 toast("Guardado: Navegación en el mapa");
+            } else if (Wwc2.CAR.equals(target)) {
+                prefs.edit().putString(key, target).apply();
+                toast("Guardado: Pantalla original del carro");
             } else {
                 String c = target.substring(4);
                 prefs.edit().putString(key, c).apply();

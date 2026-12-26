@@ -11,7 +11,7 @@ import android.graphics.Shader;
 import android.view.View;
 
 /** Carátula circular con anillo de progreso (estilo de la referencia). */
-public class PlayerArt extends View {
+public class PlayerArt extends View implements FocusRing.Shaped {
     private final float s;
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint prog = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -124,6 +124,14 @@ public class PlayerArt extends View {
         }
     }
 
+    /** Oblik omota koji se vidi, za okvir točkića. */
+    @Override public float focusShape(RectF b) {
+        float side = Math.min(b.width(), b.height()), in = disc ? side * 0.1f : tile ? 0 : 4 * s;
+        float cx = b.centerX(), cy = b.centerY(), r = side / 2 - in;
+        b.set(cx - r, cy - r, cx + r, cy + r);
+        return tile ? side * 0.18f : square ? r * 0.44f : r;
+    }
+
     void setSquare(int track, int fill) {
         square = true;
         ring.setColor(track);
@@ -132,11 +140,13 @@ public class PlayerArt extends View {
     }
 
     public void setArt(Bitmap b) {
+        if (b == bitmap) return;
         bitmap = b;
         invalidate();
     }
 
     public void setProgress(float p) {
+        if (p == progress) return;
         progress = p;
         invalidate();
     }

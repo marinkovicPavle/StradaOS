@@ -79,6 +79,25 @@ public class Modern {
         catch (Throwable e) { return true; }
     }
 
+    /**
+     * Android 5 do 9: dovodi StradaOS napred preko sopstvenog zadatka. Posle tastera Početak sistem 5 s zadržava svako
+     * drugo otvaranje iz pozadine (startActivity, moveTaskToFront), a ovo ne. false ako zadatka nema ili nije uspelo.
+     */
+    public static boolean ownTaskToFront(Context c) {
+        if (android.os.Build.VERSION.SDK_INT > 28) return false;
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {
+                android.app.ActivityManager.RecentTaskInfo ti = t.getTaskInfo();
+                android.content.ComponentName n = ti == null || ti.baseIntent == null ? null : ti.baseIntent.getComponent();
+                if (n == null || !(n.getClassName().equals(Main.class.getName()) || n.getClassName().endsWith(".Home"))) continue;
+                t.moveToFront();
+                return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
     /** Android 10+: ventana del sistema «¿Usar StradaOS como app de inicio?». Devuelve false si no se pudo pedir. */
     public static boolean requestHomeRole(Activity a, int req) {
         if (android.os.Build.VERSION.SDK_INT < 29) return false;

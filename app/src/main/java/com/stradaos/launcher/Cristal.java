@@ -204,7 +204,7 @@ final class Cristal {
      * cambia según dónde está la pieza (al mover el panel, el brillo corre por el borde). La sombra se dibuja por fuera:
      * su contenedor no recorta a sus hijos.
      */
-    static class Glass extends FrameLayout {
+    static class Glass extends FrameLayout implements FocusRing.Shaped {
         final float s, radius;
         final boolean light;
         private final Stage stage;
@@ -246,6 +246,7 @@ final class Cristal {
         void setVeil(int v) { if (v != veil) { veil = v; invalidate(); } }
 
         private float rad() { return Math.min(radius, Math.min(getWidth(), getHeight()) / 2f); }
+        @Override public float focusShape(RectF box) { return rad(); }
 
         @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
             super.onSizeChanged(w, h, ow, oh);
@@ -376,7 +377,7 @@ final class Cristal {
     }
 
     /** Vidrio chico dentro del panel (botones, casillas): un velo claro con su borde de luz, sin desenfocar otra vez. */
-    static final class Pane extends Drawable {
+    static final class Pane extends Drawable implements FocusRing.Shaped {
         private final float radius, s;
         private final int fill;
         private final boolean light;
@@ -392,6 +393,8 @@ final class Cristal {
             rim.setStyle(Paint.Style.STROKE);
             rim.setStrokeWidth(Math.max(1f, s));
         }
+
+        @Override public float focusShape(RectF box) { return Math.min(radius, Math.min(box.width(), box.height()) / 2f); }
 
         static Pane soft(float s, float radiusDp, boolean light) { return new Pane(s, radiusDp, light ? 0x66FFFFFF : 0x1FFFFFFF, light); }
 
@@ -437,6 +440,8 @@ final class Cristal {
             edge.setStrokeWidth(Math.max(1f, s));
             edge.setColor(0x40FFFFFF);
         }
+
+        @Override public float focusShape(RectF box) { return Math.min(radius, Math.min(box.width(), box.height()) / 2f); }
 
         void onArt(Runnable r) { onArt = r; }
         Bitmap shown() { return art != null && !art.isRecycled() ? art : null; }
@@ -497,6 +502,7 @@ final class Cristal {
 
     /** La línea de tiempo en ola: lo que ya sonó ondula con el color de acento (quieta en pausa) y lo que falta es recto. */
     static final class Wave extends View {
+        private final NextFrame next = new NextFrame(this);
         private final float k;
         private final int accent, track, knob;
         private float progress = -1, phase;
@@ -568,12 +574,13 @@ final class Cristal {
             c.drawCircle(x, y + 1.5f * k, kr + 0.6f * k, dot);
             dot.setColor(knob);
             c.drawCircle(x, y, kr, dot);
-            if ((playing || settling) && isShown()) postInvalidateDelayed(Build.VERSION.SDK_INT < 21 ? 60 : 33);
+            if ((playing || settling) && isShown()) next.in(Build.VERSION.SDK_INT < 21 ? 60 : 33);
         }
     }
 
     /** Las tres barritas de música de la pestañita (quietas en pausa). */
     static final class Eq extends View {
+        private final NextFrame next = new NextFrame(this);
         private final float k;
         private boolean playing;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -590,7 +597,7 @@ final class Cristal {
                 r.set(i * (bw + gap), h - bh, i * (bw + gap) + bw, h);
                 c.drawRoundRect(r, bw / 2, bw / 2, p);
             }
-            if (playing && isShown()) postInvalidateDelayed(60);
+            if (playing && isShown()) next.in(60);
         }
     }
 
@@ -603,6 +610,7 @@ final class Cristal {
      */
     static final class Speed extends View {
         private static final float TAU = 0.35f;
+        private final NextFrame next = new NextFrame(this);
         private final float k;
         private final boolean strip, light;
         private final int accent, text, muted, off;
@@ -735,7 +743,7 @@ final class Cristal {
                 else if (tach.visible()) tach.draw(c, w - rr, top * 0.5f, rr, 0xFFE5332A, text, muted);
                 ticks(c, 0, h - tk, w, tk);
             }
-            if (moving) postInvalidateDelayed(Build.VERSION.SDK_INT < 21 ? 33 : 16);
+            if (moving) next.in(Build.VERSION.SDK_INT < 21 ? 33 : 16);
         }
     }
 
