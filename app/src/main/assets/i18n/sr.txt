@@ -1905,7 +1905,11 @@ Seguir con la música al encender	Nastavi muziku pri paljenju
 Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Pritisne ▶ u aplikaciji {} bez otvaranja. Ne dok su povezani CarPlay ili Android Auto
 Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Pritisne ▶ u poslednjoj aplikaciji za muziku. Ne dok su povezani CarPlay ili Android Auto
 El de fábrica, sin preguntar	Fabrički, bez pitanja
-Primero apaga «Sin preguntar qué launcher usar»	Prvo isključi „Bez pitanja koji launcher"
+StradaOS ✓ · sin preguntar	StradaOS ✓ · bez pitanja
+Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.	Za Android je launcher fabrički, a StradaOS se sam otvara preko njega pri paljenju i na taster Home. Tako nema šta da se pita.\n\nOvako treba da bude: ne moraš ništa više da biraš.
+¿Desactivar «Sin preguntar qué launcher usar»?	Isključiti „Bez pitanja koji launcher"?
+StradaOS vuelve a la lista de launchers y la pantalla preguntará otra vez cuál usar al encender. Algunas pantallas olvidan el «Siempre».	StradaOS se vraća na spisak launchera i ekran će pri paljenju opet pitati koji da koristi. Neki ekrani zaborave „Uvek".
+Dejar activada	Ostavi uključeno
 Sin preguntar qué launcher usar	Bez pitanja koji launcher
 Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	Za ekrane koji to pitaju pri svakom paljenju iako izabereš „Uvek": ostaje samo fabrički launcher, a StradaOS se sam otvara preko njega
 Esta pantalla olvidó el «Siempre»	Ovaj ekran je zaboravio „Uvek"

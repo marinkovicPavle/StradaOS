@@ -19138,8 +19138,8 @@ public class Main extends Activity {
         LinearLayout hm = section(body, "Al encender");
         final boolean def = isDefaultHome(), noAsk = NoAsk.on(this);
         row(hm, "Launcher predeterminado", "La que aparece al encender y al tocar Inicio",
-            noAsk ? "El de fábrica, sin preguntar" : def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
-            if (NoAsk.on(Main.this)) toast("Primero apaga «Sin preguntar qué launcher usar»");
+            NoAsk.opens(this) ? "StradaOS ✓ · sin preguntar" : noAsk ? "El de fábrica, sin preguntar" : def ? "StradaOS ✓" : "Otra · toca para cambiar", new Runnable() { public void run() {
+            if (NoAsk.on(Main.this)) noAskInfo();
             else if (isDefaultHome()) homeHelp(); else makeDefaultHome();
         }});
         // za ekrane koji pri svakom paljenju ponovo pitaju, i pored „Uvek" (vidi NoAsk)
@@ -19151,8 +19151,7 @@ public class Main extends Activity {
                     if (i == 1) { askNoAsk(); return; }
                     // ugašeno iz stanja „nedostaje pristupačnost": prvo je ponudi, pa tek onda gasi
                     if (!NotifArt.running && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
-                    NoAsk.set(Main.this, false);
-                    showSettings(settingsCat);
+                    askNoAskOff();
                 }});
         if (noAsk) for (final String[] x : NoAsk.extra(this))
             row(hm, x[1], "También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo", x[0], new Runnable() { public void run() { uninstall(x[0]); } });
@@ -20491,6 +20490,26 @@ public class Main extends Activity {
                 if (!askExtraLauncher(new Runnable() { public void run() { noAskNext(); } })) noAskNext();
             }})
             .setNegativeButton("Cancelar", null)
+            .show();
+    }
+
+    /** Dodir na „podrazumevani launcher" dok je opcija uključena: ranije je pisalo „prvo je isključi", pa je izgledalo kao greška. */
+    private void noAskInfo() {
+        if (!NotifArt.running) { askGuardAccess(); return; }
+        new TB(this, dlg()).setTitle("Launcher predeterminado")
+            .setMessage("Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.")
+            .setPositiveButton("OK", null).show();
+    }
+
+    /** Gašenje vraća StradaOS među launchere, pa Android pri sledećem paljenju opet pita: to mora da piše pre nego što se ugasi. */
+    private void askNoAskOff() {
+        new TB(this, dlg()).setTitle("¿Desactivar «Sin preguntar qué launcher usar»?")
+            .setMessage("StradaOS vuelve a la lista de launchers y la pantalla preguntará otra vez cuál usar al encender. Algunas pantallas olvidan el «Siempre».")
+            .setPositiveButton("Dejar activada", null)
+            .setNegativeButton("Desactivar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                NoAsk.set(Main.this, false);
+                showSettings(settingsCat);
+            }})
             .show();
     }
 

@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
 import android.os.SystemClock;
+import android.provider.Settings;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -39,6 +40,8 @@ final class NoAsk {
     private static final String P_BOOT = "noask_boot", P_GUARD = "noask_guard", P_LOG = "home_log";
     /** Izbor „Uvek" je bar jednom važio: ako posle ne važi, Android ga je zaboravio. */
     static final String P_WAS = "home_was";
+    /** Od uključivanja opcije: koliko je bilo paljenja i pitanja. Prefiks home_log ih izuzima iz kopije podešavanja. */
+    private static final String P_BOOTS = "home_log_boots", P_BOOT_ID = "home_log_boot_id", P_BOOT_AT = "home_log_boot_at", P_ASKS = "home_log_asks";
 
     private static ComponentName alias(Context c) { return new ComponentName(c, ALIAS); }
 
@@ -97,6 +100,27 @@ final class NoAsk {
         e.putBoolean("boot_open", true).putBoolean("home_guard", true).commit();
     }
 
+    /** StradaOS se zaista sam otvara preko fabričkog launchera: bez pristupačnosti ili „otvori pri paljenju" ostaje fabrički. */
+    static boolean opens(Context c) {
+        return on(c) && NotifArt.running && c.getSharedPreferences("launcher", 0).getBoolean("boot_open", false);
+    }
+
+    /**
+     * Kraj paljenja, dok je opcija uključena. Bez ovog broja prazan dnevnik ne govori da li je bilo mirno ili jedinica od
+     * uključivanja nije ni paljena. Signal stiže i posle spavanja, pa se od Androida 7 broji samo novo podizanje sistema.
+     */
+    static void booted(Context c) {
+        if (!on(c)) return;
+        try {
+            SharedPreferences p = c.getSharedPreferences("launcher", 0);
+            int id = Settings.Global.getInt(c.getContentResolver(), "boot_count", -1);
+            if (id >= 0 && id == p.getInt(P_BOOT_ID, -1)) return;
+            p.edit().putInt(P_BOOT_ID, id).putInt(P_BOOTS, p.getInt(P_BOOTS, 0) + 1).putString(P_BOOT_AT, now()).commit();
+        } catch (Throwable ignored) { }
+    }
+
+    private static String now() { return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date()); }
+
     /** Sa ili bez StradaOS-a među launcherima. Pri gašenju opcije vraća „otvori pri paljenju" i „vrati se" kako su bili. */
     static boolean set(Context c, boolean on) {
         if (on == on(c) && on == wanted(c)) return true;
@@ -104,8 +128,10 @@ final class NoAsk {
             if (on) forgetAlways(c);
             state(c, !on);
         } catch (Throwable e) { return false; }
-        if (on) remember(c);
-        else {
+        if (on) {
+            remember(c);
+            c.getSharedPreferences("launcher", 0).edit().remove(P_BOOTS).remove(P_BOOT_AT).remove(P_ASKS).commit();
+        } else {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
             SharedPreferences.Editor e = p.edit();
             if (p.contains(P_BOOT)) e.putBoolean("boot_open", p.getBoolean(P_BOOT, false)).putBoolean("home_guard", p.getBoolean(P_GUARD, false));
@@ -181,7 +207,11 @@ final class NoAsk {
     static void note(Context c, String when) { note(c, when, false); }
 
     /** Android je pitao: upisuje se svaki put, sa naslovom prozora, da se vidi koje je pitanje i ko je bio na spisku. */
-    static void noteAsked(Context c, CharSequence title) { note(c, "PITANJE „" + (title == null ? "" : title) + "“", true); }
+    static void noteAsked(Context c, CharSequence title) {
+        SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        if (on(c) && isQuestion(c, title)) p.edit().putInt(P_ASKS, p.getInt(P_ASKS, 0) + 1).apply();
+        note(c, "PITANJE „" + (title == null ? "" : title) + "“", true);
+    }
 
     private static synchronized void note(Context c, String when, boolean always) {
         try {
@@ -191,8 +221,7 @@ final class NoAsk {
             int nl = log.lastIndexOf('\n');
             String last = nl < 0 ? log : log.substring(nl + 1);
             if (!always && last.endsWith(state)) return;
-            String line = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date())
-                + " · " + SystemClock.elapsedRealtime() / 1000 + " s od paljenja · " + when + " · " + state;
+            String line = now() + " · " + SystemClock.elapsedRealtime() / 1000 + " s od paljenja · " + when + " · " + state;
             String[] old = log.length() == 0 ? new String[0] : log.split("\n");
             StringBuilder b = new StringBuilder();
             for (int i = Math.max(0, old.length - 15); i < old.length; i++) b.append(old[i]).append('\n');
@@ -207,6 +236,8 @@ final class NoAsk {
         int st = -1;
         try { st = c.getPackageManager().getComponentEnabledSetting(alias(c)); } catch (Throwable ignored) { }
         b.append("  bez pitanja: ").append(on(c) ? "uključeno" : "isključeno").append(" · izabrano: ").append(wanted(c) ? "da" : "ne").append(" · stanje ").append(st).append('\n');
+        if (on(c)) b.append("  od uključivanja: paljenja ").append(p.getInt(P_BOOTS, 0)).append(p.contains(P_BOOT_AT) ? " (poslednje " + p.getString(P_BOOT_AT, "") + ")" : "")
+            .append(" · pitanja ").append(p.getInt(P_ASKS, 0)).append('\n');
         b.append("  pristupačnost: ").append(NotifArt.running ? "radi" : "NE RADI").append(" · otvori pri paljenju: ").append(p.getBoolean("boot_open", false) ? "da" : "ne")
             .append(" · vrati se na Početak: ").append(p.getBoolean("home_guard", false) ? "da" : "ne").append('\n');
         b.append("  otvara se: ").append(current(c)).append(on(c) ? " · StradaOS namerno nije launcher" : "").append('\n');

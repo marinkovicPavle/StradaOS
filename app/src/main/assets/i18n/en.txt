@@ -2515,7 +2515,11 @@ Seguir con la música al encender	Resume music at startup
 Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Presses ▶ in {} without opening it. Not while CarPlay or Android Auto is connected
 Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Presses ▶ in the last music app. Not while CarPlay or Android Auto is connected
 El de fábrica, sin preguntar	The factory one, without asking
-Primero apaga «Sin preguntar qué launcher usar»	First turn off “Don't ask which launcher to use”
+StradaOS ✓ · sin preguntar	StradaOS ✓ · no question
+Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.	For Android the launcher is the factory one, and StradaOS opens on top of it at startup and when you tap Home. That way there is nothing to ask.\n\nThis is how it should be: you don't need to choose anything else.
+¿Desactivar «Sin preguntar qué launcher usar»?	Turn off “Don't ask which launcher to use”?
+StradaOS vuelve a la lista de launchers y la pantalla preguntará otra vez cuál usar al encender. Algunas pantallas olvidan el «Siempre».	StradaOS goes back to the list of launchers and the screen will ask again which one to use at startup. Some screens forget “Always”.
+Dejar activada	Keep it on
 Sin preguntar qué launcher usar	Don't ask which launcher to use
 Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	For screens that ask at every startup even if you choose “Always”: only the factory launcher stays and StradaOS opens by itself on top
 Esta pantalla olvidó el «Siempre»	This screen forgot your “Always”
