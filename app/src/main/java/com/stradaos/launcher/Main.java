@@ -560,6 +560,7 @@ public class Main extends Activity {
         if (videoCard != null) videoCard.onResume();
         pollWwc2();
         Wwc2Bt.refresh();
+        Wwc2Sound.resumed(this);
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
@@ -14790,6 +14791,7 @@ public class Main extends Activity {
 
     private void showTrack(NowPlaying.Track t) {
         long now = SystemClock.elapsedRealtime();
+        if (Wwc2Bt.present && !"bt".equals(t.origin)) Wwc2Sound.local(t.clear ? Boolean.FALSE : t.playing);
         if ("bt".equals(t.origin) && t.positionMs >= 0) { btPosMs = t.positionMs; btPosAt = now; }
         // Pantalla HCN con una canción local sonando (issue #5): el celular conectado por Bluetooth manda su canción
         // aunque esté en pausa; no reemplaza la del equipo. Al cambiar de fuente, el equipo borra el archivo y entra.
@@ -16393,6 +16395,7 @@ public class Main extends Activity {
     private final Wwc2.Listener wwc2 = new Wwc2.Listener() {
         public void onIgnition() {
             hideDark();
+            Wwc2Sound.forget();
             bootMusic(3000);   // ne radi ništa ako muzika već svira ili ako je povezan CarPlay
         }
         public void onData() { updateCarData(); }
@@ -19076,7 +19079,12 @@ public class Main extends Activity {
             row(b, "Probar ahora", "Abre «Audio Bluetooth» un instante y vuelve al inicio", null,
                 new Runnable() { public void run() { closeSettings(); openBtAudioApp(true); } });
         } else {
-            toggle(b, "Abrir la app de música Bluetooth al conectar el celular", "Para pantallas que solo dejan sonar el Bluetooth con su app abierta: la abre un momento y vuelve al inicio",
+            // na wwc2 Android ne zna za telefon, pa „kad se telefon poveže" tu nikad ne bi radilo
+            if (Wwc2Bt.present) toggle(b, "Sonido del celular sin abrir Bluetooth", "Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve",
+                Wwc2Sound.on(this), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean(Wwc2Sound.P_ON, i == 1).apply(); showSettings(settingsCat);
+                }});
+            else toggle(b, "Abrir la app de música Bluetooth al conectar el celular", "Para pantallas que solo dejan sonar el Bluetooth con su app abierta: la abre un momento y vuelve al inicio",
                 prefs.getBoolean("bt_open_connect", false), new IntCb() { public void on(int i) {
                     prefs.edit().putBoolean("bt_open_connect", i == 1).apply(); showSettings(settingsCat);
                 }});
@@ -19587,7 +19595,7 @@ public class Main extends Activity {
         if (welcome != null) delay = Math.max(delay, welcome.remaining() + 400);   // posle dobrodošlice: njen glas se inače računa kao muzika
         h.postDelayed(new Runnable() { public void run() {
             final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this)) return;
+            if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this) || Wwc2Bt.sounding()) return;
             String saved = prefs.getString("music_app", null);
             ComponentName cn = saved != null ? ComponentName.unflattenFromString(saved) : null;
             String pkg = cn != null ? cn.getPackageName() : firstInstalled(MUSIC_PKGS);
@@ -19601,7 +19609,7 @@ public class Main extends Activity {
                 }
             }
             h.postDelayed(new Runnable() { public void run() {
-                if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this)) return;
+                if (am.isMusicActive() || projectionActive() || Projection.inUse(Main.this) || Wwc2Bt.sounding()) return;
                 sendMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY);
                 h.postDelayed(new Runnable() { public void run() { updatePlayIcon(); } }, 800);
             }}, pkg != null ? 3000 : 0);
@@ -20289,11 +20297,13 @@ public class Main extends Activity {
     @Override public void startActivity(Intent intent) {
         if (winLaunch(intent)) return;   // 2.53: la app del mapa del inicio va a su ventana
         NotifArt.noteLaunch(intent);
+        Wwc2Sound.launched(intent);
         super.startActivity(intent);
         Projection.launched(this, intent);
     }
     @Override public void startActivity(Intent intent, Bundle options) {
         NotifArt.noteLaunch(intent);
+        Wwc2Sound.launched(intent);
         super.startActivity(intent, options);
         Projection.launched(this, intent);
     }

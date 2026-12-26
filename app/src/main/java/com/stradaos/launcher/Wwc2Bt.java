@@ -30,6 +30,7 @@ import java.util.TreeMap;
  * <li><b>Dugmad:</b> isto emitovanje u drugom smeru (4 = pusti ili pauziraj, 5 = prethodna, 6 = sledeća), samo kad se
  *     pritisnu.</li>
  * </ul>
+ * Da se pesma i čuje, a ne samo vidi, brine {@link Wwc2Sound}.
  * Format poruka je viđen u fabričkoj aplikaciji sa jedinice (1.2.54); kod nije preuzet. Na drugim jedinicama ne radi ništa.
  */
 final class Wwc2Bt {
@@ -38,7 +39,7 @@ final class Wwc2Bt {
     static final String LOGIC = "com.wwc2.main.bluetooth.BluetoothLogic";
     private static final String BT_PKG = "com.wwc2.bluetooth", MAIN = "com.wwc2.main", SERVICE = "com.wwc2.main.MainService";
     private static final String IFACE = "com.wwc2.main.IMainAidlInterface";
-    private static final String X_ID = "BroadcastMessageId", X_FROM = "com.wwc2.MAIN_TO_APK", X_TO = "com.wwc2.APK_TO_MAIN";
+    static final String X_ID = "BroadcastMessageId", X_FROM = "com.wwc2.MAIN_TO_APK", X_TO = "com.wwc2.APK_TO_MAIN";
     private static final int GET_INFO = 1000003;
     private static final int HFP = 2, STATUS = 12, ARTIST = 13, SONG = 14, ALBUM = 15;
     private static final int C_PLAY_PAUSE = 4, C_PREV = 5, C_NEXT = 6;
@@ -61,6 +62,8 @@ final class Wwc2Bt {
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static IBinder main;
     private static boolean bound, registered;
+    /** Pesma je upravo puštena na telefonu; troši ga {@link #teller}. */
+    private static volatile boolean started;
 
     // dijagnostika
     private static volatile String state = "nije povezano", info = "nije pitano";
@@ -87,11 +90,13 @@ final class Wwc2Bt {
             app.registerReceiver(receiver, new IntentFilter(LOGIC), null, bg);
             registered = true;
         } catch (Throwable e) { state = "prijemnik: " + e; }
+        Wwc2Sound.start(app, bg);
         bind();
     }
 
     static synchronized void stop() {
         listener = null;
+        Wwc2Sound.stop();
         if (registered) try { app.unregisterReceiver(receiver); } catch (Throwable ignored) { }
         registered = false;
         if (bound) try { app.unbindService(conn); } catch (Throwable ignored) { }
@@ -114,31 +119,45 @@ final class Wwc2Bt {
     /** Pita šta sada svira: dok StradaOS nije slušao, pesma je mogla da se promeni. */
     static void refresh() {
         final IBinder b = main;
-        if (b != null && bg != null) bg.post(new Runnable() { public void run() { ask(b); } });
+        if (b != null && bg != null) bg.post(new Runnable() { public void run() { ask(b); Wwc2Sound.read(b); } });
+    }
+
+    /** Pita samo koji izvor zvuka je izabran; pesma se ne dira. */
+    static void refreshSource() {
+        final IBinder b = main;
+        if (b != null && bg != null) bg.post(new Runnable() { public void run() { Wwc2Sound.read(b); } });
     }
 
     private static void ask(IBinder b) {
+        byte[] raw = query(b, LOGIC);
+        if (raw != null) take(raw);
+    }
+
+    /** Pita jedan deo fabričkog sistema za trenutno stanje (samo čitanje); null = nema odgovora. */
+    static byte[] query(IBinder b, String logic) {
         Parcel d = Parcel.obtain(), r = Parcel.obtain();
+        String out;
+        byte[] raw = null;
         try {
             Bundle q = new Bundle();
             q.putInt(X_TO, GET_INFO);
             d.writeInterfaceToken(IFACE);
-            d.writeString(LOGIC);
+            d.writeString(logic);
             d.writeInt(GET_INFO);
             d.writeInt(1);
             q.writeToParcel(d, 0);
             b.transact(IBinder.FIRST_CALL_TRANSACTION, d, r, 0);
             r.readException();
-            if (r.readInt() == 0) { info = "prazan odgovor"; return; }
-            byte[] raw = r.marshall();
-            info = raw.length + " bajtova";
-            take(raw);
+            if (r.readInt() == 0) out = "prazan odgovor";
+            else { raw = r.marshall(); out = raw.length + " bajtova"; }
         } catch (Throwable e) {
-            info = String.valueOf(e);
+            out = String.valueOf(e);
         } finally {
             d.recycle();
             r.recycle();
         }
+        if (LOGIC.equals(logic)) info = out;
+        return raw;
     }
 
     /**
@@ -200,7 +219,11 @@ final class Wwc2Bt {
         if (id == SONG) title = clean(x.getString(K_SONG));
         else if (id == ARTIST) artist = clean(x.getString(K_ARTIST));
         else if (id == ALBUM) album = clean(onlyText(x));
-        else if (id == STATUS) status = x.getInt(K_STATUS, status);
+        else if (id == STATUS) {
+            boolean was = Boolean.TRUE.equals(playing());
+            status = x.getInt(K_STATUS, status);
+            if (!was && Boolean.TRUE.equals(playing())) started = true;
+        }
         else if (id == HFP) {
             hfp = x.getInt(K_HFP, hfp);
             if (hfp == 0) { title = artist = album = null; status = -1; }   // telefon je otišao: pesma ne sme da sačeka sledeći
@@ -209,7 +232,7 @@ final class Wwc2Bt {
         tell();
     }
 
-    private static boolean control(String k) { return X_ID.equals(k) || X_FROM.equals(k) || X_TO.equals(k); }
+    static boolean control(String k) { return X_ID.equals(k) || X_FROM.equals(k) || X_TO.equals(k); }
 
     private static String onlyText(Bundle x) {
         for (String k : x.keySet()) if (!control(k) && x.get(k) instanceof String) return x.getString(k);
@@ -238,6 +261,9 @@ final class Wwc2Bt {
     private static final Runnable teller = new Runnable() { public void run() {
         Listener l = listener;
         if (l != null) l.onWwc2Bt();
+        boolean s = started;
+        started = false;
+        Wwc2Sound.phone(s);
     }};
 
     /** Neki telefoni povežu samo zvuk, bez telefonskog dela (hfp = 0): tada važi pesma koja svira. */
@@ -245,6 +271,9 @@ final class Wwc2Bt {
 
     /** null dok jedinica ne javi. */
     static Boolean playing() { return status < 0 ? null : status == 1 || status == 5; }
+
+    /** Svira pesma sa telefona. */
+    static boolean sounding() { return hasSong() && Boolean.TRUE.equals(playing()); }
 
     /** -1 prethodna, 1 sledeća, 0 pusti ili pauziraj; false = nije ta jedinica ili nema pesme sa telefona. */
     static boolean command(int dir) {
@@ -263,6 +292,6 @@ final class Wwc2Bt {
             .append(" · događaja ").append(got).append("\n  pesma: ").append(title).append(" — ").append(artist)
             .append(" · stanje ").append(status).append(" · telefon ").append(hfp);
         synchronized (seen) { for (Map.Entry<Integer, String> e : seen.entrySet()) b.append("\n  događaj ").append(e.getKey()).append(": ").append(e.getValue()); }
-        return b.toString();
+        return b.append('\n').append(Wwc2Sound.report()).toString();
     }
 }

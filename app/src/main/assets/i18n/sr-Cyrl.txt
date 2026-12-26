@@ -2540,3 +2540,5 @@ Varias puertas	Више врата
 Abierto	Отворено
 Auto del aviso de puertas	Слика аута у обавештењу о вратима
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	„Mercedes-Benz W204 2007-2014" аутора Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
+Sonido del celular sin abrir Bluetooth	Звук са телефона без уласка у Bluetooth
+Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve	Пустиш песму на телефону и одмах се чује. Ако јединица не пребаци звук сама, StradaOS на тренутак отвори њену Bluetooth апликацију и врати се

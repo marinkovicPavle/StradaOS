@@ -2556,3 +2556,5 @@ Varias puertas	Several doors
 Abierto	Open
 Auto del aviso de puertas	Car in the door notice
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
+Sonido del celular sin abrir Bluetooth	Phone sound without opening Bluetooth
+Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve	Play a song on the phone and hear it right away. If the screen doesn't switch the sound by itself, StradaOS opens its Bluetooth app for a moment and comes back
