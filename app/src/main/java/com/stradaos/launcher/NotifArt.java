@@ -213,27 +213,74 @@ public class NotifArt extends AccessibilityService {
     /** false = korisnik je sam isključio pristupačnost, pa se ne vraća. */
     private static final String P_KEEP = "home_log_acc_keep";
 
+    /** Root na jedinici u W204 (su je klijent, odgovara mu sudaemon). Nije final zbog testova. */
+    static String su = "/system/xbin/su";
+    private static volatile boolean asking;
+
+    /** StradaOS je uključen, a pristupačnost mu je ugašena i nije je ugasio korisnik. */
+    private static boolean wanted(android.content.Context c) {
+        return !running && !enabled(c) && c.getSharedPreferences("launcher", 0).getBoolean(P_KEEP, true)
+            && c.getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(c, Main.class))
+                != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+    }
+
+    /** Spisak uključenih servisa sa StradaOS-om na kraju; ostali servisi na njemu se ne diraju. */
+    private static String withMe(android.content.Context c) {
+        String all = android.provider.Settings.Secure.getString(c.getContentResolver(), "enabled_accessibility_services");
+        String me = new android.content.ComponentName(c, NotifArt.class).flattenToString();
+        return all == null || all.length() == 0 || "null".equals(all) ? me : all + ":" + me;
+    }
+
     /**
      * Jedinica pre spavanja prinudno zaustavi aplikacije, a Android zaustavljenoj obriše pristupačnost sa spiska
-     * uključenih. Sa dozvolom WRITE_SECURE_SETTINGS, koja se daje jednom preko adb-a, StradaOS se sam vraća na spisak.
-     * Ostali servisi na njemu se ne diraju. Bez dozvole, ili kad je StradaOS isključen, ne radi ništa.
+     * uključenih. StradaOS se vraća na spisak sam, sa dozvolom WRITE_SECURE_SETTINGS (daje se jednom preko adb-a), a na
+     * jedinici koja je ne prihvata preko root-a. Bez dozvole i bez root-a ne radi ništa.
      */
     static void restore(final android.content.Context c) {
         try {
-            if (running || enabled(c) || c.checkCallingOrSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
-                != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
-            if (!c.getSharedPreferences("launcher", 0).getBoolean(P_KEEP, true)) return;
-            if (c.getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(c, Main.class))
-                == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return;
-            NoAsk.accessAtBoot(c);   // broji gašenje dok se na spisku još vidi
-            android.content.ContentResolver r = c.getContentResolver();
-            String all = android.provider.Settings.Secure.getString(r, "enabled_accessibility_services");
-            String me = new android.content.ComponentName(c, NotifArt.class).flattenToString();
-            android.provider.Settings.Secure.putString(r, "enabled_accessibility_services",
-                all == null || all.length() == 0 || "null".equals(all) ? me : all + ":" + me);
-            android.provider.Settings.Secure.putInt(r, "accessibility_enabled", 1);
-            NoAsk.note(c, "pristupačnost vraćena");
+            if (!wanted(c)) return;
+            if (c.checkCallingOrSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                NoAsk.accessAtBoot(c);   // broji gašenje dok se na spisku još vidi
+                android.content.ContentResolver r = c.getContentResolver();
+                android.provider.Settings.Secure.putString(r, "enabled_accessibility_services", withMe(c));
+                android.provider.Settings.Secure.putInt(r, "accessibility_enabled", 1);
+                NoAsk.note(c, "pristupačnost vraćena");
+            } else if (!Canal.PLAY && !asking && Wwc2.detect(c) && new java.io.File(su).canExecute()) {
+                NoAsk.accessAtBoot(c);
+                asking = true;
+                byRoot(c.getApplicationContext());
+            }
         } catch (Throwable e) { Guard.log("Pristupačnost: " + e); }
+    }
+
+    /** Pri paljenju sudaemon ume da krene posle StradaOS-a, pa se pokušava nekoliko puta. Root radi samo ovu komandu. */
+    private static void byRoot(final android.content.Context c) {
+        new Thread("pristupacnost") { @Override public void run() {
+            try {
+                for (int i = 0; i < 6; i++) {
+                    if (i > 0) Thread.sleep(5000);
+                    if (!wanted(c)) return;
+                    String list = withMe(c);
+                    if (!list.matches("[\\w.$/:]+")) return;   // u komandu ide samo spisak servisa, ništa drugo
+                    root("/system/bin/settings put secure enabled_accessibility_services '" + list
+                        + "' && /system/bin/settings put secure accessibility_enabled 1");
+                    if (enabled(c)) { NoAsk.note(c, "pristupačnost vraćena preko root-a"); return; }
+                }
+                Guard.log("Pristupačnost: root nije odgovorio");
+            } catch (Throwable e) { Guard.log("Pristupačnost: " + e); }
+            finally { asking = false; }
+        }}.start();
+    }
+
+    private static void root(String cmd) throws Exception {
+        Process p = new ProcessBuilder(su, "-c", cmd).redirectErrorStream(true).start();
+        try {
+            p.getOutputStream().close();
+            for (int i = 0; i < 100; i++) {
+                try { p.exitValue(); return; } catch (IllegalThreadStateException e) { Thread.sleep(100); }
+            }
+        } finally { p.destroy(); }
     }
 
     @Override
