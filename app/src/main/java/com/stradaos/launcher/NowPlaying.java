@@ -147,6 +147,7 @@ public class NowPlaying {
         btTitle = t.title;
         btArtist = t.artist;
         emit(t);
+        if (t.clear && android.os.Build.VERSION.SDK_INT >= 21) MediaWatcher.show();   // dok je išao telefon, plejer sa jedinice se nije prikazivao
     }
 
     /** 2.49: el NowPlaying que está escuchando (para FytMusicService). */

@@ -331,6 +331,21 @@ public class MediaWatcher {
         listener.onTrack(t);
     }
 
+    /** Pauzira sve što na jedinici svira kroz Android, osim CarPlay-a i Android Auto-a (Wwc2Sound); false = ništa ne svira. */
+    static boolean pausePlaying() {
+        MediaWatcher w = instance;
+        boolean any = false;
+        if (w != null) for (MediaController m : new ArrayList<MediaController>(w.all)) try {
+            if (!playing(m) || Projection.isProjection(m.getPackageName())) continue;
+            m.getTransportControls().pause();
+            any = true;
+        } catch (Throwable ignored) { }
+        return any;
+    }
+
+    /** Ponovo prikazuje ono što je na jedinici, kad pesma sa telefona ode sa ekrana. */
+    static void show() { if (instance != null && instance.current != null) instance.emit(); }
+
     /** Controles: 1 siguiente, -1 anterior, 0 play/pausa. Devuelve false si no hay sesión. */
     public boolean command(int which) {
         MediaController c = current;

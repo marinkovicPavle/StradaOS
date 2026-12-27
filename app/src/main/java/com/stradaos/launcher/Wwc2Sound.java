@@ -7,11 +7,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.KeyEvent;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -33,8 +35,10 @@ import java.util.TreeMap;
  * <li>ako jedinica ne potvrdi da je zvuk prešao, na trenutak se otvori fabrička {@code BTMusicActivity} (isto ono što
  *     korisnik radi rukom) i StradaOS se vrati napred.</li>
  * </ol>
- * Čuje se ono što je poslednje pušteno: kad posle toga krene plejer na jedinici, izvor se oslobodi porukom koju fabrička
- * aplikacija šalje na Back. Za vreme CarPlay-a, poziva i kamere za rikverc ne radi ništa.
+ * Čuje se samo ono što je poslednje pušteno, a drugo se pauzira: telefon pauzira plejer na jedinici (AIMP), a kad posle
+ * toga krene plejer, pauzira se telefon i izvor se oslobodi porukom koju fabrička aplikacija šalje na Back. Bez pauze bi
+ * plejer svirao nečujno, ostao na ekranu i pri povratku u StradaOS sam preuzeo zvuk.
+ * Za vreme CarPlay-a, poziva i kamere za rikverc ne radi ništa.
  *
  * Nazivi poruka su iz fabričkih aplikacija sa jedinice; kod nije preuzet. Sve osim {@link #read} ide na glavnoj niti.
  */
@@ -70,6 +74,13 @@ final class Wwc2Sound {
     private static boolean local;
     private static int opens, camWaits, tries;
     private static long openedAt;
+    /** Kad je plejer pauziran zbog telefona i koliko puta zaredom: sme sam da se nastavi, ali tada opet staje. */
+    private static long quietAt = -1;
+    private static int quiets;
+    /** Kad je StradaOS sam poslao EXIT_APP; ista poruka od fabričke aplikacije znači da se iz nje izašlo na Back. */
+    private static volatile long exitAt = -1;
+    private static long pausedAt = -1;
+    private static boolean again;
 
     private static final LinkedList<String> log = new LinkedList<String>();
     private static final Map<String, String> seen = new TreeMap<String, String>();
@@ -92,7 +103,7 @@ final class Wwc2Sound {
     static synchronized void stop() {
         if (registered) try { app.unregisterReceiver(receiver); } catch (Throwable ignored) { }
         registered = false;
-        for (Runnable r : new Runnable[]{begin, second, third, home, release}) ui.removeCallbacks(r);
+        for (Runnable r : new Runnable[]{begin, second, third, home, release, check}) ui.removeCallbacks(r);
         busy = false;
     }
 
@@ -102,8 +113,11 @@ final class Wwc2Sound {
         @Override public void onReceive(Context c, Intent i) {
             try {
                 Bundle x = i.getExtras();
-                if (x == null || x.getInt(Wwc2Bt.X_FROM, -1) < 0) return;
+                if (x == null) return;
                 boolean common = COMMON.equals(i.getAction());
+                if (common && x.getInt(Wwc2Bt.X_TO, -1) == C_EXIT && BT_PKG.equals(x.getString("pkgName"))
+                        && (exitAt < 0 || SystemClock.elapsedRealtime() - exitAt > 1000)) ui.post(exited);
+                if (x.getInt(Wwc2Bt.X_FROM, -1) < 0) return;
                 int id = x.getInt(Wwc2Bt.X_ID, -1);
                 for (String k : x.keySet()) {
                     if (Wwc2Bt.control(k)) continue;
@@ -122,6 +136,7 @@ final class Wwc2Sound {
         int was = back;
         back = v;
         // radio, muzika, video, AUX ili CarPlay su preuzeli zvuk: sledeća pesma sa telefona opet treba da ga prebaci
+        if (was != BT && v == BT) ui.post(new Runnable() { public void run() { if (playing() && on(app)) quiet(); } });
         if (was == BT && (v == 2 || v == 4 || v == 5 || v == 7 || v == 11)) ui.post(new Runnable() { public void run() { if (!busy) taken = ours = false; } });
     }
 
@@ -143,19 +158,52 @@ final class Wwc2Sound {
     /** Stiglo je novo stanje sa telefona; started = pesma je upravo puštena. */
     static void phone(boolean started) {
         if (app == null) return;
-        if (started) { fresh = true; tries = 0; }
+        if (started) { fresh = true; tries = quiets = 0; again = false; }
         if (!playing()) {
             fresh = false;
             if (Wwc2Bt.hfp == 0) forget();
             else if (taken && ours && local) later(release, 1500);   // telefon je stao, a plejer na jedinici i dalje svira
             return;
         }
+        if (started && taken && on(app)) quiet();
+        // StradaOS je prebacio zvuk, a jedinica ga je posle povratka vratila: traži se još jednom, bez otvaranja aplikacije
+        if (taken && ours && !busy && !again && back >= 0 && !onBt() && Main.isFront()) later(check, 1500);
         if (taken && !ours && back >= 0 && !onBt()) taken = false;   // iz fabričkog Bluetooth-a se izašlo na Back, koji gasi i zvuk
         if (!taken && !busy) later(begin, 500);   // između dve pesme stanje se na trenutak promeni
     }
 
     /** Telefon je otišao ili je kontakt ponovo upaljen: jedinica opet bira izvor od početka. */
-    static void forget() { taken = ours = fresh = false; opens = 0; openedAt = 0; }
+    static void forget() { taken = ours = fresh = again = false; opens = quiets = 0; openedAt = 0; quietAt = -1; }
+
+    /** Zvuk je na telefonu i pesma ide: na plejeru je ona, a ne ono što stoji na jedinici. */
+    static boolean owns() { return app != null && taken && playing(); }
+
+    /** Zaustavlja plejer na jedinici: dva izvora se ne mogu čuti zajedno. */
+    private static void quiet() {
+        if (Projection.inUse(app)) return;
+        boolean ok = MediaWatcher.pausePlaying();
+        AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
+        if (!ok && !local && !am.isMusicActive()) return;
+        quietAt = SystemClock.elapsedRealtime();
+        if (!ok && Build.VERSION.SDK_INT >= 19) {   // bez pristupa obaveštenjima plejer se ne vidi: obična tipka „pauza"
+            long t = SystemClock.uptimeMillis();
+            for (int a : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) am.dispatchMediaKeyEvent(new KeyEvent(t, t, a, KeyEvent.KEYCODE_MEDIA_PAUSE, 0));
+        }
+        note("plejer na jedinici pauziran" + (ok ? "" : " tipkom"));
+    }
+
+    /** Iz fabričkog Bluetooth-a se izašlo na Back: jedinica tada ugasi i zvuk, iako telefon i dalje svira. */
+    private static final Runnable exited = new Runnable() { public void run() {
+        if (!on(app) || !playing()) return;
+        note("izlaz iz fabričkog Bluetooth-a na Back gasi zvuk, traži se ponovo");
+        ui.removeCallbacks(home);
+        taken = ours = left = again = false;
+        fresh = true;
+        openedAt = 0;
+        quiet();
+        quietAt = SystemClock.elapsedRealtime();   // plejer ume da se nastavi čim fabrička aplikacija pusti zvuk
+        later(begin, 900);   // ako StradaOS još nije na ekranu, nastavlja resumed()
+    }};
 
     /** Plejer na jedinici (AIMP i drugi) je krenuo ili stao; null = nije javio. */
     static void local(Boolean on) {
@@ -163,16 +211,24 @@ final class Wwc2Sound {
         local = on;
         if (app == null) return;
         if (!on) { phone(false); return; }
+        if (on(app) && playing() && !left && quietAt >= 0 && SystemClock.elapsedRealtime() - quietAt < 8000 && quiets++ < 3) {
+            note("plejer se sam nastavio");   // nije ga niko pustio: otvaranje druge aplikacije bi postavilo left
+            quiet();
+            return;
+        }
         fresh = false;
-        if (taken && ours) later(release, 1500);
+        if (taken && ours || back == BT) later(release, 1500);
         taken = false;
     }
 
     /** StradaOS je ponovo na ekranu. */
     static void resumed(Activity a) {
         task = a.getTaskId();
+        left = false;
         if (app != null) phone(false);
     }
+
+    static void paused() { pausedAt = SystemClock.elapsedRealtime(); }
 
     /** Korisnik je iz StradaOS-a otvorio drugu aplikaciju: ne vraća se silom. */
     static void launched(Intent i) {
@@ -183,13 +239,13 @@ final class Wwc2Sound {
 
     private static void later(Runnable r, long ms) { ui.removeCallbacks(r); ui.postDelayed(r, ms); }
 
-    private static final String SOUND = "nešto se čuje sa jedinice";
+    private static final String SOUND = "nešto se čuje sa jedinice", AWAY = "StradaOS nije na ekranu";
 
     /** Zašto se zvuk sada ne dira; null = može. */
     private static String obstacle() {
         if (!on(app)) return "isključeno";
         if (!playing()) return "telefon ne svira";
-        if (!Main.isFront()) return "StradaOS nije na ekranu";
+        if (!Main.isFront()) return AWAY;
         if (Wwc2Bt.hfp >= 3 && Wwc2Bt.hfp <= 6) return "poziv";
         if (Projection.inUse(app)) return "CarPlay / Android Auto";
         if (!fresh && local) return "svira plejer na jedinici";
@@ -200,12 +256,19 @@ final class Wwc2Sound {
     private static final Runnable begin = new Runnable() { public void run() {
         if (taken || busy) return;
         String why = obstacle();
+        if (AWAY.equals(why) && fresh && !left && front == BT && pausedAt >= 0 && SystemClock.elapsedRealtime() - pausedAt < 60000) {
+            took("jedinica je sama otvorila Bluetooth");   // čim se telefon poveže; povratak kao kad ga otvori StradaOS
+            quiet();
+            camWaits = 0;
+            later(home, stay());
+            return;
+        }
         if (why != null) {
             note("ništa: " + why);
             if (SOUND.equals(why) && ++tries < 12) later(begin, 5000);   // može da bude i samo glas dobrodošlice ili navigacije
             return;
         }
-        if (onBt()) { taken = true; note("zvuk je već na telefonu"); return; }
+        if (onBt()) { taken = true; fresh = false; note("zvuk je već na telefonu"); quiet(); return; }
         busy = true;
         left = false;
         camera(new Runnable() { public void run() { ask(); } }, new Runnable() { public void run() {
@@ -217,6 +280,7 @@ final class Wwc2Sound {
 
     private static void ask() {
         if (obstacle() != null) { busy = false; return; }
+        quiet();
         note("traži Bluetooth muziku (37)");
         send(Wwc2Bt.LOGIC, C_TO_MUSIC, null);
         later(second, 800);
@@ -255,8 +319,10 @@ final class Wwc2Sound {
         openedAt = now;
         took("otvoren fabrički Bluetooth");
         camWaits = 0;
-        later(home, app.getSharedPreferences("launcher", 0).getInt("bt_return_ms", 2500));
+        later(home, stay());
     }
+
+    private static int stay() { return app.getSharedPreferences("launcher", 0).getInt("bt_return_ms", 2500); }
 
     private static void took(String how) {
         taken = ours = true;
@@ -272,16 +338,30 @@ final class Wwc2Sound {
             try {
                 app.startActivity(new Intent(app, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
             } catch (Throwable e) { note("povratak: " + e); }
-            ui.postDelayed(new Runnable() { public void run() { note("posle povratka" + sources()); } }, 2000);
+            Wwc2Bt.refreshSource();
+            later(check, 2000);
         }}, new Runnable() { public void run() { if (++camWaits < 60) later(home, 1000); } });
+    }};
+
+    /** Posle povratka: da li je zvuk ostao na telefonu. Ako nije, traži se još jednom porukama; Bluetooth se ne otvara opet. */
+    private static final Runnable check = new Runnable() { public void run() {
+        note("posle povratka" + sources());
+        if (!playing() || !taken || busy || back < 0 || onBt() || again || Projection.inUse(app)) return;
+        again = true;
+        quiet();
+        send(Wwc2Bt.LOGIC, C_TO_MUSIC, null);
+        ui.postDelayed(new Runnable() { public void run() { if (playing() && !onBt()) send(Wwc2Bt.LOGIC, C_PLAY, null); Wwc2Bt.refreshSource(); } }, 800);
+        ui.postDelayed(new Runnable() { public void run() { note((onBt() ? "zvuk je ponovo na telefonu" : "ZVUK NE OSTAJE van fabričkog Bluetooth-a") + sources()); } }, 2200);
     }};
 
     /** Izvor se vraća Androidu, inače se plejer na jedinici ne bi čuo: isto što i Back u fabričkoj aplikaciji. */
     private static final Runnable release = new Runnable() { public void run() {
-        if (!local || !ours || busy) return;
+        if (!local || !ours && back != BT || busy) return;
         if (taken && playing()) return;   // telefon je u međuvremenu nastavio
+        if (on(app) && playing() && !Projection.inUse(app)) Wwc2Bt.command(0);   // inače bi pesma na telefonu išla nečujno
         taken = ours = false;
         if (Projection.inUse(app) || back >= 0 && back != BT) { note("plejer na jedinici" + sources()); return; }
+        exitAt = SystemClock.elapsedRealtime();
         send(COMMON, C_EXIT, BT_PKG);
         note("plejer na jedinici: Bluetooth izvor pušten" + sources());
     }};
@@ -309,7 +389,7 @@ final class Wwc2Sound {
         synchronized (log) {
             if (!log.isEmpty() && log.getLast().endsWith(" " + m)) return;
             log.addLast(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()) + " " + m);
-            while (log.size() > 12) log.removeFirst();
+            while (log.size() > 16) log.removeFirst();
         }
     }
 

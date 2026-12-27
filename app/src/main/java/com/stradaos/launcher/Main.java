@@ -906,6 +906,7 @@ public class Main extends Activity {
         resumed = false;
         front = false;
         HomeWatch.start(this);
+        Wwc2Sound.paused();
         if (videoCard != null) videoCard.onPause();
         Obd.removeListener(obdWatch);
         if (obdDlg != null) obdDlg.stopDiscovery();
@@ -14796,6 +14797,9 @@ public class Main extends Activity {
         long now = SystemClock.elapsedRealtime();
         if (Wwc2Bt.present && !"bt".equals(t.origin)) Wwc2Sound.local(t.clear ? Boolean.FALSE : t.playing);
         if ("bt".equals(t.origin) && t.positionMs >= 0) { btPosMs = t.positionMs; btPosAt = now; }
+        // wwc2: pesma sa telefona se čuje, pa je plejer na jedinici (pauziran, ili tek treba da stane) ne sklanja sa ekrana
+        if (Wwc2Bt.present && !"bt".equals(t.origin) && !t.clear && Wwc2Bt.sounding() && !Projection.inUse(this)
+                && (Wwc2Sound.owns() || !Boolean.TRUE.equals(t.playing))) return;
         // Pantalla HCN con una canción local sonando (issue #5): el celular conectado por Bluetooth manda su canción
         // aunque esté en pausa; no reemplaza la del equipo. Al cambiar de fuente, el equipo borra el archivo y entra.
         if ("bt".equals(t.origin) && "hcn".equals(curOrigin) && Hcn.blocksBt()) return;
