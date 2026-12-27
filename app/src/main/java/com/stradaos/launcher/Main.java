@@ -553,6 +553,8 @@ public class Main extends Activity {
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
         front = true;
+        if (!NotifArt.running) NotifArt.factoryAllowed = false;   // fabrički meni otvoren iz StradaOS-a je zatvoren (HomeWatch)
+        if (doorsAsked) { doorsAsked = false; Doors.refresh(this); if (settingsView != null) showSettings(settingsCat); }
         if (winHeld) {
             winHeld = false;
             if (winShown && SDK < 29 && SystemClock.elapsedRealtime() - winTouchAt > 1200) { h.removeCallbacks(winClosed); h.postDelayed(winClosed, 900); }
@@ -903,6 +905,7 @@ public class Main extends Activity {
         Wwc2.poll(false);
         resumed = false;
         front = false;
+        HomeWatch.start(this);
         if (videoCard != null) videoCard.onPause();
         Obd.removeListener(obdWatch);
         if (obdDlg != null) obdDlg.stopDiscovery();
@@ -15280,6 +15283,23 @@ public class Main extends Activity {
             .show();
     }
 
+    private boolean doorsAsked, doorsOffered;
+
+    /** Obaveštenje o vratima bez pristupačnosti: prozor traži „Prikaz preko drugih aplikacija". */
+    private void askDoorsOverlay() {
+        new TB(this, dlg()).setTitle("Aviso pequeño de puertas")
+            .setMessage("Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.")
+            .setPositiveButton("Abrir el ajuste", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                doorsAsked = true;
+                try {
+                    startActivity(new Intent("android.settings.action.MANAGE_OVERLAY_PERMISSION", Uri.parse("package:" + getPackageName()))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable e) { askGuardAccess(); }
+            }})
+            .setNegativeButton("Ahora no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { showSettings(settingsCat); } })
+            .show();
+    }
+
     /** La vuelta a StradaOS usa el servicio de Accesibilidad de StradaOS (el mismo de la carátula de Open Headunit). */
     private void askGuardAccess() {
         new TB(this, dlg()).setTitle("Volver a StradaOS al tocar Inicio")
@@ -17649,12 +17669,14 @@ public class Main extends Activity {
                 }});
             if (Doors.supported(this)) {
                 final boolean dOn = prefs.getBoolean(Doors.P_ON, false);
-                toggle(eq, "Aviso pequeño de puertas", dOn && !NotifArt.running ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                toggle(eq, "Aviso pequeño de puertas", dOn && !Doors.allowed(this) ? (SDK >= 26 ? "Falta el permiso «Mostrar sobre otras apps»: toca para darlo" : "Falta activar la Accesibilidad de StradaOS: toca para abrirla")
                         : "En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta",
                     dOn, new IntCb() { public void on(int i) {
-                        prefs.edit().putBoolean(Doors.P_ON, i == 1).apply();
+                        // dodir na „nedostaje dozvola" je nudi, a tek sledeći isključuje
+                        boolean ask = !Doors.allowed(Main.this) && (i == 1 || !doorsOffered);
+                        if (!ask || i == 1) prefs.edit().putBoolean(Doors.P_ON, i == 1).apply();
                         Doors.refresh(Main.this);
-                        if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
+                        if (ask) { doorsOffered = true; if (SDK >= 26) askDoorsOverlay(); else askGuardAccess(); } else showSettings(settingsCat);
                     }});
             }
             String volt = carDataText(true);
@@ -19152,13 +19174,13 @@ public class Main extends Activity {
         }});
         // za ekrane koji pri svakom paljenju ponovo pitaju, i pored „Uvek" (vidi NoAsk)
         if (!Canal.PLAY && (noAsk || !otherHomes().isEmpty()))
-            toggle(hm, "Sin preguntar qué launcher usar", noAsk && !NotifArt.running
+            toggle(hm, "Sin preguntar qué launcher usar", noAsk && !NoAsk.guarded()
                     ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
                     : "Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima",
                 noAsk, new IntCb() { public void on(int i) {
                     if (i == 1) { askNoAsk(); return; }
                     // ugašeno iz stanja „nedostaje pristupačnost": prvo je ponudi, pa tek onda gasi
-                    if (!NotifArt.running && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
+                    if (!NoAsk.guarded() && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
                     askNoAskOff();
                 }});
         if (noAsk) for (final String[] x : NoAsk.extra(this))
@@ -19182,21 +19204,31 @@ public class Main extends Activity {
         String bootAct = prefs.getString(BootReceiver.P_ACTION, "");
         if (bootAct.length() > 0) {
             String sh = bootAct.substring(bootAct.lastIndexOf('.') + 1);
-            long ago = Math.max(0, (System.currentTimeMillis() - prefs.getLong(BootReceiver.P_AT, 0)) / 60000);
+            long ago = BootReceiver.minutesAgo(this);
             String opened = !prefs.getBoolean("boot_open", false) ? "" : !prefs.contains(BootReceiver.P_OK) ? ""
                 : " · " + I18n.t(prefs.getBoolean(BootReceiver.P_OK, false) ? "se abrió StradaOS" : "no se pudo abrir");
-            row(hm, "Último encendido", I18n.t("Señal " + sh + " hace " + ago + " min") + opened, null, null);
+            row(hm, "Último encendido", ago < 0 ? I18n.t("Esta vez no llegó ninguna señal de encendido") : I18n.t("Señal " + sh + " hace " + ago + " min") + opened, null, null);
         }
         if (!Canal.PLAY) {
             final boolean gOn = prefs.getBoolean("home_guard", false);
-            toggle(hm, "Volver a StradaOS al tocar Inicio", gOn && !NotifArt.running
+            toggle(hm, "Volver a StradaOS al tocar Inicio", gOn && !NoAsk.guarded()
                     ? "Falta activar la Accesibilidad de StradaOS: toca para abrirla"
+                    : HomeWatch.supported() ? "Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher"
                     : "Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher. Usa la Accesibilidad de StradaOS",
                 gOn, new IntCb() { public void on(int i) {
+                    // dodir na „nedostaje pristupačnost" je nudi, a tek sledeći isključuje
+                    if (i == 0 && !NoAsk.guarded() && !noAskGuardShown) { noAskGuardShown = true; askGuardAccess(); return; }
                     prefs.edit().putBoolean("home_guard", i == 1).apply();
                     NotifArt.refresh();
-                    if (i == 1 && !NotifArt.running) askGuardAccess(); else showSettings(settingsCat);
+                    if (i == 1 && !NoAsk.guarded()) askGuardAccess(); else showSettings(settingsCat);
                 }});
+            // bez pristupačnosti (jedinica je gasi) StradaOS pri paljenju najranije pokreće ovaj servis
+            if (gOn && HomeWatch.supported() && !NotifArt.running && !Modern.notificationAccess(this))
+                row(hm, "Acceso a notificaciones", "Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad",
+                    "Desactivado", new Runnable() { public void run() {
+                        try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                        catch (Throwable e) { notifAccessAdb(); }
+                    }});
         }
         // 2.21 (rvilonen-spec, #15): abrir una app al encender (la radio, para que empiece a sonar) y volver al inicio
         String bootApp = prefs.getString("boot_app", "");
@@ -20296,13 +20328,13 @@ public class Main extends Activity {
     // 2.47: con «Volver a StradaOS al tocar Inicio», abrir el launcher de fábrica desde StradaOS sí se respeta
     @Override public void startActivity(Intent intent) {
         if (winLaunch(intent)) return;   // 2.53: la app del mapa del inicio va a su ventana
-        NotifArt.noteLaunch(intent);
+        NotifArt.noteLaunch(this, intent);
         Wwc2Sound.launched(intent);
         super.startActivity(intent);
         Projection.launched(this, intent);
     }
     @Override public void startActivity(Intent intent, Bundle options) {
-        NotifArt.noteLaunch(intent);
+        NotifArt.noteLaunch(this, intent);
         Wwc2Sound.launched(intent);
         super.startActivity(intent, options);
         Projection.launched(this, intent);
@@ -20506,7 +20538,7 @@ public class Main extends Activity {
 
     /** Dodir na „podrazumevani launcher" dok je opcija uključena: ranije je pisalo „prvo je isključi", pa je izgledalo kao greška. */
     private void noAskInfo() {
-        if (!NotifArt.running) { askGuardAccess(); return; }
+        if (!NoAsk.guarded()) { askGuardAccess(); return; }
         new TB(this, dlg()).setTitle("Launcher predeterminado")
             .setMessage("Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.")
             .setPositiveButton("OK", null).show();
@@ -20550,7 +20582,7 @@ public class Main extends Activity {
     private void noAskNext() {
         if (settingsView != null) showSettings(settingsCat);
         if (SDK >= 29 && !Modern.canOverlay(this)) askOverlay();
-        else if (!NotifArt.running) askGuardAccess();
+        else if (!NoAsk.guarded()) askGuardAccess();
         else toast("Listo: la pantalla ya no preguntará");
     }
 

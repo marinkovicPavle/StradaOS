@@ -2542,3 +2542,8 @@ Auto del aviso de puertas	Слика аута у обавештењу о вра�
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	„Mercedes-Benz W204 2007-2014" аутора Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
 Sonido del celular sin abrir Bluetooth	Звук са телефона без уласка у Bluetooth
 Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve	Пустиш песму на телефону и одмах се чује. Ако јединица не пребаци звук сама, StradaOS на тренутак отвори њену Bluetooth апликацију и врати се
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher	За екране који се враћају у фабрички мени иако је StradaOS лаунчер
+Acceso a notificaciones	Приступ обавештењима
+Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad	Уз њега се StradaOS раније отвара при паљењу и стално прати фабрички мени. За разлику од Приступачности, Android га не гаси кад јединица при гашењу затвори апликацију
+Esta vez no llegó ninguna señal de encendido	Овог пута није стигао сигнал паљења
+Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.	Да нацрта обавештење преко других апликација, Android тражи дозволу „Приказ преко других апликација". StradaOS црта само то обавештење.\n\nУ прозору који се отвори нађи StradaOS и укључи га. Ако екран нема то подешавање, ради и StradaOS Приступачност.

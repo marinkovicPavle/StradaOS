@@ -2558,3 +2558,8 @@ Auto del aviso de puertas	Car in the door notice
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
 Sonido del celular sin abrir Bluetooth	Phone sound without opening Bluetooth
 Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve	Play a song on the phone and hear it right away. If the screen doesn't switch the sound by itself, StradaOS opens its Bluetooth app for a moment and comes back
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher	For screens that go back to their factory menu even when StradaOS is the launcher
+Acceso a notificaciones	Notification access
+Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad	With it StradaOS opens sooner at startup and keeps watching for the factory menu. Unlike Accessibility, Android keeps it on when the screen closes the app at shutdown
+Esta vez no llegó ninguna señal de encendido	No startup signal arrived this time
+Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.	To draw the notice over other apps, Android asks for the “Display over other apps” permission. StradaOS only draws that notice.\n\nIn the window that opens, find StradaOS and turn it on. If the screen doesn't have that setting, StradaOS Accessibility works too.

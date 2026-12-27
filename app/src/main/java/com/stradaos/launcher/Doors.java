@@ -74,11 +74,22 @@ final class Doors {
 
     static boolean on(Context c) { return c.getSharedPreferences("launcher", 0).getBoolean(P_ON, false); }
 
-    /** Uključuje ili isključuje praćenje prema podešavanju i pristupačnosti. */
+    /**
+     * Prozor preko drugih aplikacija ide kroz pristupačnost, a kad je jedinica ugasi (HomeWatch), kroz dozvolu „Prikaz preko
+     * drugih aplikacija", koju jedinica ne dira. Vraća ono preko čega prozor može da se nacrta; null ako nema nijedno.
+     */
+    private static Context host(Context c) {
+        AccessibilityService s = NotifArt.service();
+        return s != null ? s : Build.VERSION.SDK_INT >= 26 && Modern.canOverlay(c) ? c.getApplicationContext() : null;
+    }
+
+    static boolean allowed(Context c) { return host(c) != null; }
+
+    /** Uključuje ili isključuje praćenje prema podešavanju i dozvoli za prozor. */
     static synchronized void refresh(Context c) {
         final Context app = c.getApplicationContext();
         final Handler b = Wwc2.handler();
-        boolean run = b != null && NotifArt.service() != null && on(app) && supported(app);
+        boolean run = b != null && host(app) != null && on(app) && supported(app);
         if (run == (watch != null)) return;
         if (run) {
             watch = new ContentObserver(b) { @Override public void onChange(boolean self) { soon(app, b); } };
@@ -120,7 +131,7 @@ final class Doors {
             seen = m;
             seenCamera = cam;
             ui.post(new Runnable() { public void run() {
-                if (update(now, c, opened) && opened) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
+                if (update(app, now, c, opened) && opened) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
             }});
         }
         // dok je nešto otvoreno, proverava se i bez javljanja: obaveštenje ne sme da ostane posle zatvaranja ni preko kamere
@@ -137,18 +148,19 @@ final class Doors {
     }
 
     /** Glavna nit; vraća true ako je obaveštenje na ekranu (samo tada se fabričko sklanja). */
-    private static boolean update(int now, boolean cam, boolean opened) {
+    private static boolean update(Context app, int now, boolean cam, boolean opened) {
         mask = now;
         camera = cam;
         if (opened || now == 0) hidden = 0;
         if (now == 0 || cam || hidden != 0) { hide(); return false; }
-        return show();
+        return show(app);
     }
 
-    private static boolean show() {
-        AccessibilityService s = NotifArt.service();
+    private static boolean show(Context app) {
+        Context s = host(app);
         if (s == null || watch == null) return false;
         try {
+            if (view != null && view.getContext() != s) hide();   // pristupačnost je u međuvremenu upaljena ili ugašena
             if (view != null) { ((Card) view).set(mask); wm.updateViewLayout(view, params(s)); return true; }
             I18n.init(s, s.getSharedPreferences("launcher", 0));
             Card v = new Card(s);
@@ -165,7 +177,8 @@ final class Doors {
     @SuppressLint("InlinedApi")
     private static WindowManager.LayoutParams params(Context c) {
         Card v = (Card) view;
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(v.width(), v.height(), WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(v.width(), v.height(), c instanceof AccessibilityService
+                ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
@@ -189,7 +202,8 @@ final class Doors {
     }
 
     static String report(Context c) {
-        return "malo obaveštenje o vratima: " + (on(c) ? "uključeno" : "isključeno") + (watch != null ? ", prati" : ", ne prati") + " · otvoreno " + Integer.toBinaryString(seen)
+        return "malo obaveštenje o vratima: " + (on(c) ? "uključeno" : "isključeno") + (watch != null ? ", prati" : ", ne prati")
+            + (NotifArt.service() != null ? " (pristupačnost)" : allowed(c) ? " (prikaz preko drugih aplikacija)" : " (nema dozvolu za prozor)") + " · otvoreno " + Integer.toBinaryString(seen)
             + " · fabričko zatvoreno " + closed + " puta" + (closedMs >= 0 ? ", poslednji put posle " + closedMs + " ms" : "");
     }
 

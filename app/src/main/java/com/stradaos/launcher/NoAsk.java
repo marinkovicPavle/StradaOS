@@ -42,6 +42,8 @@ final class NoAsk {
     static final String P_WAS = "home_was";
     /** Od uključivanja opcije: koliko je bilo paljenja i pitanja. Prefiks home_log ih izuzima iz kopije podešavanja. */
     private static final String P_BOOTS = "home_log_boots", P_BOOT_ID = "home_log_boot_id", P_BOOT_AT = "home_log_boot_at", P_ASKS = "home_log_asks";
+    /** Pristupačnost je radila; ako je na sledećem paljenju nema na Android-ovom spisku, ugasila ju je jedinica. */
+    private static final String P_ACC = "home_log_acc", P_ACC_OFF = "home_log_acc_off";
 
     private static ComponentName alias(Context c) { return new ComponentName(c, ALIAS); }
 
@@ -100,9 +102,25 @@ final class NoAsk {
         e.putBoolean("boot_open", true).putBoolean("home_guard", true).commit();
     }
 
-    /** StradaOS se zaista sam otvara preko fabričkog launchera: bez pristupačnosti ili „otvori pri paljenju" ostaje fabrički. */
+    /** Fabrički meni ima ko da skloni: pristupačnost, ili HomeWatch na Androidu 5 do 8.1. */
+    static boolean guarded() { return NotifArt.running || HomeWatch.supported(); }
+
+    static void accessOn(Context c) {
+        SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        if (!p.getBoolean(P_ACC, false)) p.edit().putBoolean(P_ACC, true).apply();
+    }
+
+    /** Pri paljenju: beleži da je jedinica ugasila pristupačnost, da se to na slici ekrana razlikuje od „nije pokrenuta". */
+    static void accessAtBoot(Context c) {
+        SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        if (NotifArt.running || !p.getBoolean(P_ACC, false) || NotifArt.enabled(c)) return;
+        p.edit().putBoolean(P_ACC, false).putInt(P_ACC_OFF, p.getInt(P_ACC_OFF, 0) + 1).commit();
+        note(c, "pristupačnost ugašena pri paljenju", true);
+    }
+
+    /** StradaOS se zaista sam otvara preko fabričkog launchera: bez čuvara ili „otvori pri paljenju" ostaje fabrički. */
     static boolean opens(Context c) {
-        return on(c) && NotifArt.running && c.getSharedPreferences("launcher", 0).getBoolean("boot_open", false);
+        return on(c) && guarded() && c.getSharedPreferences("launcher", 0).getBoolean("boot_open", false);
     }
 
     /**
@@ -209,8 +227,9 @@ final class NoAsk {
     /** Android je pitao: upisuje se svaki put, sa naslovom prozora, da se vidi koje je pitanje i ko je bio na spisku. */
     static void noteAsked(Context c, CharSequence title) {
         SharedPreferences p = c.getSharedPreferences("launcher", 0);
-        if (on(c) && isQuestion(c, title)) p.edit().putInt(P_ASKS, p.getInt(P_ASKS, 0) + 1).apply();
-        note(c, "PITANJE „" + (title == null ? "" : title) + "“", true);
+        boolean home = isQuestion(c, title);
+        if (on(c) && home) p.edit().putInt(P_ASKS, p.getInt(P_ASKS, 0) + 1).apply();
+        note(c, (home ? "PITANJE „" : "pitanje za nešto drugo „") + (title == null ? "" : title) + "“", true);
     }
 
     private static synchronized void note(Context c, String when, boolean always) {
@@ -238,7 +257,11 @@ final class NoAsk {
         b.append("  bez pitanja: ").append(on(c) ? "uključeno" : "isključeno").append(" · izabrano: ").append(wanted(c) ? "da" : "ne").append(" · stanje ").append(st).append('\n');
         if (on(c)) b.append("  od uključivanja: paljenja ").append(p.getInt(P_BOOTS, 0)).append(p.contains(P_BOOT_AT) ? " (poslednje " + p.getString(P_BOOT_AT, "") + ")" : "")
             .append(" · pitanja ").append(p.getInt(P_ASKS, 0)).append('\n');
-        b.append("  pristupačnost: ").append(NotifArt.running ? "radi" : "NE RADI").append(" · otvori pri paljenju: ").append(p.getBoolean("boot_open", false) ? "da" : "ne")
+        b.append("  pristupačnost: ").append(NotifArt.running ? "radi" : NotifArt.enabled(c) ? "uključena, a sistem je nije pokrenuo" : "ISKLJUČENA")
+            .append(" · jedinica ju je ugasila ").append(p.getInt(P_ACC_OFF, 0)).append(" puta\n");
+        b.append("  bez pristupačnosti: ").append(HomeWatch.supported() ? "StradaOS prati ekran, vraćen " + HomeWatch.count + " puta" : "ne može na ovom Androidu")
+            .append(" · pristup obaveštenjima: ").append(android.os.Build.VERSION.SDK_INT < 21 || !Modern.notificationAccess(c) ? "ne" : MediaListener.connected ? "da, radi" : "da, a sistem ga nije pokrenuo").append('\n');
+        b.append("  paljenje: ").append(BootReceiver.report(c)).append(" · otvori pri paljenju: ").append(p.getBoolean("boot_open", false) ? "da" : "ne")
             .append(" · vrati se na Početak: ").append(p.getBoolean("home_guard", false) ? "da" : "ne").append('\n');
         b.append("  otvara se: ").append(current(c)).append(on(c) ? " · StradaOS namerno nije launcher" : "").append('\n');
         b.append("  uključeni: ").append(candidates(c, 0)).append('\n');

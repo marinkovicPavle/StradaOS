@@ -243,7 +243,7 @@ final class Wwc2 {
         return b.toString();
     }
 
-    private static int bootCount(Context c) {
+    static int bootCount(Context c) {
         if (Build.VERSION.SDK_INT < 24) return 0;
         try { return Settings.Global.getInt(c.getContentResolver(), "boot_count", 0); } catch (Throwable e) { return 0; }
     }

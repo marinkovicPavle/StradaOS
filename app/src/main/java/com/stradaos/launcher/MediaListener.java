@@ -23,6 +23,14 @@ public class MediaListener extends NotificationListenerService {
 
     @Override public void onListenerConnected() {
         connected = true;
+        // Ovaj servis sistem pokreće pri svakom paljenju, i kad je jedinica pri gašenju zaustavila aplikaciju i ugasila njenu
+        // pristupačnost: zato i on otvara StradaOS i drži proces živim (HomeWatch, kontakt).
+        if (HomeWatch.supported()) {
+            NoAsk.heal(this);
+            NotifArt.openAtBoot(this);
+            Wwc2.start(this);
+            HomeWatch.start(this);
+        }
         MediaWatcher.kick(this);
         try {
             Projection.clear();
