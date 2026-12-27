@@ -25,6 +25,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- osvetljenost dan/noć: korisnik je daje u „Menjanje sistemskih podešavanja" -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
+    <!-- vraćanje pristupačnosti koju jedinica ugasi (NotifArt.restore); daje se samo preko adb-a: pm grant -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions"/>
     <!-- 2.47: «Abrir StradaOS al encender» en Android 10+ (sin «Mostrar sobre otras apps», Android no deja abrirse solo) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>

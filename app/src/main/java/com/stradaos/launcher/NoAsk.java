@@ -69,10 +69,29 @@ final class NoAsk {
     }
 
     /**
+     * {@link FakeHome} sme da bude uključen samo dok traje izbor (Main.makeDefaultHome). Na jedinici iz W204 je ostao
+     * uključen i zapamćen kao „Uvek", pa je Početak otvarao praznu stranicu, zatim fabrički meni, pa tek onda StradaOS.
+     * Izbor se briše samo ako pokazuje baš na nju.
+     */
+    private static void dropFake(Context c) {
+        try {
+            PackageManager pm = c.getPackageManager();
+            ComponentName fake = new ComponentName(c, FakeHome.class);
+            if (pm.getComponentEnabledSetting(fake) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return;
+            boolean chosen = current(c).equals(name(fake.getPackageName(), fake.getClassName()));
+            pm.setComponentEnabledSetting(fake, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+            if (chosen) forgetAlways(c);
+            note(c, "uklonjena prazna početna stranica", true);
+        } catch (Throwable e) { Guard.log("NoAsk: " + e); }
+    }
+
+    /**
      * Prvo što radi svako pokretanje (Main, NotifArt, BootReceiver): stanje aliasa vraća na ono što je izabrano. Bez
      * drugog launchera StradaOS uvek ostaje na spisku, da ekran ne bi ostao bez početnog.
      */
     static synchronized void heal(Context c) {
+        dropFake(c);
+        NotifArt.restore(c);
         try {
             int st = c.getPackageManager().getComponentEnabledSetting(alias(c));
             if (st == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return;

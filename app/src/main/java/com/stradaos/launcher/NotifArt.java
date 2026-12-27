@@ -65,6 +65,7 @@ public class NotifArt extends AccessibilityService {
         running = true;
         self = this;
         NoAsk.accessOn(this);
+        getSharedPreferences("launcher", 0).edit().putBoolean(P_KEEP, true).apply();
         NoAsk.heal(this);   // pre otvaranja: jedinica je možda pri paljenju zaboravila da StradaOS nije launcher
         applyGuard();
         Wwc2.start(this);   // ovaj servis drži proces živim i kad je preko StradaOS-a otvorena druga aplikacija
@@ -209,10 +210,41 @@ public class NotifArt extends AccessibilityService {
         } catch (Throwable e) { return false; }
     }
 
+    /** false = korisnik je sam isključio pristupačnost, pa se ne vraća. */
+    private static final String P_KEEP = "home_log_acc_keep";
+
+    /**
+     * Jedinica pre spavanja prinudno zaustavi aplikacije, a Android zaustavljenoj obriše pristupačnost sa spiska
+     * uključenih. Sa dozvolom WRITE_SECURE_SETTINGS, koja se daje jednom preko adb-a, StradaOS se sam vraća na spisak.
+     * Ostali servisi na njemu se ne diraju. Bez dozvole, ili kad je StradaOS isključen, ne radi ništa.
+     */
+    static void restore(final android.content.Context c) {
+        try {
+            if (running || enabled(c) || c.checkCallingOrSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+            if (!c.getSharedPreferences("launcher", 0).getBoolean(P_KEEP, true)) return;
+            if (c.getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(c, Main.class))
+                == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED) return;
+            NoAsk.accessAtBoot(c);   // broji gašenje dok se na spisku još vidi
+            android.content.ContentResolver r = c.getContentResolver();
+            String all = android.provider.Settings.Secure.getString(r, "enabled_accessibility_services");
+            String me = new android.content.ComponentName(c, NotifArt.class).flattenToString();
+            android.provider.Settings.Secure.putString(r, "enabled_accessibility_services",
+                all == null || all.length() == 0 || "null".equals(all) ? me : all + ":" + me);
+            android.provider.Settings.Secure.putInt(r, "accessibility_enabled", 1);
+            NoAsk.note(c, "pristupačnost vraćena");
+        } catch (Throwable e) { Guard.log("Pristupačnost: " + e); }
+    }
+
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         running = false;
         self = null;
+        final android.content.Context app = getApplicationContext();
+        // Kad jedinica zaustavi aplikaciju, proces nestane pre ove provere; ako je i dalje živ, isključio ju je korisnik.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
+            if (!running && !enabled(app)) app.getSharedPreferences("launcher", 0).edit().putBoolean(P_KEEP, false).apply();
+        }}, 2000);
         HomeWatch.start(this);
         Doors.refresh(this);
         return super.onUnbind(intent);

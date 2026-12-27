@@ -25,13 +25,16 @@ import java.util.TreeMap;
 /**
  * Zvuk sa telefona na jedinicama wwc2, bez ulaska u fabrički Bluetooth.
  *
- * Bluetooth je tu poseban modul sa svojim izlazom, a zvučni čip pušta samo jedan izvor: ili Android, ili Bluetooth.
- * Izvor bira {@code com.wwc2.main} i javlja ga čipu ({@code CurBackSource}, 3 = Bluetooth). Na jedinici iz W204 na
- * Bluetooth pređe tek kad se otvori fabrička Bluetooth aplikacija: do tada pesma ide na telefonu, ali se ne čuje.
+ * Muzika sa telefona ide kroz Android-ov mikser kao i plejer, ali je {@code com.wwc2.main} utiša čim se pusti, ako
+ * Bluetooth nije izvor zvuka u pozadini ({@code CurBackSource}, 3 = Bluetooth). Izvor to postane tek kad se otvori
+ * fabrička Bluetooth aplikacija: do tada pesma ide na telefonu, ali se ne čuje.
  *
- * Kad se na telefonu pusti pesma dok je StradaOS na ekranu:
+ * Kad se na telefonu pusti pesma:
  * <ol>
- * <li>zatraži se Bluetooth muzika porukama fabričkog sistema (37 = pređi na muziku, 40 = pusti), bez otvaranja ičega;</li>
+ * <li>pošalje se {@link #ACQUIRE}, signal kojim aplikacije za povezivanje telefona traže njegov zvuk. Radi uz bilo koju
+ *     aplikaciju na ekranu i važi i za sledeće pesme, do {@link #RELEASE}. Izvor pritom ostaje 16 (tišina), pa se uspeh
+ *     vidi samo po tome što Android javlja da nešto svira. Ne šalje se dok je izvor Bluetooth: tada prekine pesmu;</li>
+ * <li>ako se posle signala ne čuje ništa, a StradaOS je na ekranu, zatraži se Bluetooth muzika porukama fabričkog sistema (37 = pređi na muziku, 40 = pusti), bez otvaranja ičega;</li>
  * <li>ako jedinica ne potvrdi da je zvuk prešao, na trenutak se otvori fabrička {@code BTMusicActivity} (isto ono što
  *     korisnik radi rukom) i StradaOS se vrati napred.</li>
  * </ol>
@@ -51,6 +54,7 @@ final class Wwc2Sound {
     private static final String BT_PKG = "com.wwc2.bluetooth", BT_MUSIC = "com.wwc2.bluetooth.ui.BTMusicActivity";
     private static final String K_FRONT = "CurSource", K_BACK = "CurBackSource";
     private static final int BT = 3;
+    private static final String ACQUIRE = "net.easyconn.a2dp.acquire", RELEASE = "net.easyconn.a2dp.release";
     private static final int C_TO_MUSIC = 37, C_PLAY = 40, C_EXIT = 1000103;
     /** Otvaranje fabričke aplikacije se vidi na ekranu, pa ne sme da se ponavlja. */
     private static final long OPEN_EVERY_MS = 8000, OPEN_WINDOW_MS = 300000;
@@ -70,6 +74,8 @@ final class Wwc2Sound {
     /** Zvuk je na telefonu; ours = prebacio ga je StradaOS. */
     private static boolean taken, ours;
     private static boolean busy, left;
+    /** Poslat je ACQUIRE, a RELEASE još nije: jedinica ne utišava telefon. */
+    private static volatile boolean signal;
     /** Svira plejer na jedinici. */
     private static boolean local;
     private static int opens, camWaits, tries;
@@ -103,7 +109,7 @@ final class Wwc2Sound {
     static synchronized void stop() {
         if (registered) try { app.unregisterReceiver(receiver); } catch (Throwable ignored) { }
         registered = false;
-        for (Runnable r : new Runnable[]{begin, second, third, home, release, check}) ui.removeCallbacks(r);
+        for (Runnable r : new Runnable[]{begin, heard, second, third, home, release, check}) ui.removeCallbacks(r);
         busy = false;
     }
 
@@ -137,7 +143,11 @@ final class Wwc2Sound {
         back = v;
         // radio, muzika, video, AUX ili CarPlay su preuzeli zvuk: sledeća pesma sa telefona opet treba da ga prebaci
         if (was != BT && v == BT) ui.post(new Runnable() { public void run() { if (playing() && on(app)) quiet(); } });
-        if (was == BT && (v == 2 || v == 4 || v == 5 || v == 7 || v == 11)) ui.post(new Runnable() { public void run() { if (!busy) taken = ours = false; } });
+        if ((was == BT || signal) && (v == 2 || v == 4 || v == 5 || v == 7 || v == 11)) ui.post(new Runnable() { public void run() {
+            if (busy) return;
+            taken = ours = false;
+            drop();
+        }});
     }
 
     /** Isto pitanje servisu kao za pesmu (Wwc2Bt), na niti u pozadini. */
@@ -167,13 +177,13 @@ final class Wwc2Sound {
         }
         if (started && taken && on(app)) quiet();
         // StradaOS je prebacio zvuk, a jedinica ga je posle povratka vratila: traži se još jednom, bez otvaranja aplikacije
-        if (taken && ours && !busy && !again && back >= 0 && !onBt() && Main.isFront()) later(check, 1500);
+        if (taken && ours && !signal && !busy && !again && back >= 0 && !onBt() && Main.isFront()) later(check, 1500);
         if (taken && !ours && back >= 0 && !onBt()) taken = false;   // iz fabričkog Bluetooth-a se izašlo na Back, koji gasi i zvuk
         if (!taken && !busy) later(begin, 500);   // između dve pesme stanje se na trenutak promeni
     }
 
     /** Telefon je otišao ili je kontakt ponovo upaljen: jedinica opet bira izvor od početka. */
-    static void forget() { taken = ours = fresh = again = false; opens = quiets = 0; openedAt = 0; quietAt = -1; }
+    static void forget() { drop(); taken = ours = fresh = again = false; opens = quiets = 0; openedAt = 0; quietAt = -1; }
 
     /** Zvuk je na telefonu i pesma ide: na plejeru je ona, a ne ono što stoji na jedinici. */
     static boolean owns() { return app != null && taken && playing(); }
@@ -183,7 +193,7 @@ final class Wwc2Sound {
         if (Projection.inUse(app)) return;
         boolean ok = MediaWatcher.pausePlaying();
         AudioManager am = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
-        if (!ok && !local && !am.isMusicActive()) return;
+        if (!ok && !local && (signal || !am.isMusicActive())) return;   // uz signal je ono što svira sam telefon
         quietAt = SystemClock.elapsedRealtime();
         if (!ok && Build.VERSION.SDK_INT >= 19) {   // bez pristupa obaveštenjima plejer se ne vidi: obična tipka „pauza"
             long t = SystemClock.uptimeMillis();
@@ -217,7 +227,7 @@ final class Wwc2Sound {
             return;
         }
         fresh = false;
-        if (taken && ours || back == BT) later(release, 1500);
+        if (taken && ours || signal || back == BT) later(release, 1500);
         taken = false;
     }
 
@@ -242,10 +252,13 @@ final class Wwc2Sound {
     private static final String SOUND = "nešto se čuje sa jedinice", AWAY = "StradaOS nije na ekranu";
 
     /** Zašto se zvuk sada ne dira; null = može. */
-    private static String obstacle() {
+    private static String obstacle() { return obstacle(true); }
+
+    /** screen = false: za ono što ništa ne otvara, pa ne smeta aplikaciji na ekranu. */
+    private static String obstacle(boolean screen) {
         if (!on(app)) return "isključeno";
         if (!playing()) return "telefon ne svira";
-        if (!Main.isFront()) return AWAY;
+        if (screen && !Main.isFront()) return AWAY;
         if (Wwc2Bt.hfp >= 3 && Wwc2Bt.hfp <= 6) return "poziv";
         if (Projection.inUse(app)) return "CarPlay / Android Auto";
         if (!fresh && local) return "svira plejer na jedinici";
@@ -263,6 +276,7 @@ final class Wwc2Sound {
             later(home, stay());
             return;
         }
+        if (AWAY.equals(why) && fresh) why = obstacle(false);
         if (why != null) {
             note("ništa: " + why);
             if (SOUND.equals(why) && ++tries < 12) later(begin, 5000);   // može da bude i samo glas dobrodošlice ili navigacije
@@ -279,11 +293,30 @@ final class Wwc2Sound {
     }};
 
     private static void ask() {
-        if (obstacle() != null) { busy = false; return; }
+        if (obstacle(false) != null) { busy = false; return; }
         quiet();
-        note("traži Bluetooth muziku (37)");
+        note("traži zvuk telefona signalom");
+        signal = true;
+        send(ACQUIRE);
+        later(heard, 1500);
+    }
+
+    private static final Runnable heard = new Runnable() { public void run() {
+        if (onBt()) { took("bez otvaranja aplikacije"); return; }
+        if (!playing()) { busy = false; return; }
+        if (((AudioManager) app.getSystemService(Context.AUDIO_SERVICE)).isMusicActive()) { took("signalom, bez otvaranja aplikacije"); return; }
+        drop();
+        if (obstacle() != null) { busy = false; note("signal nije upalio zvuk"); return; }
+        note("signal nije upalio zvuk, traži Bluetooth muziku (37)");
         send(Wwc2Bt.LOGIC, C_TO_MUSIC, null);
         later(second, 800);
+    }};
+
+    /** Jedinica opet sama odlučuje da li se telefon čuje. Za vreme CarPlay-a se ne šalje ništa, pa signal ostaje za kasnije. */
+    private static void drop() {
+        if (!signal || Projection.inUse(app)) return;
+        signal = false;
+        send(RELEASE);
     }
 
     private static final Runnable second = new Runnable() { public void run() {
@@ -356,11 +389,13 @@ final class Wwc2Sound {
 
     /** Izvor se vraća Androidu, inače se plejer na jedinici ne bi čuo: isto što i Back u fabričkoj aplikaciji. */
     private static final Runnable release = new Runnable() { public void run() {
-        if (!local || !ours && back != BT || busy) return;
+        if (!local || !ours && !signal && back != BT || busy) return;
         if (taken && playing()) return;   // telefon je u međuvremenu nastavio
         if (on(app) && playing() && !Projection.inUse(app)) Wwc2Bt.command(0);   // inače bi pesma na telefonu išla nečujno
         taken = ours = false;
-        if (Projection.inUse(app) || back >= 0 && back != BT) { note("plejer na jedinici" + sources()); return; }
+        boolean was = signal;
+        drop();
+        if (Projection.inUse(app) || was && back != BT || back >= 0 && back != BT) { note("plejer na jedinici" + sources()); return; }
         exitAt = SystemClock.elapsedRealtime();
         send(COMMON, C_EXIT, BT_PKG);
         note("plejer na jedinici: Bluetooth izvor pušten" + sources());
@@ -371,6 +406,10 @@ final class Wwc2Sound {
         Handler b = bg;
         if (b == null) { off.run(); return; }
         b.post(new Runnable() { public void run() { ui.post("true".equals(Wwc2.read(app, Wwc2.CAMERA)) ? on : off); } });
+    }
+
+    private static void send(String action) {
+        try { app.sendBroadcast(new Intent(action)); } catch (Throwable e) { note(action + ": " + e); }
     }
 
     private static void send(String logic, int id, String pkg) {
@@ -395,7 +434,7 @@ final class Wwc2Sound {
 
     static String report() {
         StringBuilder b = new StringBuilder("Zvuk sa telefona: ").append(app == null || on(app) ? "uključeno" : "isključeno")
-            .append(taken ? " · prebačen" : "").append(local ? " · svira plejer na jedinici" : "").append(sources());
+            .append(taken ? " · prebačen" : "").append(signal ? " signalom" : "").append(local ? " · svira plejer na jedinici" : "").append(sources());
         synchronized (log) { for (String l : log) b.append("\n  ").append(l); }
         synchronized (seen) { for (Map.Entry<String, String> e : seen.entrySet()) b.append("\n  ").append(e.getKey()).append(" = ").append(e.getValue()); }
         return b.toString();
