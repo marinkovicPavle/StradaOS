@@ -97,7 +97,7 @@ final class Climate {
             if (x == null) return;
             now = new State(x);
         } catch (Throwable e) { return; }
-        State old = seen;
+        final State old = seen;
         seen = now;
         if ("true".equals(Wwc2.read(app, Wwc2.CAMERA))) { ui.post(hide); return; }
         final long at = SystemClock.elapsedRealtime();
@@ -105,7 +105,7 @@ final class Climate {
         final int what = old == null || !old.known() || at < quiet ? 0 : now.changed(old);
         if (what == 0) return;
         ui.post(new Runnable() { public void run() {
-            if (show(app, now, what)) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
+            if (show(app, now, old, what)) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
         }});
     }
 
@@ -119,17 +119,17 @@ final class Climate {
     }
 
     /** Glavna nit; vraća true ako je traka na ekranu (samo tada se fabrička sklanja). */
-    private static boolean show(Context app, State s, int what) {
+    private static boolean show(Context app, State s, State old, int what) {
         Context c = Doors.host(app);
         if (c == null || watch == null) return false;
         if (view != null && view.getContext() != c) hide.run();   // pristupačnost je u međuvremenu upaljena ili ugašena
         ui.removeCallbacks(hide);
         ui.postDelayed(hide, SHOW_MS);
         try {
-            if (view != null) { ((Bar) view).set(s, what); return true; }
+            if (view != null) { ((Bar) view).set(s, old, what); return true; }
             I18n.init(c, c.getSharedPreferences("launcher", 0));
             Bar v = new Bar(c);
-            v.set(s, what);
+            v.set(s, old, what);
             v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { hide.run(); } });
             WindowManager.LayoutParams p = Doors.window(c, v.width(), v.height(), "StradaOS: klima");
             p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
@@ -161,7 +161,7 @@ final class Climate {
 
     /** Stanje klime. Kutija upisuje vrednost tek kad se promeni od početne nule, pa ključ koji nedostaje znači nulu. */
     static final class State {
-        static final int LEFT = 1, RIGHT = 2, FAN = 3, AIR = 4, AC = 5, AUTO = 6, DEFROST = 7, POWER = 8;
+        static final int LEFT = 1, RIGHT = 2, FAN = 4, AIR = 8, AC = 16, AUTO = 32, DEFROST = 64, POWER = 128;
         /** Temperature kako ih šalje kutija: 0 = LO, 128 ili 255 = HI; NaN = nema podatka. */
         final float left, right;
         /** Ventilacija 0–14, u pola stepena. */
@@ -187,12 +187,22 @@ final class Climate {
 
         boolean known() { return left == left || right == right; }
 
-        /** Šta se promenilo, najvažnije prvo; 0 = ništa što traka pokazuje (npr. samo spoljna temperatura). */
+        /**
+         * Šta je vozač promenio, da se to na traci istakne; 0 = ništa što traka pokazuje (npr. samo spoljna temperatura).
+         * Jedan pritisak menja i ostalo (AUTO pokrene ventilator, ventilator ugasi AUTO), pa se ističe ono što ga je izazvalo.
+         * Obe temperature se vraćaju zajedno kad se menjaju zajedno.
+         */
         int changed(State o) {
-            return power != o.power ? POWER : Float.compare(left, o.left) != 0 ? LEFT : Float.compare(right, o.right) != 0 ? RIGHT
-                : defrost != o.defrost ? DEFROST : auto != o.auto ? AUTO : fan != o.fan ? FAN
-                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : 0;
+            if (power != o.power) return POWER;
+            int t = (Float.compare(left, o.left) != 0 ? LEFT : 0) | (Float.compare(right, o.right) != 0 ? RIGHT : 0);
+            return t != 0 ? t : defrost != o.defrost ? DEFROST : auto && !o.auto ? AUTO : fan != o.fan ? FAN
+                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : auto != o.auto ? AUTO : 0;
         }
+
+        /** Da li je sa {@code a} na {@code b} toplije (1) ili hladnije (−1); 0 ako se ne zna. */
+        static int trend(float a, float b) { return Float.compare(order(a), order(b)) * (a == a && b == b ? -1 : 0); }
+
+        private static float order(float t) { return t == 0 ? -1 : t == 128 || t == 255 ? 999 : t; }
 
         /** Natpis bez znaka stepena, kao na klimi u kolima. */
         String text(float t) {
@@ -214,7 +224,7 @@ final class Climate {
 
     /** Zaobljena traka: leva temperatura, ventilacija, smer vazduha, A/C, AUTO, desna temperatura. Mere su za visinu 480. */
     static final class Bar extends View {
-        private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFB9BFC9, OFF = 0x2EFFFFFF;
+        private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFA4ABB6, OFF = 0x2EFFFFFF, WARM = 0xFFFF7A4D;
         final float u;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
@@ -222,7 +232,7 @@ final class Climate {
         private final Typeface light = Typeface.create("sans-serif-light", Typeface.NORMAL), medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
         private Shader back;
         private State s;
-        private int what;
+        private int what, trendLeft, trendRight;
 
         Bar(Context c) {
             super(c);
@@ -230,9 +240,11 @@ final class Climate {
             u = Math.min(d.widthPixels, d.heightPixels) / 480f;
         }
 
-        void set(State now, int changed) {
+        void set(State now, State old, int changed) {
             s = now;
             what = changed;
+            trendLeft = State.trend(old.left, now.left);
+            trendRight = State.trend(old.right, now.right);
             StringBuilder b = new StringBuilder();
             if (!s.power) b.append(I18n.t("Climatización apagada"));
             else b.append(degrees(s.left)).append(" · ").append(degrees(s.right)).append(" · ").append(I18n.t("Ventilación")).append(' ').append(s.fan % 2 == 0 ? String.valueOf(s.fan / 2) : String.format(I18n.num, "%.1f", s.fan / 2f))
@@ -270,8 +282,8 @@ final class Climate {
             c.clipPath(clip);
             c.scale(k, k);
             if (s.power) {
-                glow(c, 66, y, s.warmth(s.left), what == State.LEFT);
-                glow(c, w - 66, y, s.warmth(s.right), what == State.RIGHT);
+                glow(c, 66, y, s.warmth(s.left));
+                glow(c, w - 66, y, s.warmth(s.right));
             }
             c.restore();
             c.save();
@@ -289,12 +301,20 @@ final class Climate {
                 c.restore();
                 return;
             }
-            temp(c, s.left, 36, y + 16, false, what == State.LEFT);
-            temp(c, s.right, w - 36, y + 16, true, what == State.RIGHT);
+            int tl = trendLeft > 0 ? WARM : BLUE, tr = trendRight > 0 ? WARM : BLUE;
+            if (is(State.LEFT)) { lit(c, 7, 177, tl); chevron(c, 156, y, trendLeft, tl); }
+            if (is(State.RIGHT)) { lit(c, w - 177, w - 7, tr); chevron(c, w - 156, y, trendRight, tr); }
+            if (is(State.FAN)) lit(c, m - 226, m - 48, BLUE);
+            if (is(State.AIR)) lit(c, m - 38, m + 46, BLUE);
+            if (is(State.AC)) lit(c, m + 54, m + 130, BLUE);
+            if (is(State.AUTO)) lit(c, m + 131, m + 217, GREEN);
+            if (is(State.DEFROST)) lit(c, m + 131, m + 217, AMBER);
+            temp(c, s.left, 34, y + 16, false, is(State.LEFT));
+            temp(c, s.right, w - 34, y + 16, true, is(State.RIGHT));
             fill(0x1EFFFFFF);
             c.drawRect(184, 24, 185, h - 24, p);
             c.drawRect(w - 185, 24, w - 184, h - 24, p);
-            fan(c, m - 194, y, 34, what == State.FAN ? BLUE : WHITE);
+            fan(c, m - 194, y, 34, is(State.FAN) ? WHITE : SOFT);
             bars(c, m - 163, y + 15);
             seat(c, m + 6, y);
             chip(c, "A/C", m + 92, y, s.ac, BLUE);
@@ -302,13 +322,39 @@ final class Climate {
             c.restore();
         }
 
+        private boolean is(int part) { return (what & part) != 0; }
+
+        /** Osvetljeno polje sa okvirom iza onoga što se upravo menja. */
+        private void lit(Canvas c, float x0, float x1, int color) {
+            r.set(x0, 7, x1, 85);
+            fill(color & 0xFFFFFF | 0x30000000);
+            c.drawRoundRect(r, 39, 39, p);
+            line(color, 2.2f);
+            c.drawRoundRect(r, 39, 39, p);
+        }
+
+        /** Strelica pored temperature: gore kad je toplije, dole kad je hladnije. */
+        private void chevron(Canvas c, float x, float y, int trend, int color) {
+            if (trend == 0) return;
+            line(color, 3.6f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            q.reset();
+            q.moveTo(x - 7, y + 3.5f * trend);
+            q.lineTo(x, y - 3.5f * trend);
+            q.lineTo(x + 7, y + 3.5f * trend);
+            c.drawPath(q, p);
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStrokeJoin(Paint.Join.MITER);
+        }
+
         private void fill(int color) { p.setStyle(Paint.Style.FILL); p.setColor(color); }
 
         private void line(int color, float width) { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(width); p.setColor(color); }
 
         /** Sjaj iza temperature: oko 22 °C ga nema, jači je što je hladnije ili toplije. */
-        private void glow(Canvas c, float x, float y, float warmth, boolean now) {
-            int a = Math.round((now ? 0x68 : 0x40) * Math.abs(warmth)), rgb = warmth < 0 ? 0x2F8FFF : 0xFF5F33;
+        private void glow(Canvas c, float x, float y, float warmth) {
+            int a = Math.round(0x40 * Math.abs(warmth)), rgb = warmth < 0 ? 0x2F8FFF : 0xFF5F33;
             if (a < 4) return;
             fill(WHITE);
             p.setShader(new RadialGradient(x, y, 130, a << 24 | rgb, rgb, Shader.TileMode.CLAMP));
@@ -319,7 +365,7 @@ final class Climate {
         private void temp(Canvas c, float t, float x, float y, boolean right, boolean now) {
             String v = s.text(t);
             boolean number = Character.isDigit(v.charAt(0));
-            p.setTypeface(light);
+            p.setTypeface(now ? Typeface.DEFAULT : light);
             fill(now ? WHITE : SOFT);
             p.setTextSize(28);
             float d = number ? p.measureText("°") + 1 : 0;
