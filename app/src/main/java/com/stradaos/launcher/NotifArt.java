@@ -70,6 +70,7 @@ public class NotifArt extends AccessibilityService {
         applyGuard();
         Wwc2.start(this);   // ovaj servis drži proces živim i kad je preko StradaOS-a otvorena druga aplikacija
         Doors.refresh(this);   // Wwc2 je možda već pokrenuo Main, a obaveštenje o vratima crta tek ovaj servis
+        Climate.refresh(this);
         // Bez StradaOS-a među launcherima („Bez pitanja koji launcher"): Android pokreće ovaj servis pre nego što javi
         // kraj paljenja, pa se StradaOS otvara odmah, umesto da fabrički meni stoji dok ne stigne BOOT_COMPLETED.
         openAtBoot(this);
@@ -294,6 +295,7 @@ public class NotifArt extends AccessibilityService {
         }}, 2000);
         HomeWatch.start(this);
         Doors.refresh(this);
+        Climate.refresh(this);
         return super.onUnbind(intent);
     }
 

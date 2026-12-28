@@ -2547,3 +2547,8 @@ Acceso a notificaciones	Pristup obaveštenjima
 Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad	Uz njega se StradaOS ranije otvara pri paljenju i stalno prati fabrički meni. Za razliku od Pristupačnosti, Android ga ne gasi kad jedinica pri gašenju zatvori aplikaciju
 Esta vez no llegó ninguna señal de encendido	Ovog puta nije stigao signal paljenja
 Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.	Da nacrta obaveštenje preko drugih aplikacija, Android traži dozvolu „Prikaz preko drugih aplikacija". StradaOS crta samo to obaveštenje.\n\nU prozoru koji se otvori nađi StradaOS i uključi ga. Ako ekran nema to podešavanje, radi i StradaOS Pristupačnost.
+Barra del clima	Traka klime
+En lugar de la barra de fábrica cuando cambias la temperatura o la ventilación. Solo muestra: el clima se maneja con los botones del carro	Umesto fabričke trake kad promeniš temperaturu ili ventilaciju. Samo prikazuje: klimom se upravlja dugmadima u kolima
+Climatización apagada	Klima je isključena
+Ventilación	Ventilacija
+La barra de fábrica vuelve después de poner la reversa o de encender de nuevo la pantalla	Fabrička traka se vraća posle vožnje unazad ili ponovnog paljenja jedinice

@@ -102,6 +102,7 @@ final class Wwc2 {
             try { app.getContentResolver().registerContentObserver(uri(k), true, o); } catch (Throwable ignored) { }   // nema ga: ostaju signali
         bg.post(new Runnable() { public void run() { readAll(); } });
         Doors.refresh(app);
+        Climate.refresh(app);
     }
 
     /** Nit na kojoj se čita iz fabričkih aplikacija; null dok {@link #start} nije prepoznao jedinicu. */
@@ -238,7 +239,7 @@ final class Wwc2 {
             b.append("\n  ").append(k).append(" = ").append(v);
         }
         b.append("\n  napon se menja: ").append(voltReal ? "da" : "ne");
-        if (Doors.supported(c)) b.append("\n  ").append(Doors.report(c));
+        if (Doors.supported(c)) b.append("\n  ").append(Doors.report(c)).append("\n  ").append(Climate.report(c));
         if (hasCar(c)) b.append("\n  CAN kutija:\n    ").append(canData(c).replace("\n", "\n    "));
         return b.toString();
     }

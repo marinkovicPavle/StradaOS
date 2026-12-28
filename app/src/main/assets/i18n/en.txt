@@ -2563,3 +2563,8 @@ Acceso a notificaciones	Notification access
 Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad	With it StradaOS opens sooner at startup and keeps watching for the factory menu. Unlike Accessibility, Android keeps it on when the screen closes the app at shutdown
 Esta vez no llegó ninguna señal de encendido	No startup signal arrived this time
 Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.	To draw the notice over other apps, Android asks for the “Display over other apps” permission. StradaOS only draws that notice.\n\nIn the window that opens, find StradaOS and turn it on. If the screen doesn't have that setting, StradaOS Accessibility works too.
+Barra del clima	Climate bar
+En lugar de la barra de fábrica cuando cambias la temperatura o la ventilación. Solo muestra: el clima se maneja con los botones del carro	Instead of the factory bar when you change the temperature or the fan. Display only: the climate is controlled with the car's own buttons
+Climatización apagada	Climate off
+Ventilación	Fan
+La barra de fábrica vuelve después de poner la reversa o de encender de nuevo la pantalla	The factory bar comes back after you use reverse gear or restart the screen

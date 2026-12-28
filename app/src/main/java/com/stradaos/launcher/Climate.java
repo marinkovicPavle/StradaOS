@@ -1,0 +1,440 @@
+package com.stradaos.launcher;
+
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.database.ContentObserver;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
+
+/**
+ * wwc2 jedinice: traka klime pri dnu ekrana umesto fabričke, u istom stilu kao obaveštenje o vratima ({@link Doors}).
+ *
+ * Fabričku traku crta servis {@code com.wwc2.canbusapk.AirconditionerService}. Pokrene se kad vozač nešto promeni na
+ * klimi, stoji 5 s od poslednje promene i za to vreme hvata svaki dodir po celom ekranu. Dok je opcija uključena,
+ * StradaOS prati iste podatke ({@code air_info}), pokaže svoju traku i tek onda zaustavi taj servis. Dodir pored trake
+ * ide aplikaciji ispod. Traka samo prikazuje: klimi i CAN kutiji se ništa ne šalje.
+ *
+ * Fabrički sistem posle prvog zaustavljanja misli da je njegova traka i dalje otvorena i ne pokreće je ponovo do
+ * sledećeg rikverca ili paljenja. Zato se i posle isključivanja opcije vraća tek tada.
+ *
+ * Preko kamere za rikverc se ne crta ({@code camera_status}), kao ni fabrička traka.
+ */
+final class Climate {
+    private Climate() { }
+
+    static final String P_ON = "climate_bar";
+    private static final ComponentName POPUP = new ComponentName("com.wwc2.canbusapk", "com.wwc2.canbusapk.AirconditionerService");
+    private static final int[] CLOSE_AT = {0, 100, 250, 500, 1000, 2000, 3500};
+    private static final long SHOW_MS = 5000, GAP_MS = 80, SETTLE_MS = 2000;
+
+    private static final Handler ui = new Handler(Looper.getMainLooper());
+    private static volatile ContentObserver watch;
+    private static boolean pending;
+    /** Poslednje pročitano stanje; null = još nije, pa se prvo samo zapamti. */
+    private static State seen;
+    /** Do kada se promene samo pamte: posle paljenja vrednosti stižu jedna po jedna, a to nije okrenuo vozač. */
+    private static long quiet;
+    private static volatile int shown, closed;
+    private static volatile long closedMs = -1;
+
+    // samo glavna nit
+    private static View view;
+    private static WindowManager wm;
+
+    static boolean supported(Context c) { return Doors.supported(c); }
+
+    /** Dok korisnik ne izabere drugačije, prati obaveštenje o vratima: ko je zamenio jedno, hoće i drugo. */
+    static boolean on(Context c) { return c.getSharedPreferences("launcher", 0).getBoolean(P_ON, Doors.on(c)); }
+
+    static synchronized void refresh(Context c) {
+        final Context app = c.getApplicationContext();
+        final Handler b = Wwc2.handler();
+        boolean run = b != null && Doors.allowed(app) && on(app) && supported(app);
+        if (run == (watch != null)) return;
+        if (run) {
+            watch = new ContentObserver(b) { @Override public void onChange(boolean self) { soon(app, b); } };
+            try {
+                app.getContentResolver().registerContentObserver(Uri.withAppendedPath(Wwc2.CAN, "air_info"), true, watch);
+                app.getContentResolver().registerContentObserver(Wwc2.uri(Wwc2.CAMERA), true, watch);
+            } catch (Throwable e) { Guard.log("Klima: " + e); }
+            b.post(new Runnable() { public void run() { seen = null; soon(app, b); } });
+        } else {
+            try { app.getContentResolver().unregisterContentObserver(watch); } catch (Throwable ignored) { }
+            watch = null;
+            ui.post(hide);
+        }
+    }
+
+    /** Pozadinska nit: jedan okret dugmeta stigne kao više promena, čita se jednom. */
+    private static void soon(final Context app, final Handler b) {
+        if (pending) return;
+        pending = true;
+        b.postDelayed(new Runnable() { public void run() {
+            pending = false;
+            if (watch != null) read(app, b);
+        }}, GAP_MS);
+    }
+
+    private static void read(final Context app, final Handler b) {
+        final State now;
+        try {
+            Bundle x = app.getContentResolver().call(Wwc2.CAN, "air_info", null, null);
+            if (x == null) return;
+            now = new State(x);
+        } catch (Throwable e) { return; }
+        State old = seen;
+        seen = now;
+        if ("true".equals(Wwc2.read(app, Wwc2.CAMERA))) { ui.post(hide); return; }
+        final long at = SystemClock.elapsedRealtime();
+        if (old != null && !old.known() && now.known()) quiet = at + SETTLE_MS;
+        final int what = old == null || !old.known() || at < quiet ? 0 : now.changed(old);
+        if (what == 0) return;
+        ui.post(new Runnable() { public void run() {
+            if (show(app, now, what)) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
+        }});
+    }
+
+    private static void closePopup(Context app, long at) {
+        if (watch == null) return;
+        try {
+            if (!app.stopService(new Intent().setComponent(POPUP))) return;
+            closed++;
+            closedMs = SystemClock.elapsedRealtime() - at;
+        } catch (Throwable e) { Guard.log("Klima: " + e); }
+    }
+
+    /** Glavna nit; vraća true ako je traka na ekranu (samo tada se fabrička sklanja). */
+    private static boolean show(Context app, State s, int what) {
+        Context c = Doors.host(app);
+        if (c == null || watch == null) return false;
+        if (view != null && view.getContext() != c) hide.run();   // pristupačnost je u međuvremenu upaljena ili ugašena
+        ui.removeCallbacks(hide);
+        ui.postDelayed(hide, SHOW_MS);
+        try {
+            if (view != null) { ((Bar) view).set(s, what); return true; }
+            I18n.init(c, c.getSharedPreferences("launcher", 0));
+            Bar v = new Bar(c);
+            v.set(s, what);
+            v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { hide.run(); } });
+            WindowManager.LayoutParams p = Doors.window(c, v.width(), v.height(), "StradaOS: klima");
+            p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            p.y = Math.round(12 * v.u);
+            p.windowAnimations = android.R.style.Animation_InputMethod;   // izađe odozdo i vrati se dole
+            WindowManager w = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+            view = v;
+            w.addView(v, p);
+            wm = w;
+            shown++;
+            return true;
+        } catch (Throwable e) { view = null; Guard.log("Klima, prikaz: " + e); return false; }
+    }
+
+    private static final Runnable hide = new Runnable() { public void run() {
+        ui.removeCallbacks(this);
+        View v = view;
+        view = null;
+        if (v != null) try { wm.removeView(v); } catch (Throwable ignored) { }
+    }};
+
+    /** Posle isključivanja opcije fabrička traka se ne vraća odmah (vidi opis klase). */
+    static boolean factoryLater() { return watch == null && closed > 0; }
+
+    static String report(Context c) {
+        return "traka klime: " + (on(c) ? "uključena" : "isključena") + (watch != null ? ", prati" : ", ne prati") + " · prikazana " + shown
+            + " puta · fabrička zatvorena " + closed + " puta" + (closedMs >= 0 ? ", poslednji put posle " + closedMs + " ms" : "");
+    }
+
+    /** Stanje klime. Kutija upisuje vrednost tek kad se promeni od početne nule, pa ključ koji nedostaje znači nulu. */
+    static final class State {
+        static final int LEFT = 1, RIGHT = 2, FAN = 3, AIR = 4, AC = 5, AUTO = 6, DEFROST = 7, POWER = 8;
+        /** Temperature kako ih šalje kutija: 0 = LO, 128 ili 255 = HI; NaN = nema podatka. */
+        final float left, right;
+        /** Ventilacija 0–14, u pola stepena. */
+        final int fan;
+        final boolean up, face, feet, ac, auto, defrost, power, fahrenheit;
+
+        State(Bundle x) {
+            left = temp(x, "LEFT_TEMPERATURE");
+            right = temp(x, "RIGHT_TEMPERATURE");
+            fan = Math.max(0, Math.min(14, x.getInt("LEFT_WIND_LEVEL", 0)));
+            int m = x.getInt("LEFT_WIND_MODE", 0);
+            up = (m & 0x80) != 0;
+            face = (m & 0x40) != 0;
+            feet = (m & 0x20) != 0;
+            ac = x.getBoolean("AC_INDICATE", false);
+            auto = x.getBoolean("MODE_AUTO", false);
+            defrost = x.getBoolean("FRONT_WINDOW_HEAT", false);
+            power = x.getBoolean("AIRCONDITION_SWITCH", true);
+            fahrenheit = x.getInt("AIR_TEMPERATURE_UNIT", 0) == 1;
+        }
+
+        private static float temp(Bundle x, String key) { return x.containsKey(key) ? x.getFloat(key, Float.NaN) : Float.NaN; }
+
+        boolean known() { return left == left || right == right; }
+
+        /** Šta se promenilo, najvažnije prvo; 0 = ništa što traka pokazuje (npr. samo spoljna temperatura). */
+        int changed(State o) {
+            return power != o.power ? POWER : Float.compare(left, o.left) != 0 ? LEFT : Float.compare(right, o.right) != 0 ? RIGHT
+                : defrost != o.defrost ? DEFROST : auto != o.auto ? AUTO : fan != o.fan ? FAN
+                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : 0;
+        }
+
+        /** Natpis bez znaka stepena, kao na klimi u kolima. */
+        String text(float t) {
+            if (t == 0) return "LO";
+            if (t == 128 || t == 255) return "HI";
+            if (!(t >= 10 && t <= 99)) return "–";
+            return t == (int) t || fahrenheit ? String.valueOf((int) t) : String.format(I18n.num, "%.1f", t);
+        }
+
+        /** −1 najhladnije, 0 prijatno (22 °C), 1 najtoplije. */
+        float warmth(float t) {
+            if (t == 0) return -1;
+            if (t == 128 || t == 255) return 1;
+            if (!(t >= 10 && t <= 99)) return 0;
+            float c = fahrenheit ? (t - 32) * 5 / 9 : t;
+            return Math.max(-1, Math.min(1, (c - 22) / 5));
+        }
+    }
+
+    /** Zaobljena traka: leva temperatura, ventilacija, smer vazduha, A/C, AUTO, desna temperatura. Mere su za visinu 480. */
+    static final class Bar extends View {
+        private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFB9BFC9, OFF = 0x2EFFFFFF;
+        final float u;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final Path q = new Path(), clip = new Path();
+        private final Typeface light = Typeface.create("sans-serif-light", Typeface.NORMAL), medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        private Shader back;
+        private State s;
+        private int what;
+
+        Bar(Context c) {
+            super(c);
+            android.util.DisplayMetrics d = c.getResources().getDisplayMetrics();
+            u = Math.min(d.widthPixels, d.heightPixels) / 480f;
+        }
+
+        void set(State now, int changed) {
+            s = now;
+            what = changed;
+            StringBuilder b = new StringBuilder();
+            if (!s.power) b.append(I18n.t("Climatización apagada"));
+            else b.append(degrees(s.left)).append(" · ").append(degrees(s.right)).append(" · ").append(I18n.t("Ventilación")).append(' ').append(s.fan % 2 == 0 ? String.valueOf(s.fan / 2) : String.format(I18n.num, "%.1f", s.fan / 2f))
+                .append(s.ac ? " · A/C" : "").append(s.auto ? " · AUTO" : "");
+            setContentDescription(b);
+            invalidate();
+        }
+
+        private String degrees(float t) {
+            String v = s.text(t);
+            return Character.isDigit(v.charAt(0)) ? v + "°" : v;
+        }
+
+        /** Na užem ekranu se skuplja da stane, sa razmakom od ivica. */
+        int width() { return Math.min(Math.round(860 * u), getResources().getDisplayMetrics().widthPixels - Math.round(24 * u)); }
+
+        int height() { return Math.round(92 * u); }
+
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+            back = new LinearGradient(0, 0, 0, h, 0xFF2A2F39, 0xFF171A20, Shader.TileMode.CLAMP);
+            r.set(0, 0, w, h);
+            clip.reset();
+            clip.addRoundRect(r, h / 2f, h / 2f, Path.Direction.CW);
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            if (s == null) return;
+            float k = getHeight() / 92f, w = getWidth() / k, h = 92, m = w / 2, y = h / 2;
+            fill(WHITE);
+            p.setShader(back);
+            r.set(0, 0, getWidth(), getHeight());
+            c.drawRoundRect(r, getHeight() / 2f, getHeight() / 2f, p);
+            p.setShader(null);
+            c.save();
+            c.clipPath(clip);
+            c.scale(k, k);
+            if (s.power) {
+                glow(c, 66, y, s.warmth(s.left), what == State.LEFT);
+                glow(c, w - 66, y, s.warmth(s.right), what == State.RIGHT);
+            }
+            c.restore();
+            c.save();
+            c.scale(k, k);
+            line(0x30FFFFFF, 1);
+            r.set(.5f, .5f, w - .5f, h - .5f);
+            c.drawRoundRect(r, h / 2, h / 2, p);
+            if (!s.power) {
+                fan(c, m - 118, y, 34, SOFT);
+                p.setTypeface(medium);
+                p.setTextSize(22);
+                fill(WHITE);
+                String t = I18n.t("Climatización apagada");
+                c.drawText(t, m - 88, y + 8, p);
+                c.restore();
+                return;
+            }
+            temp(c, s.left, 36, y + 16, false, what == State.LEFT);
+            temp(c, s.right, w - 36, y + 16, true, what == State.RIGHT);
+            fill(0x1EFFFFFF);
+            c.drawRect(184, 24, 185, h - 24, p);
+            c.drawRect(w - 185, 24, w - 184, h - 24, p);
+            fan(c, m - 194, y, 34, what == State.FAN ? BLUE : WHITE);
+            bars(c, m - 163, y + 15);
+            seat(c, m + 6, y);
+            chip(c, "A/C", m + 92, y, s.ac, BLUE);
+            if (s.defrost) screen(c, m + 174, y); else chip(c, "AUTO", m + 174, y, s.auto, GREEN);
+            c.restore();
+        }
+
+        private void fill(int color) { p.setStyle(Paint.Style.FILL); p.setColor(color); }
+
+        private void line(int color, float width) { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(width); p.setColor(color); }
+
+        /** Sjaj iza temperature: oko 22 °C ga nema, jači je što je hladnije ili toplije. */
+        private void glow(Canvas c, float x, float y, float warmth, boolean now) {
+            int a = Math.round((now ? 0x68 : 0x40) * Math.abs(warmth)), rgb = warmth < 0 ? 0x2F8FFF : 0xFF5F33;
+            if (a < 4) return;
+            fill(WHITE);
+            p.setShader(new RadialGradient(x, y, 130, a << 24 | rgb, rgb, Shader.TileMode.CLAMP));
+            c.drawCircle(x, y, 130, p);
+            p.setShader(null);
+        }
+
+        private void temp(Canvas c, float t, float x, float y, boolean right, boolean now) {
+            String v = s.text(t);
+            boolean number = Character.isDigit(v.charAt(0));
+            p.setTypeface(light);
+            fill(now ? WHITE : SOFT);
+            p.setTextSize(28);
+            float d = number ? p.measureText("°") + 1 : 0;
+            p.setTextSize(46);
+            float w = p.measureText(v), x0 = right ? x - w - d : x;
+            c.drawText(v, x0, y, p);
+            if (!number) return;
+            p.setTextSize(28);
+            c.drawText("°", x0 + w + 1, y - 12, p);
+        }
+
+        /** Ventilator: tri lopatice oko glave. */
+        private void fan(Canvas c, float x, float y, float size, int color) {
+            c.save();
+            c.translate(x, y);
+            c.scale(size / 24, size / 24);
+            fill(color);
+            q.reset();
+            q.moveTo(-.9f, -2.9f);
+            q.cubicTo(-3.2f, -6.2f, -2.6f, -11.4f, 2.6f, -11.9f);
+            q.cubicTo(7.6f, -12.2f, 9.4f, -7.4f, 6.2f, -5.4f);
+            q.cubicTo(4.4f, -4.4f, 2.8f, -3.9f, 2, -2.2f);
+            q.cubicTo(1.2f, -2.9f, .1f, -3.2f, -.9f, -2.9f);
+            q.close();
+            for (int i = 0; i < 3; i++) { c.drawPath(q, p); c.rotate(120); }
+            c.drawCircle(0, 0, 1.9f, p);
+            c.restore();
+        }
+
+        /** Sedam stubića; pola stepena puni pola stubića. */
+        private void bars(Canvas c, float x, float bottom) {
+            for (int i = 0; i < 7; i++, x += 14) {
+                float top = bottom - 9 - 3.5f * i, full = Math.max(0, Math.min(1, s.fan / 2f - i));
+                r.set(x, top, x + 8, bottom);
+                fill(OFF);
+                c.drawRoundRect(r, 4, 4, p);
+                if (full <= 0) continue;
+                c.save();
+                c.clipRect(x, bottom - (bottom - top) * full, x + 8, bottom);
+                p.setColor(BLUE);
+                c.drawRoundRect(r, 4, 4, p);
+                c.restore();
+            }
+        }
+
+        /** Putnik u sedištu i strelice vazduha: ka šoferšajbni, u lice i u noge. */
+        private void seat(Canvas c, float x, float y) {
+            c.save();
+            c.translate(x, y);
+            c.scale(1.15f, 1.15f);
+            fill(0xFFC9CED6);
+            c.drawCircle(7, -13, 4.6f, p);
+            line(0xFFC9CED6, 6.4f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            q.reset();
+            q.moveTo(8, -3.5f);
+            q.lineTo(10, 8);
+            q.lineTo(-2, 8.6f);
+            q.lineTo(-6, 18);
+            c.drawPath(q, p);
+            arrow(c, s.face && !s.defrost, -21, -4.5f, -6, -4.5f);
+            arrow(c, s.feet && !s.defrost, -21, 5, -13, 15);
+            arrow(c, s.up || s.defrost, -13, -11.5f, -6, -20);
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStrokeJoin(Paint.Join.MITER);
+            c.restore();
+        }
+
+        private void arrow(Canvas c, boolean on, float x0, float y0, float x1, float y1) {
+            line(on ? s.defrost ? AMBER : BLUE : 0x3CFFFFFF, 2.7f);
+            double a = Math.atan2(y1 - y0, x1 - x0);
+            q.reset();
+            q.moveTo(x0, y0);
+            q.lineTo(x1, y1);
+            for (int i = -1; i <= 1; i += 2) {
+                q.moveTo(x1, y1);
+                q.lineTo(x1 - (float) (5.2 * Math.cos(a + i * .7)), y1 - (float) (5.2 * Math.sin(a + i * .7)));
+            }
+            c.drawPath(q, p);
+        }
+
+        private void pill(Canvas c, float x, float y, float w, boolean on, int color) {
+            r.set(x - w / 2, y - 13.5f, x + w / 2, y + 13.5f);
+            if (on) { fill(color & 0xFFFFFF | 0x33000000); c.drawRoundRect(r, 13.5f, 13.5f, p); }
+            line(on ? color : 0x34FFFFFF, 1.4f);
+            c.drawRoundRect(r, 13.5f, 13.5f, p);
+        }
+
+        private void chip(Canvas c, String t, float x, float y, boolean on, int color) {
+            p.setTypeface(medium);
+            p.setTextSize(15);
+            float w = p.measureText(t);
+            pill(c, x, y, w + 22, on, color);
+            fill(on ? WHITE : 0x70FFFFFF);
+            c.drawText(t, x - w / 2, y + 5.4f, p);
+        }
+
+        /** Odmrzavanje šoferšajbne: staklo i tri mlaza, na mestu oznake AUTO. */
+        private void screen(Canvas c, float x, float y) {
+            pill(c, x, y, 62, true, AMBER);
+            line(WHITE, 1.8f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            q.reset();
+            q.moveTo(x - 14, y - 4);
+            q.quadTo(x, y - 12, x + 14, y - 4);
+            q.lineTo(x + 10, y + 5);
+            q.quadTo(x, y, x - 10, y + 5);
+            q.close();
+            for (int i = -1; i <= 1; i++) {
+                q.moveTo(x + i * 6, y + 9);
+                q.cubicTo(x + i * 6 - 3, y + 5, x + i * 6 + 3, y + 1, x + i * 6, y - 3);
+            }
+            c.drawPath(q, p);
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
+    }
+}

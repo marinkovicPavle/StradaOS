@@ -78,7 +78,7 @@ final class Doors {
      * Prozor preko drugih aplikacija ide kroz pristupačnost, a kad je jedinica ugasi (HomeWatch), kroz dozvolu „Prikaz preko
      * drugih aplikacija", koju jedinica ne dira. Vraća ono preko čega prozor može da se nacrta; null ako nema nijedno.
      */
-    private static Context host(Context c) {
+    static Context host(Context c) {
         AccessibilityService s = NotifArt.service();
         return s != null ? s : Build.VERSION.SDK_INT >= 26 && Modern.canOverlay(c) ? c.getApplicationContext() : null;
     }
@@ -161,29 +161,34 @@ final class Doors {
         if (s == null || watch == null) return false;
         try {
             if (view != null && view.getContext() != s) hide();   // pristupačnost je u međuvremenu upaljena ili ugašena
-            if (view != null) { ((Card) view).set(mask); wm.updateViewLayout(view, params(s)); return true; }
+            if (view != null) { ((Card) view).set(mask); wm.updateViewLayout(view, params(s, (Card) view)); return true; }
             I18n.init(s, s.getSharedPreferences("launcher", 0));
             Card v = new Card(s);
             v.set(mask);
             v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { hidden = mask; hide(); } });
             WindowManager w = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
             view = v;
-            w.addView(v, params(s));
+            w.addView(v, params(s, v));
             wm = w;
             return true;
         } catch (Throwable e) { view = null; Guard.log("Vrata, prikaz: " + e); return false; }
     }
 
+    private static WindowManager.LayoutParams params(Context c, Card v) {
+        WindowManager.LayoutParams p = window(c, v.width(), v.height(), "StradaOS: vrata");
+        p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        p.y = Math.round(6 * v.u);
+        return p;
+    }
+
+    /** Prozor preko svih aplikacija (i CarPlay-a) koji ne uzima fokus, a dodir pored njega propušta. */
     @SuppressLint("InlinedApi")
-    private static WindowManager.LayoutParams params(Context c) {
-        Card v = (Card) view;
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(v.width(), v.height(), c instanceof AccessibilityService
+    static WindowManager.LayoutParams window(Context c, int width, int height, String title) {
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(width, height, c instanceof AccessibilityService
                 ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        p.y = Math.round(6 * v.u);
-        p.setTitle("StradaOS: vrata");
+        p.setTitle(title);
         return p;
     }
 

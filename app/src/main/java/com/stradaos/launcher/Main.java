@@ -554,7 +554,7 @@ public class Main extends Activity {
         resumed = true;
         front = true;
         if (!NotifArt.running) NotifArt.factoryAllowed = false;   // fabrički meni otvoren iz StradaOS-a je zatvoren (HomeWatch)
-        if (doorsAsked) { doorsAsked = false; Doors.refresh(this); if (settingsView != null) showSettings(settingsCat); }
+        if (doorsAsked) { doorsAsked = false; Doors.refresh(this); Climate.refresh(this); if (settingsView != null) showSettings(settingsCat); }
         if (winHeld) {
             winHeld = false;
             if (winShown && SDK < 29 && SystemClock.elapsedRealtime() - winTouchAt > 1200) { h.removeCallbacks(winClosed); h.postDelayed(winClosed, 900); }
@@ -15290,8 +15290,8 @@ public class Main extends Activity {
     private boolean doorsAsked, doorsOffered;
 
     /** Obaveštenje o vratima bez pristupačnosti: prozor traži „Prikaz preko drugih aplikacija". */
-    private void askDoorsOverlay() {
-        new TB(this, dlg()).setTitle("Aviso pequeño de puertas")
+    private void askDoorsOverlay(String title) {
+        new TB(this, dlg()).setTitle(title)
             .setMessage("Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.")
             .setPositiveButton("Abrir el ajuste", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 doorsAsked = true;
@@ -17680,7 +17680,18 @@ public class Main extends Activity {
                         boolean ask = !Doors.allowed(Main.this) && (i == 1 || !doorsOffered);
                         if (!ask || i == 1) prefs.edit().putBoolean(Doors.P_ON, i == 1).apply();
                         Doors.refresh(Main.this);
-                        if (ask) { doorsOffered = true; if (SDK >= 26) askDoorsOverlay(); else askGuardAccess(); } else showSettings(settingsCat);
+                        Climate.refresh(Main.this);
+                        if (ask) { doorsOffered = true; if (SDK >= 26) askDoorsOverlay("Aviso pequeño de puertas"); else askGuardAccess(); } else showSettings(settingsCat);
+                    }});
+                final boolean kOn = Climate.on(this);
+                toggle(eq, "Barra del clima", kOn && !Doors.allowed(this) ? (SDK >= 26 ? "Falta el permiso «Mostrar sobre otras apps»: toca para darlo" : "Falta activar la Accesibilidad de StradaOS: toca para abrirla")
+                        : !kOn && Climate.factoryLater() ? "La barra de fábrica vuelve después de poner la reversa o de encender de nuevo la pantalla"
+                        : "En lugar de la barra de fábrica cuando cambias la temperatura o la ventilación. Solo muestra: el clima se maneja con los botones del carro",
+                    kOn, new IntCb() { public void on(int i) {
+                        boolean ask = !Doors.allowed(Main.this) && (i == 1 || !doorsOffered);
+                        if (!ask || i == 1) prefs.edit().putBoolean(Climate.P_ON, i == 1).apply();
+                        Climate.refresh(Main.this);
+                        if (ask) { doorsOffered = true; if (SDK >= 26) askDoorsOverlay("Barra del clima"); else askGuardAccess(); } else showSettings(settingsCat);
                     }});
             }
             String volt = carDataText(true);
