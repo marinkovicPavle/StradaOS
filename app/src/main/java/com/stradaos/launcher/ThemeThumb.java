@@ -17,6 +17,8 @@ import android.view.View;
 class ThemeThumb extends View {
     final boolean car, playerLeft, gauge, compact, portrait, gaugeLeft, navLeft, navShown, labels, panel;
     boolean selected;
+    /** Kartica „CarPlay / Android Auto" u donjoj traci, na strani auta. */
+    boolean card;
     private final float s;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -143,6 +145,8 @@ class ThemeThumb extends View {
             rr(c, mx + m * 3 + bw, by, mx + m * 3 + bw * 2, by + bh, bh / 2, a(Main.BTN, 1f));
             rr(c, mx + mw - m * 2 - bw * 0.6f, by + bh * 0.25f, mx + mw - m * 2, by + bh * 0.75f, bh / 4, a(Main.MUTED, 0.7f));
             base = py - m;
+        } else if (card) {
+            base = my + mh - m;
         } else {
             float tw = mw * 0.1f, th = ph * 0.22f;
             rr(c, mx + (mw - tw) / 2, my + mh - m - th, mx + (mw + tw) / 2, my + mh - m, th / 2, a(Main.CARD, 0.92f));
@@ -223,6 +227,20 @@ class ThemeThumb extends View {
     /** Barra de botones: normal (círculos, con nombre si el usuario los tiene) o compacta (píldora con puntos). */
     private void dock(Canvas c, float pad, float cw, float h, float dockH, float u) {
         float dTop = h - dockH, n = 7, step = cw / n;
+        if (card) {
+            float kw = cw * 0.30f, kx = playerLeft ? pad + cw - kw : pad, ky = dTop + dockH * 0.14f, kh = dockH * 0.62f, d = kh * 0.26f;
+            rr(c, kx, ky, kx + kw, ky + kh, u * 0.045f, Main.mix(Main.CARD, Main.RED, Main.LIGHT ? 0.14f : 0.26f));
+            p.setColor(Main.CONN_BLUE);
+            c.drawCircle(kx + d * 3.1f, ky + kh / 2, d, p);
+            p.setColor(Main.CONN_GREEN);
+            c.drawCircle(kx + d * 1.7f, ky + kh / 2, d, p);
+            rr(c, kx + d * 4.8f, ky + kh * 0.3f, kx + kw - d, ky + kh * 0.44f, u * 0.008f, a(Main.TEXT, 0.85f));
+            rr(c, kx + d * 4.8f, ky + kh * 0.58f, kx + kw * 0.8f, ky + kh * 0.68f, u * 0.008f, a(Main.MUTED, 0.8f));
+            float g = u * 0.02f;
+            if (!playerLeft) pad += kw + g;
+            cw -= kw + g;
+            step = cw / n;
+        }
         if (compact) rr(c, pad, dTop + dockH * 0.12f, pad + cw, h - dockH * 0.18f, dockH * 0.35f, a(Main.CARD, 0.9f));
         float dr = compact ? dockH * 0.2f : dockH * (labels ? 0.22f : 0.27f);
         float dy = compact ? dTop + dockH * 0.47f : dTop + dockH * (labels ? 0.4f : 0.48f);

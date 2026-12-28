@@ -23,8 +23,8 @@ import java.util.TreeMap;
  * {@code com.wwc2.main}, a StradaOS sluša isto to:
  * <ul>
  * <li><b>Promene:</b> emitovanje čiji je naziv {@link #LOGIC}; {@code BroadcastMessageId} kaže šta je stiglo
- *     (12 = svira ili stoji, 13 = izvođač, 14 = pesma, 2 = veza sa telefonom), a {@code com.wwc2.MAIN_TO_APK} da je od
- *     sistema ka aplikacijama.</li>
+ *     (12 = svira ili stoji, 13 = izvođač, 14 = pesma, 2 = veza sa telefonom, 8 = ime telefona), a
+ *     {@code com.wwc2.MAIN_TO_APK} da je od sistema ka aplikacijama.</li>
  * <li><b>Pesma koja već svira</b> kad se StradaOS otvori: jedno pitanje servisu {@code com.wwc2.main.MainService}, samo
  *     čitanje.</li>
  * <li><b>Dugmad:</b> isto emitovanje u drugom smeru (4 = pusti ili pauziraj, 5 = prethodna, 6 = sledeća), samo kad se
@@ -41,9 +41,12 @@ final class Wwc2Bt {
     private static final String IFACE = "com.wwc2.main.IMainAidlInterface";
     static final String X_ID = "BroadcastMessageId", X_FROM = "com.wwc2.MAIN_TO_APK", X_TO = "com.wwc2.APK_TO_MAIN";
     private static final int GET_INFO = 1000003;
-    private static final int HFP = 2, STATUS = 12, ARTIST = 13, SONG = 14, ALBUM = 15;
+    private static final int HFP = 2, PHONE = 8, STATUS = 12, ARTIST = 13, SONG = 14, ALBUM = 15;
     private static final int C_PLAY_PAUSE = 4, C_PREV = 5, C_NEXT = 6;
     private static final String K_SONG = "MusicSongName", K_ARTIST = "MusicArtistName", K_STATUS = "MusicStatus", K_HFP = "HFPStatus";
+    private static final String K_PHONE = "PairingName", K_MAC = "PairingMacAddr";
+    /** Klasa stavke u spisku uparenih telefona: ceo broj, ime, adresa. */
+    private static final String PAIRED = "com.wwc2.corelib.model.custom.IntegerSS";
     /** Događaji čija vrednost sme u dijagnostiku; ostali nose imenik, brojeve i adrese, pa se beleži samo naziv polja. */
     private static final int[] PLAIN = {1, HFP, STATUS, ALBUM, 16, 18, 19, 34, 35, 36, 39};
 
@@ -51,6 +54,11 @@ final class Wwc2Bt {
 
     static boolean present;
     static volatile String title, artist, album;
+    /**
+     * Ime povezanog telefona; null dok ga jedinica ne javi. Ostaje i kad se Bluetooth prekine, jer CarPlay radi bez njega
+     * (vidi {@link Phone}). Ne ide u dijagnostiku.
+     */
+    static volatile String phone;
     /** 1 svira, 2 pauza, 3 stoji, 4 prelazi u pauzu, 5 prelazi u puštanje, -1 nepoznato. */
     static volatile int status = -1;
     /** Telefonska veza: 0 = nije povezan, -1 = nepoznato. */
@@ -162,7 +170,7 @@ final class Wwc2Bt {
 
     /**
      * U odgovoru je i imenik, u klasama koje postoje samo u fabričkoj aplikaciji, pa Bundle ne može da se otvori (Android
-     * bi bacio grešku zbog nepoznate klase). Zato se u sirovim podacima traže samo četiri potrebna polja.
+     * bi bacio grešku zbog nepoznate klase). Zato se u sirovim podacima traže samo potrebna polja.
      */
     static void take(byte[] raw) {
         String s = text(raw, K_SONG), a = text(raw, K_ARTIST);
@@ -171,23 +179,52 @@ final class Wwc2Bt {
         artist = clean(a);
         if (st > 0) status = st;
         if (h >= 0) hfp = h;
+        takePhone(raw);
         tell();
     }
 
-    /** Mesto vrednosti posle naziva polja, ako je vrednost traženog tipa (0 = tekst, 1 = ceo broj); inače -1. */
-    private static int find(byte[] b, String key, int type) {
-        int n = key.length(), size = (4 + (n + 1) * 2 + 3) & ~3;   // dužina, slova po dva bajta, nula na kraju, dopuna do 4
-        for (int i = 0; i + size + 4 <= b.length; i += 4) {
+    private static void takePhone(byte[] raw) {
+        String who = clean(paired(raw, clean(text(raw, K_MAC))));
+        if (who == null) who = clean(text(raw, K_PHONE));
+        if (who != null) phone = who;
+    }
+
+    /** Ime iz spiska uparenih telefona za adresu onog koji je povezan; tako ga prikazuje i fabrička aplikacija. */
+    private static String paired(byte[] b, String mac) {
+        if (mac == null) return null;
+        for (int p = after(b, PAIRED, 0); p >= 0; p = after(b, PAIRED, p)) {
+            int name = p + 4;   // posle celog broja
+            if (name + 4 > b.length) return null;
+            int n = i32(b, name);
+            if (n > 0 && n <= 4096 && mac.equals(string(b, name + size(n)))) return string(b, name);
+        }
+        return null;
+    }
+
+    /** Koliko bajtova zauzima tekst: dužina, slova po dva bajta, nula na kraju, dopuna do 4. */
+    private static int size(int n) { return (4 + (n + 1) * 2 + 3) & ~3; }
+
+    /** Mesto odmah iza prvog pojavljivanja teksta od mesta from; -1 ako ga nema. */
+    private static int after(byte[] b, String key, int from) {
+        int n = key.length(), size = size(n);
+        for (int i = from; i + size + 4 <= b.length; i += 4) {
             if (i32(b, i) != n) continue;
             int k = 0;
             while (k < n && (b[i + 4 + k * 2] & 0xFF | (b[i + 5 + k * 2] & 0xFF) << 8) == key.charAt(k)) k++;
-            if (k == n && i32(b, i + size) == type) return i + size + 4;
+            if (k == n) return i + size;
         }
         return -1;
     }
 
-    static String text(byte[] b, String key) {
-        int p = find(b, key, 0);
+    /** Mesto vrednosti posle naziva polja, ako je vrednost traženog tipa (0 = tekst, 1 = ceo broj); inače -1. */
+    private static int find(byte[] b, String key, int type) {
+        for (int p = after(b, key, 0); p >= 0; p = after(b, key, p)) if (i32(b, p) == type) return p + 4;
+        return -1;
+    }
+
+    static String text(byte[] b, String key) { return string(b, find(b, key, 0)); }
+
+    private static String string(byte[] b, int p) {
         if (p < 0 || p + 4 > b.length) return null;
         int n = i32(b, p);
         if (n <= 0 || n > 4096 || p + 4 + n * 2 > b.length) return null;
@@ -224,13 +261,34 @@ final class Wwc2Bt {
             status = x.getInt(K_STATUS, status);
             if (!was && Boolean.TRUE.equals(playing())) started = true;
         }
+        else if (id == PHONE) {
+            String who = clean(x.getString(K_PHONE));
+            if (who != null) phone = who;
+        }
         else if (id == HFP) {
+            boolean was = hfp >= 2;
             hfp = x.getInt(K_HFP, hfp);
+            if (!was && hfp >= 2) askPhone();   // ime ne stiže uvek kao događaj (isti telefon kao prošli put), pa se pita
             if (hfp == 0) { title = artist = album = null; status = -1; }   // telefon je otišao: pesma ne sme da sačeka sledeći
         }
         else return;
         tell();
     }
+
+    static void askPhone() {
+        Handler b = bg;
+        if (b == null) return;
+        b.removeCallbacks(askWho);
+        b.postDelayed(askWho, 500);
+    }
+
+    private static final Runnable askWho = new Runnable() { public void run() {
+        IBinder b = main;
+        byte[] raw = b == null ? null : query(b, LOGIC);
+        if (raw == null) return;
+        takePhone(raw);   // samo ime: pesma koja je u međuvremenu stigla ostaje
+        Phone.tell();
+    }};
 
     static boolean control(String k) { return X_ID.equals(k) || X_FROM.equals(k) || X_TO.equals(k); }
 
@@ -261,6 +319,7 @@ final class Wwc2Bt {
     private static final Runnable teller = new Runnable() { public void run() {
         Listener l = listener;
         if (l != null) l.onWwc2Bt();
+        Phone.tell();
         boolean s = started;
         started = false;
         Wwc2Sound.phone(s);

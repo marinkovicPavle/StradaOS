@@ -204,6 +204,7 @@ final class Wwc2 {
         } else if (p.contains(P_OFF)) {
             p.edit().remove(P_OFF).remove(P_OFF_BOOT).apply();
             if (off >= 0 && up - off >= MIN_OFF_MS) {
+                Phone.forget();
                 BootReceiver.ignition(c, what);
                 tell(true);
             }

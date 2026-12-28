@@ -2701,3 +2701,8 @@ Usar el kilometraje del carro	Користи километражу из кол�
 La caja CAN informa {}. Actívalo si es el mismo del tablero	CAN кутија јавља {}. Укључи ако је иста као на табли
 Las informa tu carro por la caja CAN	Јављају их кола преко CAN кутије
 Enciende las luces una vez para que StradaOS las reconozca	Упали светла једном да их StradaOS препозна
+Celular no conectado	Телефон није повезан
+Celular conectado	Телефон је повезан
+CarPlay conectado	CarPlay је повезан
+Android Auto conectado	Android Auto је повезан
+{} · conectado	{} · повезан

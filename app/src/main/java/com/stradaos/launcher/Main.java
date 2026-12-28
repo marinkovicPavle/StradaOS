@@ -304,6 +304,7 @@ public class Main extends Activity {
         nowPlaying = new NowPlaying(this, new NowPlaying.Listener() {
             public void onTrack(NowPlaying.Track t) { showTrack(t); }
         });
+        Phone.changed = statusRefresh;
         try { nowPlaying.start(); } catch (Throwable ignored) { }
         NotifArt.listener = new NotifArt.Listener() {
             public void onAaNotification(final Bitmap art, final java.util.List<String> texts) {
@@ -535,6 +536,7 @@ public class Main extends Activity {
         try { unregisterReceiver(pkgReceiver); } catch (Exception ignored) { }
         try { unregisterReceiver(timeReceiver); } catch (Exception ignored) { }
         try { nowPlaying.stop(); } catch (Throwable ignored) { }
+        if (Phone.changed == statusRefresh) Phone.changed = null;
         try { unregisterReceiver(usbReceiver); } catch (Throwable ignored) { }
         try { unregisterReceiver(usbOffReceiver); } catch (Throwable ignored) { }
         try { bt.disconnect(); } catch (Throwable ignored) { }
@@ -2166,6 +2168,7 @@ public class Main extends Activity {
         }
         if (vertical) dh = boardH;
         if (premium) premiumMetrics(); else layoutColumns();
+        connMetrics();
         getWindow().setBackgroundDrawable(new ColorDrawable(sim > 0 ? Color.BLACK : premium ? Prem.base(LIGHT) : BG));
         if (premium) {
             // fondo con el arco difuminado y el grano (pintado una vez, a media resolución)
@@ -2217,6 +2220,7 @@ public class Main extends Activity {
             buildAaCard();
             buildAudioCard();
             if (!noDock) buildDock();
+            if (connCard) buildConnCard();
         }
         if (!showMap) updateNavHud();
         // vertical con solo la tarjeta del vehículo: flota encima del mapa
@@ -2527,6 +2531,7 @@ public class Main extends Activity {
         if (crPill != null) h.post(crPillFit);
         if (wifiIc != null) setStatusIcon(wifiIc, wifiState(), "wifi", "wifi_off", "wifi");
         if (btIc != null) setStatusIcon(btIc, btState(), "bluetooth", "bluetooth_disabled", "bluetooth_connected");
+        updateConnCard();
     }
 
     private final Runnable statusRefresh = new Runnable() { public void run() { updateStatusIcons(); } };
@@ -4067,6 +4072,7 @@ public class Main extends Activity {
         int nBtn = (showAa ? 1 : 0) + (showCp ? 1 : 0);
         // Aurora con su cabecera: el clima ya tiene su tarjeta arriba (con «Solo mapa» vuelve al panel)
         boolean wx = nBtn < 2 && prefs.getBoolean("weather_on", true) && !(premium && !mapOnly);
+        if (connCard) { showAa = showCp = false; nBtn = 0; }   // dugme je u donjoj traci (buildConnCard), mapa ostaje cela
         boolean hasPanel = nBtn > 0 || wx;
         final float panelY = hasPanel ? mapH - 96 : mapH, panelW = mapW - 24 - insL - insR;
         final FrameLayout panel = new FrameLayout(this);
@@ -4461,6 +4467,112 @@ public class Main extends Activity {
             .setView(sv)
             .setPositiveButton("Cerrar", null)
             .show();
+    }
+
+    // ── kartica „CarPlay / Android Auto" u donjoj traci, ispod auta, umesto dva dugmeta preko mape (osnovna tema) ──
+    private static final float CONN_W = 300, CONN_PAD = 16, CONN_IC = 40, CONN_GAP = 12;
+    static final int CONN_GREEN = 0xFF22B455, CONN_BLUE = 0xFF2F7DF6, CONN_ON = 0xFF2ECC71;
+    private boolean connCard;
+    private float connX, connDockX, connDockW;
+    private TextView connTv;
+    private View connDot, connBox;
+    /** Koliko ima mesta za stanje telefona (px). */
+    private float connRoom;
+
+    /** Kartica ide samo uz običnu donju traku na širokom ekranu i kad ostalim dugmićima ostane dovoljno mesta. */
+    private void connMetrics() {
+        connTv = null;
+        connDot = null;
+        connX = playerLeft ? 1024 + ex - 16 - CONN_W : 16;
+        connDockX = playerLeft ? 16 : 16 + CONN_W + 12;
+        connDockW = 1024 + ex - 32 - CONN_W - 12;
+        connCard = !premium && !vertical && !sideDock && !compactDock && !noDock && showMap && connFits();
+    }
+
+    private boolean connFits() {
+        return !"none".equals(prefs.getString("conn_buttons", "both")) && (1024 + ex - 32 - CONN_W - 12) / dockCount >= 84;
+    }
+
+    static int mix(int a, int b, float t) {
+        int r = 0xFF000000;
+        for (int k = 0; k <= 16; k += 8) r |= (int) (((a >> k) & 255) * (1 - t) + ((b >> k) & 255) * t) << k;
+        return r;
+    }
+
+    private FrameLayout connCircle(String ic, int color, int ring) {
+        FrameLayout f = circleIcon(ic, CONN_IC, CONN_IC * 0.54f, color);
+        ((ImageView) f.getChildAt(0)).setColorFilter(Color.WHITE);
+        ((GradientDrawable) f.getBackground()).setStroke(Math.max(1, (int) (3 * s)), ring);
+        return f;
+    }
+
+    private void buildConnCard() {
+        final String cm = prefs.getString("conn_buttons", "both");
+        final boolean aa = "aa".equals(cm), both = !aa && !"cp".equals(cm);
+        final String title = both ? "CarPlay / Android Auto" : aa ? "Android Auto" : "CarPlay";
+        int bg = mix(CARD, RED, LIGHT ? 0.14f : 0.26f);
+        LinearLayout b = new LinearLayout(this);
+        b.setGravity(Gravity.CENTER_VERTICAL);
+        b.setBackground(round(bg, 20));
+        b.setPadding((int) (CONN_PAD * s), 0, 0, 0);
+        // zeleni krug (CarPlay) preko plavog (Android Auto); uz samo jednu vezu ostaje njen
+        float shift = both ? CONN_IC * 0.78f : 0;
+        FrameLayout ics = new FrameLayout(this);
+        if (both || aa) place(ics, connCircle("navigation", CONN_BLUE, bg), shift, 0, CONN_IC, CONN_IC);
+        if (!aa) place(ics, connCircle("play_arrow", CONN_GREEN, bg), 0, 0, CONN_IC, CONN_IC);
+        b.addView(ics, new LinearLayout.LayoutParams((int) ((CONN_IC + shift + 1) * s), (int) (CONN_IC * s)));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding((int) (CONN_GAP * s), 0, (int) (CONN_GAP * s), 0);
+        float room = (CONN_W - CONN_PAD - CONN_IC - shift - 1 - 2 * CONN_GAP) * s;
+        TextView t = tv(title, 16, TEXT, true);
+        float tw = t.getPaint().measureText(title);
+        if (tw > room) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * room / tw * 0.99f);   // krupna slova: naziv se ne seče
+        col.addView(t);
+        LinearLayout st = new LinearLayout(this);
+        st.setGravity(Gravity.CENTER_VERTICAL);
+        st.setPadding(0, (int) (6 * s), 0, 0);
+        connDot = new View(this);
+        st.addView(connDot, new LinearLayout.LayoutParams((int) (8 * s), (int) (8 * s)));
+        connTv = tv("", 14, MUTED, false);
+        connTv.setPadding((int) (7 * s), 0, 0, 0);
+        st.addView(connTv);
+        col.addView(st);
+        b.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
+        connRoom = room - 15 * s;   // bez tačke i razmaka posle nje
+        connBox = b;
+        place(board, b, connX, dockTop + 18, CONN_W, 90);
+        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (aa) openAndroidAuto(); else openCarPlay(); } });
+        b.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) {
+            if (aa) chooseConnection(null); else pickFor("carplay", "CarPlay");
+            return true;
+        }});
+        updateConnCard();
+    }
+
+    /** Ime telefona i „povezan", ili „Telefon nije povezan". Menja se čim jedinica ili ZLINK jave (Phone.changed). */
+    private void updateConnCard() {
+        if (connTv == null) return;
+        boolean bt = btState() == 2, on = bt || Phone.link != null;
+        String t = I18n.t(Phone.text(bt)), name = Phone.name(bt);
+        if (name != null) t = t.replace("{}", name);
+        if (t.equals(connBox.getTag())) return;
+        connBox.setTag(t);
+        connBox.setContentDescription("CarPlay / Android Auto. " + t);
+        float size = 14 * s * FONT;
+        connTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+        float w = connTv.getPaint().measureText(t);
+        if (w > connRoom) {   // duže ime: prvo malo manja slova, pa se ime krati, a „povezan" ostaje celo
+            connTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * Math.max(0.86f, connRoom / w * 0.99f));
+            if (name != null && connTv.getPaint().measureText(t) > connRoom) {
+                String rest = I18n.t(Phone.text(bt));
+                float left = connRoom - connTv.getPaint().measureText(rest.replace("{}", ""));
+                t = rest.replace("{}", TextUtils.ellipsize(name, connTv.getPaint(), Math.max(0, left), TextUtils.TruncateAt.END));
+            }
+        }
+        connTv.setText(t);
+        connTv.setTextColor(on ? SOFT : MUTED);
+        connDot.setBackground(round(on ? CONN_ON : MUTED, 4));
     }
 
     /** Botón de proyección: ícono + título + subtítulo (el subtítulo se guarda en getTag()). */
@@ -5176,9 +5288,9 @@ public class Main extends Activity {
         final float railY0 = 12 + ((boardH - 24) - step * n) / 2;
         final boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
         // botones a lo ancho: con 7 se usan las posiciones de siempre; con otra cantidad se reparten parejo
-        final float slotW = n == 7 && !vertical ? 138 + ex / 6 : (948 + ex) / (float) n, itemW = Math.min(120, slotW - 4);
-        final float x0 = n == 7 && !vertical ? 38 : 38 + (slotW - itemW) / 2;
-        if (vertical || big) cs0 = Math.min(cs0, (big ? itemW : slotW) - 10);     // con muchos botones, que no se monten
+        final float slotW = connCard ? connDockW / n : n == 7 && !vertical ? 138 + ex / 6 : (948 + ex) / (float) n, itemW = Math.min(120, slotW - 4);
+        final float x0 = connCard ? connDockX + (slotW - itemW) / 2 : n == 7 && !vertical ? 38 : 38 + (slotW - itemW) / 2;
+        if (vertical || big || connCard) cs0 = Math.min(cs0, (big ? itemW : slotW) - 10);     // con muchos botones, que no se monten
         final float cs = cs0;          // círculo
         if (sideDock) {
             View rail = new View(this);
@@ -18796,8 +18908,10 @@ public class Main extends Activity {
             cell.setBackground(round(inUse ? RED_DARK : CARD, 16));
             int cp = (int) ((portrait ? 8 : 10) * s);
             cell.setPadding(cp, cp, cp, (int) (12 * s));
+            boolean card = !portrait && !t.compact && connFits();
             ThemeThumb th = new ThemeThumb(this, s, portrait, t.car, t.left, t.gauge, "bl".equals(t.corner),
-                t.compact || forceCompact, t.left, navShown, labels, t.panel && hasPanel);
+                t.compact || forceCompact, t.left, navShown, labels, t.panel && hasPanel && !(card && "both".equals(cm)));
+            th.card = card;
             th.selected = inUse;
             cell.addView(th, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout nameRow = new LinearLayout(this);

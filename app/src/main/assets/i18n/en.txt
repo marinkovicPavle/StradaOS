@@ -2722,3 +2722,8 @@ Usar el kilometraje del carro	Use the car's mileage
 La caja CAN informa {}. Actívalo si es el mismo del tablero	The CAN box reports {}. Turn it on if it matches the dashboard
 Las informa tu carro por la caja CAN	Reported by your car through the CAN box
 Enciende las luces una vez para que StradaOS las reconozca	Turn the lights on once so StradaOS recognizes them
+Celular no conectado	Phone not connected
+Celular conectado	Phone connected
+CarPlay conectado	CarPlay connected
+Android Auto conectado	Android Auto connected
+{} · conectado	{} · connected
