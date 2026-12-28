@@ -135,6 +135,8 @@ public class Main extends Activity {
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
     private ImageView wifiIc, btIc;
+    private View phonePill;
+    private PhoneLevel.Bars phoneBars;
     /** Reproductor vertical (tarjeta alta, p. ej. con la barra lateral): carátula y botones más grandes. */
     private boolean tallPlayer;
     /** Escala de 1024x600 para Ajustes, el cajón y sus ventanas: con la barra lateral el inicio se agranda, pero
@@ -566,6 +568,7 @@ public class Main extends Activity {
         trialPollNow();   // 2.51: volvió del navegador o del celular con la prueba pedida
         resumed = true;
         front = true;
+        turnTick.run();
         if (!NotifArt.running) NotifArt.factoryAllowed = false;   // fabrički meni otvoren iz StradaOS-a je zatvoren (HomeWatch)
         if (doorsAsked) { doorsAsked = false; Doors.refresh(this); Climate.refresh(this); if (settingsView != null) showSettings(settingsCat); }
         if (winHeld) {
@@ -920,6 +923,8 @@ public class Main extends Activity {
         Wwc2.poll(false);
         resumed = false;
         front = false;
+        turnTick.run();
+        closeKmPanel();
         HomeWatch.start(this);
         Wwc2Sound.paused();
         if (videoCard != null) videoCard.onPause();
@@ -1887,6 +1892,7 @@ public class Main extends Activity {
         if (hlTray != null) { hlUnpick(); return; }
         if (mirageWallOpen()) { closeMirageWall(); return; }   // 2.46: la ventana del fondo de Mirage Glass
         if (videoBig != null && videoCard != null) { videoMode(videoCard, 0); return; }
+        if (settingsView == null && closeKmPanel()) return;
         if (liveMap != null && liveMap.isExploring()) { liveMap.follow(); return; }
         if (vpanel != null && vpanel.isOpen()) { vpanel.close(); return; }
         if (ppanel != null && ppanel.isOpen()) { if (ppanel.isExpanded()) ppanel.setExpanded(false); else ppanel.close(); return; }
@@ -2192,6 +2198,7 @@ public class Main extends Activity {
             root.addView(dockBg, 0, dlp);
         }
 
+        kmBox = null; kmTiles = null; kmTv = null; kmPanel = null; turnL = turnR = null; turnCar = null; phonePill = null; phoneBars = null;
         carbMaintBox = null; carbRpm = null;
         obdBar = null; obdBtnIc = null; obdHide.clear(); obdShortDate = false; obdParent = null; obdLeftViews = null; obdRightView = null;
         builtObdOn = obdOn();
@@ -2447,7 +2454,7 @@ public class Main extends Activity {
             addObdBtn(st);
             wifiIc = statusIcon(st, "wifi", new Runnable() { public void run() { toggleWifi(); } },
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
-            btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+            btIc = statusIcon(buildPhonePill(st), "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
                     if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
@@ -2500,6 +2507,38 @@ public class Main extends Activity {
         } catch (Throwable ignored) { }
     }
 
+    /** Bluetooth ikona, a uz nju signal i baterija telefona kad ih jedinica javi (wwc2); do tada izgleda kao i pre. */
+    private LinearLayout buildPhonePill(LinearLayout parent) {
+        final LinearLayout pill = new LinearLayout(this);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        parent.addView(pill);
+        if (!Wwc2Bt.present) return pill;
+        phonePill = pill;
+        phoneBars = new PhoneLevel.Bars(this, s, TEXT, (TEXT & 0x00FFFFFF) | 0x47000000, LIGHT);
+        phoneBars.setVisibility(View.GONE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (PhoneLevel.Bars.W * s), (int) (PhoneLevel.Bars.H * s));
+        lp.rightMargin = (int) (10 * s);
+        pill.addView(phoneBars, lp);
+        // dodir na stubiće radi isto što i dodir na ikonu
+        phoneBars.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ((View) btIc.getParent()).performClick(); } });
+        phoneBars.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return ((View) btIc.getParent()).performLongClick(); } });
+        return pill;
+    }
+
+    private void updatePhoneLevel(boolean connected) {
+        if (phoneBars == null) return;
+        int sig = PhoneLevel.signal, bat = PhoneLevel.battery;
+        // 0 i 0 zajedno javlja i telefon koji ta dva podatka ne šalje
+        boolean on = connected && (sig > 0 || bat > 0) && prefs.getBoolean(PhoneLevel.P_ON, true);
+        if (on) phoneBars.set(sig, bat);
+        if (on == (phoneBars.getVisibility() == View.VISIBLE)) return;
+        phoneBars.setVisibility(on ? View.VISIBLE : View.GONE);
+        phonePill.setBackground(on ? round(CIRCLE, 16) : null);
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) phonePill.getLayoutParams();
+        lp.leftMargin = on ? (int) (4 * s) : 0;
+        phonePill.setLayoutParams(lp);
+    }
+
     private ImageView statusIcon(LinearLayout parent, String name, final Runnable tap, final Runnable hold) {
         FrameLayout f = new FrameLayout(this);
         ImageView iv = icon(name, 20);
@@ -2507,7 +2546,7 @@ public class Main extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (20 * s), (int) (20 * s));
         lp.gravity = Gravity.CENTER;
         f.addView(iv, lp);
-        parent.addView(f, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
+        parent.addView(f, parent == phonePill ? 0 : -1, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
         f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { tap.run(); } });
         f.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { hold.run(); return true; } });
         return iv;
@@ -2530,8 +2569,13 @@ public class Main extends Activity {
         h.removeCallbacks(crPillFit);
         if (crPill != null) h.post(crPillFit);
         if (wifiIc != null) setStatusIcon(wifiIc, wifiState(), "wifi", "wifi_off", "wifi");
-        if (btIc != null) setStatusIcon(btIc, btState(), "bluetooth", "bluetooth_disabled", "bluetooth_connected");
+        if (btIc != null) {
+            int b = btState();
+            setStatusIcon(btIc, b, "bluetooth", "bluetooth_disabled", "bluetooth_connected");
+            updatePhoneLevel(b == 2);
+        }
         updateConnCard();
+        updateKm();
     }
 
     private final Runnable statusRefresh = new Runnable() { public void run() { updateStatusIcons(); } };
@@ -2675,7 +2719,9 @@ public class Main extends Activity {
         boolean spin3d = CarSpin.on(this, prefs);
         Bitmap photo = spin3d ? null : CarPhoto.load(this);
         if (spin3d) {
-            place(card, carSpin(null), 18, 78, 264, 160 + dy);
+            View car = carSpin(null);
+            turnCar = (CarSpin) car;
+            place(card, car, 18, 78, 264, 160 + dy);
         } else if (photo != null) {
             ImageView car = new ImageView(this);
             // 2.18: una foto con fondo (sin recortar) llena el recuadro con esquinas redondas; la recortada, como siempre
@@ -2707,6 +2753,14 @@ public class Main extends Activity {
             ph.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { pickPhoto(); }
             });
+        }
+
+        if (Wwc2.hasCar(this)) {
+            buildKm(card);
+            turnL = new Turn.Arrow(this, s, true);
+            turnR = new Turn.Arrow(this, s, false);
+            place(card, turnL, 32 - Turn.Arrow.W / 2, 97 - Turn.Arrow.H / 2, Turn.Arrow.W, Turn.Arrow.H);
+            place(card, turnR, 268 - Turn.Arrow.W / 2, 97 - Turn.Arrow.H / 2, Turn.Arrow.W, Turn.Arrow.H);
         }
 
         FrameLayout box = new FrameLayout(this);
@@ -2767,6 +2821,191 @@ public class Main extends Activity {
         if (!showCar) board.removeView(card);
         setGps(false, 0);
     }
+
+    // ───────────────────────── kilometri i žmigavci iz kola (wwc2) ─────────────────────────
+
+    private FrameLayout kmBox, kmPanel;
+    private Km.Tiles kmTiles;
+    private TextView kmTv;
+    private View turnL, turnR;
+    private CarSpin turnCar;
+
+    /** Brojčanik u gornjem desnom uglu kartice vozila: koliko je danas pređeno. Dodir otvara pregled preko mape. */
+    private void buildKm(FrameLayout card) {
+        kmTiles = new Km.Tiles(this, s, LIGHT, TEXT, MUTED, RED);
+        kmTv = tv("", 12.5f, MUTED, false);
+        kmTv.setGravity(Gravity.RIGHT);
+        kmBox = new FrameLayout(this);
+        FrameLayout.LayoutParams a = new FrameLayout.LayoutParams(-1, (int) Math.ceil(Km.Tiles.FULL * s));
+        a.rightMargin = (int) (20 * s);
+        a.topMargin = (int) (12 * s);
+        kmBox.addView(kmTiles, a);
+        FrameLayout.LayoutParams b = new FrameLayout.LayoutParams(-1, -2);
+        b.rightMargin = (int) (20 * s);
+        b.topMargin = (int) (52 * s);
+        kmBox.addView(kmTv, b);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(0, (int) (74 * s));
+        lp.gravity = Gravity.TOP | Gravity.RIGHT;
+        card.addView(kmBox, lp);
+        kmBox.setVisibility(View.GONE);
+        kmBox.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (kmPanel != null) closeKmPanel(); else openKmPanel(); } });
+        updateKm();
+    }
+
+    private void updateKm() {
+        if (kmBox == null) return;
+        Km.Snap k = prefs.getBoolean(Km.P_ON, true) ? Km.snap(this) : null;
+        boolean first = (kmBox.getVisibility() == View.VISIBLE) != (k != null);
+        if (first) kmBox.setVisibility(k != null ? View.VISIBLE : View.GONE);
+        boolean wide = k != null && kmTiles.set(kmNum(k.today), unit());
+        if (first || wide) {   // naziv vozila dobija ono što ostane levo od brojčanika
+            float w = k != null ? kmTiles.width() / s : 0;
+            kmBox.getLayoutParams().width = (int) ((w + 32) * s);
+            carTv.getLayoutParams().width = (int) ((k != null ? 260 - w - 12 : 260) * s);
+            kmBox.requestLayout();
+            carTv.requestLayout();
+        }
+        if (k == null) { closeKmPanel(); return; }
+        String t = Km.time(k.todaySec), label = I18n.t("hoy") + (t.length() > 0 ? " · " + t : "");
+        if (!label.contentEquals(kmTv.getText())) {
+            kmTv.setText(label);
+            kmBox.setContentDescription(I18n.t("Hoy") + ": " + kmTiles.shown() + (t.length() > 0 ? ", " + t : ""));
+        }
+        if (kmPanel != null && !kmStamp(k).equals(kmPanel.getTag())) fillKmPanel(k);
+    }
+
+    private String kmNum(int deci) { return Km.num(toUnit(deci / 10f)); }
+    private String kmCardNum(int deci) { return toUnit(deci / 10f) < 999.95f ? kmNum(deci) : kmWhole(deci); }
+    /** Za nedelju i mesec: bez decimale čim ima dovoljno kilometara. */
+    private String kmWhole(int deci) { float v = toUnit(deci / 10f); return v < 10 ? Km.num(v) : I18n.integer(Math.round(v)); }
+    private static String kmStamp(Km.Snap k) { return k.total + "/" + k.today + "/" + k.trip + "/" + k.todaySec / 60 + "/" + k.weekday[6]; }
+
+    /** Pregled stoji preko mape; na uskom ekranu preko mape i plejera. Kartica vozila ostaje vidljiva. */
+    private void openKmPanel() {
+        Km.Snap k = Km.snap(this);
+        if (k == null) return;
+        float x = showMap ? mapX : audX, w = showMap ? mapW : audW;
+        if (w < 640 && showMap && showPlayer && !vertical) {
+            x = Math.min(mapX, audX);
+            w = Math.max(mapX + mapW, audX + audW) - x;
+        }
+        if (w < 300) return;
+        kmPanel = new FrameLayout(this);
+        kmPanel.setBackground(round(CARD, 20));
+        kmPanel.setClickable(true);   // dodir ne sme da prođe do mape ispod
+        place(board, kmPanel, x, showMap ? mapY : rowY, w, showMap ? mapH : cardH);
+        fillKmPanel(k);
+    }
+
+    private boolean closeKmPanel() {
+        if (kmPanel == null) return false;
+        if (kmPanel.getParent() != null) ((ViewGroup) kmPanel.getParent()).removeView(kmPanel);
+        kmPanel = null;
+        return true;
+    }
+
+    private void fillKmPanel(Km.Snap k) {
+        FrameLayout f = kmPanel;
+        f.setTag(kmStamp(k));
+        f.removeAllViews();
+        ViewGroup.LayoutParams size = f.getLayoutParams();
+        float w = size.width / s, hh = size.height / s, pad = 24, top = 66;
+        LinearLayout head = new LinearLayout(this);
+        head.setBaselineAligned(true);
+        head.addView(tv("Kilómetros", 20, TEXT, true));
+        TextView total = tv(I18n.f("total %s", I18n.integer(Math.round(toUnit(k.total / 10f))) + " " + unit()), 15, MUTED, false);
+        total.setPadding((int) (18 * s), 0, 0, 0);
+        head.addView(total);
+        placeWrap(f, head, pad, 25);
+        FrameLayout x = new FrameLayout(this);
+        x.setBackground(round(BTN, 21));
+        TextView xt = tv("✕", 17, TEXT, true);
+        FrameLayout.LayoutParams xl = new FrameLayout.LayoutParams(-2, -2);
+        xl.gravity = Gravity.CENTER;
+        x.addView(xt, xl);
+        x.setContentDescription(I18n.t("Cerrar"));
+        x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { closeKmPanel(); } });
+        place(f, x, w - pad - 42 + 6, 14, 42, 42);
+
+        boolean chart = w >= 600;
+        float cards = chart ? w * 0.47f : w - 2 * pad, cw = (cards - 12) / 2, ch = (hh - top - 22 - 12) / 2;
+        String speed = "";
+        if (k.tripSec >= 60 && k.trip > 0) speed = I18n.f("promedio %s", Math.round(toUnit(k.trip / 10f) * 3600 / k.tripSec) + (maintMiles() ? " mph" : " km/h"));
+        kmCard(f, "Desde el encendido", kmCardNum(k.trip), join(Km.time(k.tripSec), speed), pad, top, cw, ch);
+        kmCard(f, "Hoy", kmCardNum(k.today), join(Km.time(k.todaySec), k.trips > 0 ? I18n.f("viajes: %s", k.trips) : ""), pad + cw + 12, top, cw, ch);
+        kmCard(f, "Últimos 7 días", kmWhole(k.weekSum), k.weekDays < 2 ? "" : I18n.f("promedio %s al día", Math.round(toUnit(k.weekSum / 10f) / k.weekDays) + " " + unit()), pad, top + ch + 12, cw, ch);
+        Calendar now = Calendar.getInstance();
+        String month = I18n.sdf("LLLL").format(now.getTime()), sub = "";
+        if (k.since > 0) {
+            Calendar c = Calendar.getInstance();
+            c.set(k.since / 10000, k.since / 100 % 100 - 1, k.since % 100);
+            sub = I18n.f("desde el %s", I18n.sdf(I18n.serbian() ? "d. MMMM" : "d MMMM").format(c.getTime()));
+        } else if (k.prevMonth > 0) {
+            now.set(Calendar.DAY_OF_MONTH, 1);
+            now.add(Calendar.MONTH, -1);
+            sub = I18n.sdf("LLLL").format(now.getTime()) + " " + kmWhole(k.prevMonth) + " " + unit();
+        }
+        kmCard(f, month.substring(0, 1).toUpperCase(I18n.loc) + month.substring(1), kmWhole(k.month), sub, pad + cw + 12, top + ch + 12, cw, ch);
+        if (!chart) return;
+        FrameLayout days = new FrameLayout(this);
+        days.setBackground(round(INNER, 16));
+        float dx = pad + cards + 12, dw = w - pad - dx;
+        place(f, days, dx, top, dw, 2 * ch + 12);
+        placeWrap(days, tv("Por día", 14, MUTED, false), 20, 16);
+        float[] val = new float[7];
+        String[] name = new String[7];
+        java.text.SimpleDateFormat wd = I18n.sdf("EEE");
+        Calendar d = Calendar.getInstance();
+        d.add(Calendar.DAY_OF_MONTH, -6);
+        for (int i = 0; i < 7; i++) {
+            val[i] = k.week[i] < 0 ? -1 : toUnit(k.week[i] / 10f);
+            name[i] = wd.format(d.getTime());
+            name[i] = name[i].substring(0, 1).toUpperCase(I18n.loc) + name[i].substring(1).replace(".", "");
+            d.add(Calendar.DAY_OF_MONTH, 1);
+        }
+        place(days, new Km.Bars(this, s, val, name, TEXT, SOFT, MUTED, mix(INNER, TEXT, LIGHT ? 0.13f : 0.1f), RED), 12, 40, dw - 24, 2 * ch + 12 - 40 - 12);
+    }
+
+    private static String join(String a, String b) { return a.length() > 0 && b.length() > 0 ? a + " · " + b : a + b; }
+
+    private void kmCard(FrameLayout f, String title, String num, String sub, float x, float y, float w, float hh) {
+        FrameLayout c = new FrameLayout(this);
+        c.setBackground(round(INNER, 16));
+        place(f, c, x, y, w, hh);
+        place(c, tv(title, 14, MUTED, false), 18, hh * 0.11f, w - 28, 20);
+        LinearLayout n = new LinearLayout(this);
+        n.setBaselineAligned(true);
+        n.addView(tv(num, 34, TEXT, true));
+        TextView u = tv(unit(), 16, MUTED, false);
+        u.setPadding((int) (6 * s), 0, 0, 0);
+        n.addView(u);
+        placeWrap(c, n, 18, hh * 0.34f);
+        if (sub.length() > 0) place(c, tv(sub, 14, SOFT, false), 18, hh - Math.max(24, hh * 0.23f), w - 28, 20);
+    }
+
+    // žmigavci: treptanje vodi StradaOS, jer se ne zna da li jedinica javlja svaki treptaj ili samo da je ručica pomerena
+    private int turnNow;
+    private long turnFrom, turnUntil;
+
+    private final Runnable turnTick = new Runnable() { public void run() {
+        h.removeCallbacks(this);
+        long now = SystemClock.uptimeMillis();
+        int want = !front || turnL == null || Wwc2.acc == 0 ? 0 : Turn.sides(Wwc2.turn, prefs);
+        if (want != 0) {
+            if (turnNow == 0) turnFrom = now;
+            turnNow = want;
+            turnUntil = now + Turn.HOLD_MS;
+            if (!prefs.contains(Turn.P_SEEN)) prefs.edit().putBoolean(Turn.P_SEEN, true).apply();
+        } else if (now >= turnUntil || !front) turnNow = 0;
+        long at = now - turnFrom;
+        int lit = turnNow != 0 && at / Turn.HALF_MS % 2 == 0 ? turnNow : 0;
+        if (turnL != null) {
+            turnL.setVisibility((lit & Turn.LEFT) != 0 ? View.VISIBLE : View.INVISIBLE);
+            turnR.setVisibility((lit & Turn.RIGHT) != 0 ? View.VISIBLE : View.INVISIBLE);
+        }
+        if (turnCar != null) turnCar.blink(lit);
+        if (turnNow != 0) h.postDelayed(this, Turn.HALF_MS - at % Turn.HALF_MS);
+    }};
 
     // ───────────────────────── recordatorio de cambio de aceite ─────────────────────────
     // StradaOS no puede leer el odómetro del tablero, así que lo estima: el usuario escribe el kilometraje una vez
@@ -17999,7 +18238,8 @@ public class Main extends Activity {
             Wwc2Sound.forget();
             bootMusic(3000);   // ne radi ništa ako muzika već svira ili ako je povezan CarPlay
         }
-        public void onData() { updateCarData(); try { odoFromCan(); } catch (Throwable ignored) { } }
+        public void onData() { updateCarData(); updateKm(); try { odoFromCan(); } catch (Throwable ignored) { } }
+        public void onTurn() { turnTick.run(); }
         public void onLights() {
             if (prefs == null || root == null || !themeUses("system")) return;
             h.removeCallbacks(brightApply);
@@ -19288,6 +19528,28 @@ public class Main extends Activity {
                     prefs.edit().putBoolean("wwc2_temp", i == 1).apply();
                     pollWwc2();
                     updateCarData(); showSettings(settingsCat);
+                }});
+            if (Wwc2.hasCar(this)) {
+                toggle(eq, "Kilómetros sobre el auto", "Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes",
+                    prefs.getBoolean(Km.P_ON, true), new IntCb() { public void on(int i) {
+                        prefs.edit().putBoolean(Km.P_ON, i == 1).apply();
+                        updateKm(); showSettings(settingsCat);
+                    }});
+                toggle(eq, "Direccionales en el auto", "Mientras una direccional está encendida: la flecha y las luces del auto 3D",
+                    prefs.getBoolean(Turn.P_ON, true), new IntCb() { public void on(int i) {
+                        prefs.edit().putBoolean(Turn.P_ON, i == 1).apply(); showSettings(settingsCat);
+                    }});
+                if (prefs.getBoolean(Turn.P_ON, true) && prefs.contains(Turn.P_SEEN))
+                    toggle(eq, "Cambiar izquierda y derecha", "Solo si al poner la izquierda se enciende la derecha",
+                        prefs.getBoolean(Turn.P_SWAP, false), new IntCb() { public void on(int i) {
+                            prefs.edit().putBoolean(Turn.P_SWAP, i == 1).apply(); showSettings(settingsCat);
+                        }});
+            }
+            if (Wwc2Bt.present) toggle(eq, "Batería y señal del celular", "Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan)",
+                prefs.getBoolean(PhoneLevel.P_ON, true), new IntCb() { public void on(int i) {
+                    prefs.edit().putBoolean(PhoneLevel.P_ON, i == 1).apply();
+                    if (i == 1) PhoneLevel.start(Main.this, Wwc2Bt.handler()); else PhoneLevel.stop();
+                    updateStatusIcons(); showSettings(settingsCat);
                 }});
             if (Doors.supported(this)) {
                 final boolean dOn = prefs.getBoolean(Doors.P_ON, false);

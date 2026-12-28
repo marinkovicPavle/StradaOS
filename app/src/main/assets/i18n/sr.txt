@@ -2706,3 +2706,21 @@ Celular conectado	Telefon je povezan
 CarPlay conectado	CarPlay je povezan
 Android Auto conectado	Android Auto je povezan
 {} · conectado	{} · povezan
+hoy	danas
+Kilómetros	Kilometri
+total %s	ukupno %s
+Desde el encendido	Od paljenja
+Últimos 7 días	Poslednjih 7 dana
+Por día	Po danima
+promedio %s	prosek %s
+promedio %s al día	prosek %s dnevno
+viajes: %s	vožnji: %s
+desde el %s	od %s
+Kilómetros sobre el auto	Kilometri iznad auta
+Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes	Koliko je danas pređeno, po kilometraži iz kola. Dodir otvara pregled: po danima, od paljenja i za mesec
+Direccionales en el auto	Žmigavci na autu
+Mientras una direccional está encendida: la flecha y las luces del auto 3D	Dok žmigavac radi: strelica i svetla na 3D autu
+Cambiar izquierda y derecha	Zameni levi i desni žmigavac
+Solo si al poner la izquierda se enciende la derecha	Samo ako se na levi žmigavac upali desni
+Batería y señal del celular	Baterija i signal telefona
+Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan)	Pored Bluetooth ikone, dok je telefon na Bluetooth-u jedinice (uz CarPlay ne stižu)

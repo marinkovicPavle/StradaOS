@@ -23,6 +23,7 @@ import android.provider.Settings;
  * <li><b>Napon:</b> {@code cur_voltage}, u 0,1 V. Neke jedinice ga ne mere i stalno vraćaju isti broj (W204: 12,0 V),
  *     pa se prikazuje tek kad se bar jednom promeni.</li>
  * <li><b>Kilometraža i svetla</b> sa CAN kutije: {@link #odoDeci} i {@link #lights}.</li>
+ * <li><b>Žmigavci:</b> {@link #turn}, vidi {@link Turn}.</li>
  * </ul>
  * Vrednosti se čitaju neobično, kao tip adrese: {@code getType(content://com.wwc2.main.provider.logic/<naziv>)}.
  *
@@ -54,6 +55,8 @@ final class Wwc2 {
         void onData();
         /** Svetla kola su upaljena ili ugašena (glavna nit). */
         void onLights();
+        /** Žmigavac je krenuo ili stao (glavna nit). */
+        void onTurn();
     }
 
     static volatile Listener listener;
@@ -70,9 +73,10 @@ final class Wwc2 {
     static volatile int odoDeci = -1;
     /** Najviše 1.500.000 km: 0xFFFFFF, česta oznaka za „nema podatka", bio bi 1.677.721 km. */
     private static final int ODO_MIN = 1000, ODO_MAX = 15000000, ODO_STEP = 50;
-    private static final long ODO_EVERY_MS = 60000, ODO_AGAIN_MS = 5000;
+    /** Dok se StradaOS vidi, čita se češće, da desetinke na brojčaniku idu redom ({@link Km}). */
+    private static final long ODO_EVERY_MS = 60000, ODO_SHOWN_MS = 9000, ODO_AGAIN_MS = 5000;
     private static int odoLast = -1;
-    private static long odoNext;
+    private static long odoNext, odoReadAt;
 
     /** Ključ koji {@code com.wwc2.canmcusdk} daje za svetla, čita se kao i {@link #ACC}. */
     private static final String LIGHT = "light_state";
@@ -85,6 +89,13 @@ final class Wwc2 {
     private static final long LIGHTS_START_MS = 20000, LIGHTS_NONE_MS = 120000;
     private static int lightsNew = NOT_READ;
     private static long lightsNewAt;
+    /** Žmigavci; čita se kao i {@link #ACC}. Šalje ih CAN kutija, a fabrički sistem javlja svaku promenu. */
+    private static final String TURN = "turn_light";
+    /** 0 ne radi, 1 i 2 jedna i druga strana, 3 sva četiri. */
+    static volatile int turn;
+    /** Koje vrednosti su viđene od pokretanja, za dijagnostiku. */
+    private static final java.util.TreeSet<Integer> turnSeen = new java.util.TreeSet<Integer>();
+
     /** Šta je jedinica tačno odgovorila za svetla, za dijagnostiku; null = ništa. */
     static volatile String lightsRaw;
     private static final String P_VOLT = "wwc2_volt_first", P_VOLT_REAL = "wwc2_volt_real";
@@ -125,7 +136,13 @@ final class Wwc2 {
         for (String k : new String[]{ACC, VOLT})
             try { app.getContentResolver().registerContentObserver(uri(k), true, o); } catch (Throwable ignored) { }   // nema ga: ostaju signali
         try { app.getContentResolver().registerContentObserver(Uri.withAppendedPath(CAN, LIGHT), true, o); } catch (Throwable ignored) { }   // nema ga: čita se na 10 s
+        try {
+            app.getContentResolver().registerContentObserver(uri(TURN), true, new ContentObserver(bg) {
+                @Override public void onChange(boolean self) { readTurn(); }   // samo žmigavac: menja se često
+            });
+        } catch (Throwable ignored) { }
         bg.post(new Runnable() { public void run() { readAll(); } });
+        bg.postDelayed(idle, ODO_AGAIN_MS + 1000);
         Doors.refresh(app);
         Climate.refresh(app);
     }
@@ -146,7 +163,11 @@ final class Wwc2 {
         if (b == null || polling == on) return;
         polling = on;
         b.removeCallbacks(tick);
-        if (on) b.post(tick);
+        if (on) b.post(new Runnable() { public void run() {
+            // u pozadini se čita ređe: na početnom ekranu odmah treba tačan broj
+            if (odoLast > 0 && SystemClock.elapsedRealtime() - odoReadAt >= ODO_AGAIN_MS) odoNext = 0;
+            if (polling) { b.removeCallbacks(tick); tick.run(); }
+        }});
     }
 
     /** Jedno čitanje sada (Podešavanja, dok je prikaz napona isključen). */
@@ -158,6 +179,22 @@ final class Wwc2 {
         readAll();
         if (polling) bg.postDelayed(this, VOLT_EVERY_MS);
     }};
+
+    /** Dok je preko StradaOS-a CarPlay ili druga aplikacija, prati se samo kilometraža: po njoj se meri vreme vožnje. */
+    private static final Runnable idle = new Runnable() { public void run() {
+        if (!polling && acc != 0 && readOdo()) tell(false);
+        // prvi broj posle paljenja traži potvrdu, pa se na nju ne čeka ceo minut
+        bg.postDelayed(this, polling || odoLast < 0 ? ODO_EVERY_MS / 3 : Math.max(ODO_AGAIN_MS, Math.min(ODO_EVERY_MS, odoNext - SystemClock.elapsedRealtime())));
+    }};
+
+    private static void readTurn() {
+        int v = 0;
+        try { v = Integer.parseInt(read(TURN).trim()); } catch (Throwable ignored) { }   // nema ga: null
+        if (v == turn) return;
+        turn = v;
+        synchronized (turnSeen) { if (turnSeen.size() < 10) turnSeen.add(v); }
+        ui.post(new Runnable() { public void run() { Listener l = listener; if (l != null) l.onTurn(); } });
+    }
 
     static Uri uri(String key) { return Uri.parse("content://" + AUTH + "/" + key); }
 
@@ -184,6 +221,7 @@ final class Wwc2 {
         ch |= td != tempDeci;
         tempDeci = td;
         ch |= readOdo();
+        readTurn();
         if (readLights()) ui.post(new Runnable() { public void run() { Listener l = listener; if (l != null) l.onLights(); } });
         if ("true".equals(a) || "false".equals(a)) ignition(app, "true".equals(a), ACC);
         if (ch) tell(false);
@@ -200,11 +238,19 @@ final class Wwc2 {
         long off = p.getInt(P_OFF_BOOT, -1) == boot ? p.getLong(P_OFF, -1) : -1;
         if (off > up) off = -1;
         if (!on) {
-            if (off < 0) p.edit().putLong(P_OFF, up).putInt(P_OFF_BOOT, boot).apply();
+            if (off < 0) {
+                p.edit().putLong(P_OFF, up).putInt(P_OFF_BOOT, boot).apply();
+                if (bg != null) bg.post(new Runnable() { public void run() {   // jedinica može odmah da ostane bez struje
+                    odoNext = 0;
+                    if (readOdo()) tell(false);
+                    Km.save(app);
+                }});
+            }
         } else if (p.contains(P_OFF)) {
             p.edit().remove(P_OFF).remove(P_OFF_BOOT).apply();
             if (off >= 0 && up - off >= MIN_OFF_MS) {
                 Phone.forget();
+                Km.ignition(c);
                 BootReceiver.ignition(c, what);
                 tell(true);
             }
@@ -245,7 +291,7 @@ final class Wwc2 {
     }
 
     /**
-     * Kilometraža sa CAN kutije, jednom u minutu; true ako se promenila. Nova vrednost se prima tek kad je potvrdi
+     * Kilometraža sa CAN kutije, na 10 s dok se StradaOS vidi, inače jednom u minutu; true ako se promenila. Nova vrednost se prima tek kad je potvrdi
      * čitanje bar 5 s kasnije: po kilometraži se javlja da je vreme za servis, pa jedan pogrešan broj ne sme da prođe.
      */
     private static boolean readOdo() {
@@ -260,8 +306,10 @@ final class Wwc2 {
         if (v < ODO_MIN || v > ODO_MAX) v = -1;
         boolean sure = v > 0 && odoLast > 0 && Math.abs(v - odoLast) <= ODO_STEP;
         odoLast = v;
-        odoNext = now + (sure ? ODO_EVERY_MS : ODO_AGAIN_MS);
+        odoReadAt = now;
+        odoNext = now + (!sure ? ODO_AGAIN_MS : polling ? ODO_SHOWN_MS : ODO_EVERY_MS - ODO_AGAIN_MS);
         if (sure || v < 0) odoDeci = v;
+        if (sure) Km.odo(app, v);
         return odoDeci != was;
     }
 
@@ -331,6 +379,8 @@ final class Wwc2 {
         SharedPreferences p = c.getSharedPreferences("launcher", 0);
         b.append("\n  svetla: ").append(lights(p)).append(" (").append(lightsRaw).append("), viđena upaljena: ").append(lightsSeen(p) ? "da" : "ne")
             .append(" · kilometraža: ").append(odoDeci).append(p.getBoolean("wwc2_odo", false) ? ", koristi se" : ", ne koristi se");
+        synchronized (turnSeen) { b.append("\n  žmigavci: ").append(turn).append(", viđeno: ").append(turnSeen); }
+        b.append(" · kilometri: ").append(Km.report(c)).append("\n  baterija i signal telefona: ").append(PhoneLevel.report());
         if (hasCar(c)) b.append("\n  CAN kutija:\n    ").append(canData(c).replace("\n", "\n    "));
         return b.toString();
     }

@@ -53,7 +53,7 @@ final class CarSpin extends View {
     private final Map<Integer, Bitmap> cache = new LinkedHashMap<Integer, Bitmap>(CACHE + 2, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<Integer, Bitmap> e) { return size() > CACHE; }
     };
-    private int frame, downFrame, sample = 1;
+    private int frame, downFrame, sample = 1, blink;
     private float downX;
     private boolean dragging, longDone, night;
     private final Runnable longPress = new Runnable() { public void run() {
@@ -97,6 +97,13 @@ final class CarSpin extends View {
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
         setClickable(true);
         setLongClickable(true);
+    }
+
+    /** Žmigavci koji upravo svetle: zbir {@link Turn#LEFT} i {@link Turn#RIGHT}, 0 = nijedan. */
+    void blink(int sides) {
+        if (sides == blink) return;
+        blink = sides;
+        invalidate();
     }
 
     private boolean isNight() {
@@ -150,6 +157,7 @@ final class CarSpin extends View {
         src.set(0, 0, b.getWidth(), b.getHeight());
         dst.set(x, y, x + dw, y + dh);
         c.drawBitmap(b, src, dst, paint);
+        if (blink != 0) Turn.lamps(c, dst, frame / (float) frames.length, blink);
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {

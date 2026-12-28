@@ -2727,3 +2727,21 @@ Celular conectado	Phone connected
 CarPlay conectado	CarPlay connected
 Android Auto conectado	Android Auto connected
 {} · conectado	{} · connected
+hoy	today
+Kilómetros	Distance
+total %s	total %s
+Desde el encendido	Since start
+Últimos 7 días	Last 7 days
+Por día	By day
+promedio %s	average %s
+promedio %s al día	average %s a day
+viajes: %s	trips: %s
+desde el %s	since %s
+Kilómetros sobre el auto	Distance above the car
+Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes	Distance driven today, from the car's odometer. Tap it for the daily, since-start and monthly figures
+Direccionales en el auto	Turn signals on the car
+Mientras una direccional está encendida: la flecha y las luces del auto 3D	While a turn signal is on: the arrow and the lights on the 3D car
+Cambiar izquierda y derecha	Swap left and right
+Solo si al poner la izquierda se enciende la derecha	Only if the right one lights up when you signal left
+Batería y señal del celular	Phone battery and signal
+Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan)	Next to the Bluetooth icon, while the phone is on the screen's Bluetooth (not available with CarPlay)
