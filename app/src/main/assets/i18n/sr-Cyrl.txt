@@ -2686,3 +2686,9 @@ No encontramos compras	Нема пронађених куповина
 Google Play no tiene temas comprados con la cuenta que está usando ahora. Si ya compraste uno, revisa la cuenta, sobre todo si tienes varias:\n\n1. Abre Play Store y toca tu foto, arriba a la derecha.\n2. Elige la cuenta con la que compraste. Es la del correo donde te llegó el recibo de Google.\n3. Vuelve a StradaOS y toca «Restaurar compras» otra vez.\n\nSi todavía no sale, apaga y enciende la pantalla e inténtalo de nuevo.	Google Play нема тема купљених налогом који тренутно користи. Ако имаш купљену тему, провери налог, нарочито ако их имаш више:\n\n1. Отвори Play Store и додирни своју слику горе десно.\n2. Изабери налог којим је тема купљена. То је онај на чији мејл је стигао Google рачун.\n3. Врати се у StradaOS и поново додирни „Врати куповине".\n\nАко се и даље не појави, угаси и упали јединицу и покушај поново.
 Abrir Play Store	Отвори Play Store
 Volumen de Android: {} · fijo: {} · último toque: {}	Android јачина звука: {} · фиксна: {} · последњи додир: {}
+# fabričke ikonice (naše)
+Íconos de las apps de fábrica	Иконе фабричких апликација
+Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajón. Un ícono propio o un pack van primero	Апликације које су дошле са јединицом добијају иконе у стилу StradaOS-а, у траци и у фиоци апликација. Твоја икона или пакет икона имају предност
+De color	У боји
+De un color	Једнобојне
+De fábrica	Фабричке

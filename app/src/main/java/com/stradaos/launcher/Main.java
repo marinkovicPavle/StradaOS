@@ -5035,7 +5035,10 @@ public class Main extends Activity {
     /** Pone el ícono de una app sin hacer esperar a la pantalla. */
     private void showIcon(ImageView iv, ResolveInfo r, int px) { appCache().show(iv, r, px, LIGHT, iconTag()); }
 
-    private String iconTag() { return prefs.getString("icon_pack", "") + "#" + AppIcons.version; }
+    private String iconTag() { return prefs.getString("icon_pack", "") + "#" + AppIcons.version + "#" + FactoryIcons.style(this); }
+
+    /** Naša ikonica za fabričku aplikaciju (FactoryIcons); null = nije fabrička ili su izabrane fabričke. */
+    private Drawable factoryIcon(String pkg, String cls) { return FactoryIcons.icon(this, pkg, cls, CIRCLE, ICON); }
 
     /** Ícono sin el propio: el del pack o el de siempre. */
     private Drawable stockIcon(ResolveInfo r) {
@@ -5047,6 +5050,8 @@ public class Main extends Activity {
                 if (d != null) return d;
             }
         } catch (Throwable ignored) { }
+        Drawable fab = factoryIcon(r.activityInfo.packageName, r.activityInfo.name);
+        if (fab != null) return fab;
         try {
             return r.loadIcon(getPackageManager());
         } catch (OutOfMemoryError e) {
@@ -5101,6 +5106,9 @@ public class Main extends Activity {
                 if (d != null) return d;
             }
         } catch (Throwable ignored) { }
+        ComponentName fcn = component != null ? ComponentName.unflattenFromString(component) : null;
+        Drawable fab = fcn != null ? factoryIcon(fcn.getPackageName(), fcn.getClassName()) : null;
+        if (fab != null) return fab;
         try {
             return getPackageManager().getActivityIcon(ComponentName.unflattenFromString(component));
         } catch (Throwable e) {
@@ -19408,6 +19416,10 @@ public class Main extends Activity {
         segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"StradaOS", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
             prefs.edit().putString("dock_style", i == 1 ? "apps" : "circle").apply(); rebuild(); showSettings(settingsCat);
         }});
+        segmented(ic, "Íconos de las apps de fábrica", "Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajón. Un ícono propio o un pack van primero",
+            new String[]{"De color", "De un color", "De fábrica"}, FactoryIcons.style(this), new IntCb() { public void on(int i) {
+            prefs.edit().putInt(FactoryIcons.PREF, i).apply(); rebuild(); showSettings(settingsCat);
+        }});
         final List<String[]> packs = IconPack.installed(this);
         String curPack = prefs.getString("icon_pack", "");
         String curLabel = I18n.t("Ninguno");
@@ -23094,6 +23106,7 @@ public class Main extends Activity {
             String g = Accesos.guess(p.name, p.ai.name);
             boolean own = p.ai.icon != 0 && p.ai.icon != p.ai.applicationInfo.icon;
             if (!own && g != null) ic = accGlyph(g);
+            if (ic == null && !own) ic = Accesos.bitmap(factoryIcon(p.ai.packageName, p.ai.name));   // bez zelenog robota
             if (ic == null) try { ic = Accesos.bitmap(p.ai.loadIcon(getPackageManager())); } catch (Throwable e) { Guard.log("Ícono de la pantalla: " + e); }
             accEdit(a, ic, cb);
         }}, new Runnable() { public void run() {
@@ -23103,7 +23116,8 @@ public class Main extends Activity {
         }});
     }
 
-    private Bitmap accGlyph(String g) { return Accesos.glyph(asset("ic/" + g + ".png"), Accesos.glyphColor(g)); }
+    /** Uz jednobojne fabričke ikonice i crteži prečica su tamni, da ne odskaču od njih (FactoryIcons). */
+    private Bitmap accGlyph(String g) { return Accesos.glyph(asset("ic/" + g + ".png"), FactoryIcons.style(this) == FactoryIcons.MONO ? 0xFF23262E : Accesos.glyphColor(g)); }
 
     /** Paso 4 (y «Editar»): nombre, ícono y probarla antes de guardar. */
     private void accEdit(final Accesos.A a, Bitmap icon, final TargetCb cb) {
