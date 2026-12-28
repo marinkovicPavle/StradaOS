@@ -269,6 +269,9 @@ final class Wwc2Bt {
     /** Neki telefoni povežu samo zvuk, bez telefonskog dela (hfp = 0): tada važi pesma koja svira. */
     static boolean hasSong() { return present && title != null && (hfp != 0 || Boolean.TRUE.equals(playing())); }
 
+    /** Telefon je povezan (i kad je samo zvuk, vidi {@link #hasSong}). */
+    static boolean linked() { return present && (hfp >= 2 || Boolean.TRUE.equals(playing())); }
+
     /** null dok jedinica ne javi. */
     static Boolean playing() { return status < 0 ? null : status == 1 || status == 5; }
 

@@ -2712,3 +2712,13 @@ Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajó
 De color	Color
 De un color	One color
 De fábrica	Factory
+# kilometraža i svetla sa CAN kutije (naše)
+Kilometraje del carro (caja CAN)	Car mileage (CAN box)
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo, para avisarte cuando toque el cambio.	Your car reports its mileage to the head unit. Check that it matches the dashboard and StradaOS will keep track of it, to let you know when the change is due.
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo.	Your car reports its mileage to the head unit. Check that it matches the dashboard and StradaOS will keep track of it.
+Comprobar	Check
+Lo informa tu carro por la caja CAN	Reported by your car through the CAN box
+Usar el kilometraje del carro	Use the car's mileage
+La caja CAN informa {}. Actívalo si es el mismo del tablero	The CAN box reports {}. Turn it on if it matches the dashboard
+Las informa tu carro por la caja CAN	Reported by your car through the CAN box
+Enciende las luces una vez para que StradaOS las reconozca	Turn the lights on once so StradaOS recognizes them

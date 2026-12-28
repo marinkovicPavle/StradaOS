@@ -2692,3 +2692,12 @@ Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajó
 De color	U boji
 De un color	Jednobojne
 De fábrica	Fabričke
+Kilometraje del carro (caja CAN)	Kilometraža kola (CAN kutija)
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo, para avisarte cuando toque el cambio.	Kola javljaju kilometražu jedinici. Proveri da li je ista kao na tabli, pa će je StradaOS dalje sam pratiti i javiti kad dođe vreme za zamenu.
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo.	Kola javljaju kilometražu jedinici. Proveri da li je ista kao na tabli, pa će je StradaOS dalje sam pratiti.
+Comprobar	Proveri
+Lo informa tu carro por la caja CAN	Javljaju je kola preko CAN kutije
+Usar el kilometraje del carro	Koristi kilometražu iz kola
+La caja CAN informa {}. Actívalo si es el mismo del tablero	CAN kutija javlja {}. Uključi ako je ista kao na tabli
+Las informa tu carro por la caja CAN	Javljaju ih kola preko CAN kutije
+Enciende las luces una vez para que StradaOS las reconozca	Upali svetla jednom da ih StradaOS prepozna

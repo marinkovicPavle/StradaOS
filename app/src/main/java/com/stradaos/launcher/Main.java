@@ -577,6 +577,7 @@ public class Main extends Activity {
         Obd.addListener(obdWatch);
         obdEnsure("de vuelta en StradaOS", true);
         try { odoFromObd(); } catch (Throwable ignored) { }   // lo recorrido con el escáner mientras StradaOS estaba detrás
+        try { odoFromCan(); } catch (Throwable ignored) { }
         // povratak iz „Menjanje sistemskih podešavanja": ponovo primeni osvetljenost (sistemsku ili prozora)
         if (prefs != null && prefs.getBoolean("dn_bright", false)) { brightApplied = -1; try { applyBrightness(); } catch (Throwable ignored) { } }
         if (homeFixing && SDK < 29) h.postDelayed(new Runnable() { public void run() { homeResult(); } }, 700);
@@ -2444,7 +2445,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
             right.addView(st);
@@ -2557,6 +2558,7 @@ public class Main extends Activity {
                 Boolean a = bt != null ? bt.a2dp() : null;
                 return a != null && a ? 2 : 1;
             }
+            if (Wwc2Bt.present) return Wwc2Bt.linked() ? 2 : 1;   // telefon je na posebnom modulu, Android ga ne vidi
             if (FactoryBt.present() && Boolean.TRUE.equals(FactoryBt.connected)) return 2;   // 2.58: solo esas pantallas
             android.bluetooth.BluetoothAdapter ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
             if (ad == null) return -1;
@@ -2607,7 +2609,7 @@ public class Main extends Activity {
     }
 
     private void toggleBt() {
-        if (clwBt) { openSlot(1); return; }
+        if (clwBt || Wwc2Bt.present) { openSlot(1); return; }
         if (FactoryBt.serial() && Boolean.TRUE.equals(FactoryBt.connected)) { openSlot(1); return; }   // 2.58: su Bluetooth no es el de Android
         final android.bluetooth.BluetoothAdapter ad;
         try { ad = android.bluetooth.BluetoothAdapter.getDefaultAdapter(); } catch (Throwable e) { return; }
@@ -2807,7 +2809,7 @@ public class Main extends Activity {
         if (!odoNeeded()) return;
         // con el escáner OBD entregando la velocidad, la distancia la pone el escáner (#52): el GPS no suma, pero
         // sigue la posición para no sumar de golpe el tramo recorrido cuando el escáner se desconecte
-        if (obdDistOn()) { odoLast = l; return; }
+        if (obdDistOn() || canOdoOn()) { odoLast = l; return; }
         if (l.hasAccuracy() && l.getAccuracy() > 40) return;
         if (odoLast == null) { odoLast = l; return; }
         float d = odoLast.distanceTo(l);
@@ -2870,9 +2872,37 @@ public class Main extends Activity {
         if (m > 0 && odoNeeded()) odoAdd((float) m);
     }
 
+    // ── kilometraža kola sa CAN kutije (wwc2): bez OBD-a i bez procene preko GPS-a ──
+    // „wwc2_odo" je true tek kad se broj sa kutije složi sa onim što je korisnik upisao sa table, ili kad to sam uključi.
+
+    /** Kilometraža koju javlja CAN kutija, u km; -1 = nema je. */
+    private float canKm() { return Wwc2.odoDeci > 0 ? Wwc2.odoDeci / 10f : -1; }
+
+    private boolean canOdoOn() { return canKm() > 0 && prefs.getBoolean("wwc2_odo", false); }
+
+    private void odoFromCan() {
+        float km = canKm();
+        // već upisana kilometraža se vodi preko GPS-a i kasni za tablom (ne broji dok je StradaOS ugašen), pa razlika sme da bude veća
+        if (km > 0 && !prefs.contains("wwc2_odo") && prefs.contains("odo_base_km") && Math.abs(km - odoKm()) <= 1000)
+            prefs.edit().putBoolean("wwc2_odo", true).apply();
+        if (canOdoOn() && !odoFromCar()
+                && (Math.abs(km - prefs.getFloat("odo_base_km", -1)) >= 0.5f || prefs.getFloat("odo_gps_m", 0) != 0 || odoPending != 0)) {
+            odoPending = 0;
+            prefs.edit().putFloat("odo_base_km", km).putFloat("odo_gps_m", 0).apply();
+            updateOilBadge();
+        }
+        startOdo();   // dok broji kutija, GPS nije potreban; kad kutija zaćuti, nastavlja on
+    }
+
+    /** Upisana kilometraža sa table: ako se slaže sa CAN kutijom, dalje je vodi kutija. */
+    private void canOdoCheck(float km) {
+        if (canKm() > 0) prefs.edit().putBoolean("wwc2_odo", Math.abs(canKm() - km) <= 5).apply();
+        startOdo();
+    }
+
     /** Solo escucha el GPS en segundo plano si el recordatorio está activo. */
     private void startOdo() {
-        boolean want = odoNeeded();
+        boolean want = odoNeeded() && !canOdoOn();
         if (want == odoRunning) return;
         try {
             if (want) lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000, 10, odoListener);
@@ -2995,7 +3025,8 @@ public class Main extends Activity {
     private void oilMenu() {
         if (!oilOn()) { oilSetup(); return; }
         float left = oilNextKm() - odoKm();
-        String head = (odoFromCar() ? I18n.t("Kilometraje del auto (escáner OBD)") + ": " : I18n.t("Kilometraje estimado") + ": ≈ ")
+        String head = (odoFromCar() ? I18n.t("Kilometraje del auto (escáner OBD)") + ": " : canOdoOn() ? I18n.t("Kilometraje del carro (caja CAN)") + ": "
+                : I18n.t("Kilometraje estimado") + ": ≈ ")
             + fmtDist(odoKm()) + "\n"
             + I18n.t("Último cambio") + ": " + fmtDist(prefs.getFloat("oil_last_km", 0)) + "\n"
             + I18n.t("Próximo cambio") + ": " + fmtDist(oilNextKm())
@@ -3029,7 +3060,8 @@ public class Main extends Activity {
     private void oilSetup() {
         new TB(this, dlg())
             .setTitle("Recordatorio de cambio de aceite")
-            .setMessage("StradaOS no puede leer el kilometraje del tablero del carro. Escríbelo una vez y StradaOS le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
+            .setMessage(canKm() > 0 ? "Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo, para avisarte cuando toque el cambio."
+                : "StradaOS no puede leer el kilometraje del tablero del carro. Escríbelo una vez y StradaOS le irá sumando lo que recorras con el GPS, para avisarte cuando toque el cambio.\n\nDe vez en cuando puedes corregirlo con el valor real del tablero.")
             .setPositiveButton("Empezar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 askOilUnit(new Runnable() { public void run() {
                     askOdo(new Runnable() { public void run() {
@@ -3096,9 +3128,10 @@ public class Main extends Activity {
     }
 
     private void askOdo(final Runnable next) {
-        askNumber(I18n.t("Kilometraje actual del tablero") + " (" + unit() + ")", prefs.contains("odo_base_km") ? toUnit(odoKm()) : -1, new NumCb() { public void on(float v) {
+        askNumber(I18n.t("Kilometraje actual del tablero") + " (" + unit() + ")", prefs.contains("odo_base_km") ? toUnit(odoKm()) : canKm() > 0 ? toUnit(canKm()) : -1, new NumCb() { public void on(float v) {
             prefs.edit().putFloat("odo_base_km", fromUnit(v)).putFloat("odo_gps_m", 0).apply();
             odoPending = 0;
+            canOdoCheck(fromUnit(v));
             updateOilBadge();
             if (next != null) next.run(); else if (settingsView != null) showSettings(settingsCat);
         }});
@@ -3137,7 +3170,7 @@ public class Main extends Activity {
         if (now < oilNextKm() || now < prefs.getFloat("oil_snooze_km", 0)) return false;
         oilDlg = new TB(this, dlg())
             .setTitle("Es hora del cambio de aceite")
-            .setMessage(I18n.t((odoFromCar() ? "El kilometraje del auto es " : "El kilometraje estimado es ≈ ") + fmtDist(now) + " y ya toca el cambio de aceite (cada " + fmtDist(prefs.getFloat("oil_interval_km", 5000)) + ").")
+            .setMessage(I18n.t((odoFromCar() || canOdoOn() ? "El kilometraje del auto es " : "El kilometraje estimado es ≈ ") + fmtDist(now) + " y ya toca el cambio de aceite (cada " + fmtDist(prefs.getFloat("oil_interval_km", 5000)) + ").")
                 + "\n\n" + I18n.t("¿Ya lo hiciste?"))
             .setPositiveButton("Ya lo hice", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { oilDone(); } })
             .setNegativeButton("Aún no", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { oilSnooze(); } })
@@ -3492,8 +3525,9 @@ public class Main extends Activity {
                 if (!prefs.contains("odo_base_km")) {
                     new TB(Main.this, dlg())
                         .setTitle("Kilometraje del tablero")
-                        .setMessage("StradaOS no puede leer el kilometraje del carro. Escríbelo una vez y StradaOS le suma lo que recorras con el GPS.")
-                        .setPositiveButton("Escribirlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface dd, int ww) {
+                        .setMessage(canKm() > 0 ? "Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo."
+                            : "StradaOS no puede leer el kilometraje del carro. Escríbelo una vez y StradaOS le suma lo que recorras con el GPS.")
+                        .setPositiveButton(canKm() > 0 ? "Comprobar" : "Escribirlo", new DialogInterface.OnClickListener() { public void onClick(DialogInterface dd, int ww) {
                             askOilUnit(new Runnable() { public void run() { askOdo(askKm); } });
                         }})
                         .setNegativeButton("Cancelar", null)
@@ -5902,7 +5936,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
             right.addView(st);
@@ -6577,7 +6611,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
         }
@@ -8444,7 +8478,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
             wifiIc.setColorFilter(col); btIc.setColorFilter(col);
@@ -10482,7 +10516,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(icons, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
             if (LIGHT) { wifiIc.setColorFilter(Mirage.text(true)); btIc.setColorFilter(Mirage.text(true)); }
@@ -11269,7 +11303,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
         }
@@ -11968,7 +12002,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(right, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
         }
@@ -12901,7 +12935,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(left, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
         }
@@ -13414,7 +13448,7 @@ public class Main extends Activity {
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
             btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
-                    if (clwBt) openSlot(1);
+                    if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
                 } });
             right.addView(st);
@@ -17747,10 +17781,11 @@ public class Main extends Activity {
         if (u != null) try { getContentResolver().registerContentObserver(u, false, lightsObs); } catch (Throwable ignored) { }
     }
 
-    /** Svetla kola: naučena (bilo koji ekran) imaju prednost, pa FYT; 1 upaljena, 0 ugašena, -1 ne zna se. */
+    /** Svetla kola: naučena (bilo koji ekran) imaju prednost, pa FYT, pa CAN kutija (wwc2); 1 upaljena, 0 ugašena, -1 ne zna se. */
     private int carLights() {
         int l = Lights.state(this, prefs);
-        return l >= 0 ? l : fytLights();
+        if (l < 0) l = fytLights();
+        return l >= 0 ? l : Wwc2.lights(prefs);
     }
 
     /** „Nauči svetla kola": snimak podešavanja sa ugašenim, pa sa upaljenim svetlima; ono što se promenilo su farovi. */
@@ -17841,7 +17876,12 @@ public class Main extends Activity {
             Wwc2Sound.forget();
             bootMusic(3000);   // ne radi ništa ako muzika već svira ili ako je povezan CarPlay
         }
-        public void onData() { updateCarData(); }
+        public void onData() { updateCarData(); try { odoFromCan(); } catch (Throwable ignored) { } }
+        public void onLights() {
+            if (prefs == null || root == null || !themeUses("system")) return;
+            h.removeCallbacks(brightApply);
+            h.postDelayed(brightApply, 300);
+        }
     };
 
     /** Datos del carro de la FYT (batería y temperatura exterior): solo con la opción activada. */
@@ -17859,9 +17899,9 @@ public class Main extends Activity {
         updateCarData();
     }
 
-    /** Napon ili temperatura sa jedinice čitaju se samo dok se nešto od toga prikazuje. */
+    /** Napon se čita samo dok se prikazuje; CAN kutija uvek, jer osim temperature daje kilometražu i svetla. */
     private void pollWwc2() {
-        Wwc2.poll(prefs != null && (prefs.getBoolean("wwc2_volt", false) || prefs.getBoolean("wwc2_temp", true) && Wwc2.hasCar(this)));
+        Wwc2.poll(prefs != null && (prefs.getBoolean("wwc2_volt", false) || Wwc2.hasCar(this)));
     }
 
     /** Sirovi podaci sa CAN kutije, da se vidi šta od njih ovaj auto zaista šalje. */
@@ -19202,12 +19242,19 @@ public class Main extends Activity {
     /** Mantenimientos (2.20): el kilometraje, el aceite de siempre (sin perder lo configurado) y los demás. */
     private void catMaint(LinearLayout body) {
         LinearLayout k = section(body, "Kilometraje");
-        if (prefs.contains("odo_base_km"))
+        final float can = canKm();
+        if (canOdoOn())
+            rowIc(k, "speed", "Kilometraje actual", "Lo informa tu carro por la caja CAN", fmtDist(odoKm()), null);
+        else if (prefs.contains("odo_base_km"))
             rowIc(k, "speed", "Kilometraje actual", "Estimado con el GPS. Corrígelo con el del tablero cuando quieras", "≈ " + fmtDist(odoKm()),
                 new Runnable() { public void run() { askOdo(null); } });
         else
             rowIc(k, "speed", "Kilometraje del tablero", "Escríbelo una vez y StradaOS le suma lo que recorras con el GPS", I18n.t("Configurar"),
                 new Runnable() { public void run() { askOilUnit(new Runnable() { public void run() { askOdo(null); } }); } });
+        if (can > 0) toggle(k, "Usar el kilometraje del carro", "La caja CAN informa " + fmtDist(can) + ". Actívalo si es el mismo del tablero", canOdoOn(), new IntCb() { public void on(int i) {
+            prefs.edit().putBoolean("wwc2_odo", i == 1).apply();
+            odoFromCan(); showSettings(settingsCat);
+        }});
         LinearLayout o = section(body, "Cambio de aceite");
         toggle(o, "Recordatorio de cambio de aceite", "Avisa cuando toca el cambio", oilOn(), new IntCb() { public void on(int i) {
             if (i == 1 && !prefs.contains("odo_base_km")) { oilSetup(); return; }
@@ -19263,7 +19310,8 @@ public class Main extends Activity {
         String t = prefs.getString("theme", "dark");
         final String[] themes = {"dark", "light", "auto", "system"};
         final boolean fy = fytOn();
-        segmented(c, "Modo", fy || Lights.learned(prefs) ? "Auto: por horario. Sistema: sigue las luces del carro"
+        final boolean learned = Lights.learned(prefs), wl = !learned && !fy && Wwc2.onOff(Wwc2.lightsRaw) >= 0, seen = wl && Wwc2.lightsSeen(prefs);
+        segmented(c, "Modo", fy || learned || wl ? "Auto: por horario. Sistema: sigue las luces del carro"
                 : "Auto: por horario. Sistema: sigue el modo oscuro de la pantalla (algunas lo cambian al encender las luces)",
             new String[]{"Oscuro", "Claro", "Auto", "Sistema"},
             Math.max(0, java.util.Arrays.asList(themes).indexOf(t)), new IntCb() { public void on(int i) {
@@ -19272,9 +19320,11 @@ public class Main extends Activity {
             }});
         if ("system".equals(t)) {
             // svetla kola učenjem (Lights): za ekrane koji nisu FYT, npr. wwc2
-            final boolean lo = Lights.learned(prefs);
+            final boolean lo = learned;
             int l = carLights();
-            row(c, "Aprender las luces del carro", "StradaOS compara los ajustes de la pantalla con las luces apagadas y encendidas para seguir tus faros",
+            if (wl) row(c, "Luces del carro", seen ? "Las informa tu carro por la caja CAN" : "Enciende las luces una vez para que StradaOS las reconozca",
+                I18n.t(l == 1 ? "Encendidas" : "Apagadas"), new Runnable() { public void run() { showSettings(settingsCat); } });
+            if (!seen) row(c, "Aprender las luces del carro", "StradaOS compara los ajustes de la pantalla con las luces apagadas y encendidas para seguir tus faros",
                 lo ? I18n.t("Aprendidas ✓") : I18n.t("No aprendidas"), new Runnable() { public void run() { learnLights(); } });
             if (lo || fy) row(c, "Luces del carro", lo ? prefs.getString(Lights.P_KEY, "") : null,
                 l < 0 ? I18n.t("Sin datos") : I18n.t(l == 1 ? "Encendidas" : "Apagadas"), new Runnable() { public void run() { showSettings(settingsCat); } });
@@ -21025,7 +21075,7 @@ public class Main extends Activity {
     private final SharedPreferences.OnSharedPreferenceChangeListener backupWatch = new SharedPreferences.OnSharedPreferenceChangeListener() {
         public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
             if (key == null || Backup.skip(key) || !sp.getBoolean("backup_auto", false)) return;
-            long delay = "odo_gps_m".equals(key) ? 30 * 60000L : 8000L, due = SystemClock.uptimeMillis() + delay;
+            long delay = "odo_gps_m".equals(key) || "odo_base_km".equals(key) && canOdoOn() ? 30 * 60000L : 8000L, due = SystemClock.uptimeMillis() + delay;
             if (backupDue != 0 && backupDue <= due) return;   // ya hay una programada para antes
             backupDue = due;
             h.removeCallbacks(autoBackup);
