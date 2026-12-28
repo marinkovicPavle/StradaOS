@@ -81,6 +81,10 @@ final class Wwc2 {
     private static final int NOT_READ = -2;
     /** 1 upaljena, 0 ugašena, -1 nema podatka, NOT_READ još nije pročitano. */
     private static volatile int lights = NOT_READ;
+    /** Kutija posle paljenja neko vreme ne odgovara ili javlja početno „ugašena", pa dotle važi poslednje poznato stanje. */
+    private static final long LIGHTS_START_MS = 20000, LIGHTS_NONE_MS = 120000;
+    private static int lightsNew = NOT_READ;
+    private static long lightsNewAt;
     /** Šta je jedinica tačno odgovorila za svetla, za dijagnostiku; null = ništa. */
     static volatile String lightsRaw;
     private static final String P_VOLT = "wwc2_volt_first", P_VOLT_REAL = "wwc2_volt_real";
@@ -264,6 +268,7 @@ final class Wwc2 {
      * Svetla kola; true ako se stanje promenilo. Dok se bar jednom ne vide upaljena, ne veruje im se: jedinica na kojoj
      * taj podatak nije povezan stalno javlja „ugašena", pa bi tema bila svetla cele noći. Provera je po ideji iz LiteDash-a
      * (TopWayLights.kt, GPL-3.0, github.com/IrvingGuerra/litedash).
+     * Upaljena svetla važe odmah; ugašena pri prvom čitanju i izostanak podatka tek kad potraju, da tema noću ne bljesne.
      */
     private static boolean readLights() {
         String r = null;
@@ -272,6 +277,9 @@ final class Wwc2 {
         SharedPreferences p = app.getSharedPreferences("launcher", 0);
         int v = onOff(r), was = lights(p);
         if (v == 0 && !p.contains(P_LIGHTS)) v = -1;
+        long now = SystemClock.elapsedRealtime();
+        if (v != lightsNew) { lightsNew = v; lightsNewAt = now; }
+        if (v != was && now - lightsNewAt < (v < 0 ? LIGHTS_NONE_MS : v == 0 && lights == NOT_READ ? LIGHTS_START_MS : 0)) return false;
         lights = v;
         if (v >= 0 && p.getInt(P_LIGHTS, -1) != v) p.edit().putInt(P_LIGHTS, v).apply();
         return v != was;
