@@ -17252,9 +17252,20 @@ public class Main extends Activity {
             }).show();
     }
 
+    /**
+     * 3D auto sa upaljenim svetlima. Samo na tamnoj temi, jer su noćni kadrovi pravljeni za tamnu karticu. Ako se zna stanje
+     * svetala u kolima, auto ih prati; ako se ne zna, važi tema, a uz stalno tamnu temu doba dana.
+     */
+    private boolean carNight() {
+        if (LIGHT) return false;
+        int l = carLights();
+        if (l >= 0) return l == 1;
+        return !"dark".equals(prefs.getString("theme", "dark")) || darkHours();
+    }
+
     /** Auto 3D (CarSpin) na kartici vozila: prevlačenje ga okreće, dodir kao na kartici, držanje otvara meni fotografije. */
     private View carSpin(View.OnClickListener tap) {
-        CarSpin sp = new CarSpin(this, prefs);
+        CarSpin sp = new CarSpin(this, prefs, new CarSpin.Night() { public boolean on() { return carNight(); } });
         if (tap != null) sp.setOnClickListener(tap);
         sp.setOnLongClickListener(new View.OnLongClickListener() {
             public boolean onLongClick(View v) { photoMenu(); return true; }
@@ -21397,7 +21408,7 @@ public class Main extends Activity {
         row(l, "Códigos QR", "QR Code generator library · Project Nayuki (MIT)", null, null);
         row(l, "Íconos", "Material Symbols (Apache 2.0)", null, null);
         if (CarSpin.available(this))
-            row(l, "Auto 3D", "«2008 Mercedes-Benz C63 AMG» de 007 (sketchfab.com/tangwang920) · CC BY 4.0", null, null);
+            row(l, "Auto 3D", "«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0, modificado", null, null);
         row(l, "Auto del aviso de puertas", "«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0", null, null);
         row(l, "Certificados raíz", "Mozilla CA (certifi, MPL-2.0)", null, null);
     }

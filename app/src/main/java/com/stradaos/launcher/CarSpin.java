@@ -14,6 +14,7 @@ import android.view.ViewConfiguration;
 
 import java.io.InputStream;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,18 +23,27 @@ import java.util.Map;
  * spreda, a svaki sledeći kamera ide za isti ugao oko auta), koje se menjaju dok se prevlači prstom. Nema OpenGL-a: radi i na Mali-400 sa 1 GB RAM-a,
  * jer se u memoriji drži samo nekoliko kadrova. Ideja iz LiteDash-a (CarImage.kt, GPL-3.0).
  *
- * Model: „2008 Mercedes-Benz C63 AMG", autor 007 (sketchfab.com/tangwang920), CC BY 4.0;
- * kadrove pravi .github/scripts/car3d_render.py (Blender).
+ * Kad su svetla upaljena, isti kadrovi se uzimaju iz assets/car3d_night: auto noću, sa upaljenim farovima.
+ *
+ * Model: „Mercedes-Benz W204 2007-2014", autor Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk), CC BY 4.0, izmenjen
+ * (felne, značka na haubi, materijali); kadrove prave skripte iz .github/scripts/car3d (Blender).
  */
 final class CarSpin extends View {
-    static final String DIR = "car3d";
+    static final String DIR = "car3d", DIR_NIGHT = "car3d_night";
     static final String P_ON = "car3d", P_FRAME = "car3d_frame";
     /** Koliko širina kartice treba prevući za ceo krug. */
     private static final float WIDTHS_PER_TURN = 0.9f;
     private static final int CACHE = 8;
+    /** Na koliko se proverava da li su svetla upaljena, dok se auto vidi. */
+    private static final long NIGHT_MS = 3000;
+
+    /** Da li auto sada treba da bude noćni, sa upaljenim svetlima. */
+    interface Night { boolean on(); }
 
     private static String[] names;
+    private static boolean hasNight;
 
+    private final Night nightSrc;
     private final SharedPreferences prefs;
     private final String[] frames;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
@@ -45,9 +55,14 @@ final class CarSpin extends View {
     };
     private int frame, downFrame, sample = 1;
     private float downX;
-    private boolean dragging, longDone;
+    private boolean dragging, longDone, night;
     private final Runnable longPress = new Runnable() { public void run() {
         if (!dragging) { longDone = true; performLongClick(); }
+    }};
+    private final Runnable nightCheck = new Runnable() { public void run() {
+        boolean n = isNight();
+        if (n != night) { night = n; cache.clear(); invalidate(); }
+        if (hasNight) postDelayed(this, NIGHT_MS);
     }};
 
     /** Kadrovi u APK-u, po imenu; prazno ako ih nema. */
@@ -57,6 +72,9 @@ final class CarSpin extends View {
                 String[] l = c.getAssets().list(DIR);
                 names = l == null ? new String[0] : l;
                 Arrays.sort(names);
+                // noćni kadrovi važe samo ako ih ima za svaki ugao
+                String[] nl = c.getAssets().list(DIR_NIGHT);
+                hasNight = nl != null && nl.length > 0 && new HashSet<String>(Arrays.asList(nl)).containsAll(Arrays.asList(names));
             } catch (Throwable e) { names = new String[0]; }
         }
         return names;
@@ -67,10 +85,12 @@ final class CarSpin extends View {
     /** Uključen na kartici vozila (umesto fotografije). */
     static boolean on(Context c, SharedPreferences p) { return p.getBoolean(P_ON, false) && available(c); }
 
-    CarSpin(Context c, SharedPreferences p) {
+    CarSpin(Context c, SharedPreferences p, Night lights) {
         super(c);
         prefs = p;
+        nightSrc = lights;
         frames = frames(c);
+        night = isNight();
         int n = Math.max(1, frames.length);
         // početni kadar: tri četvrtine spreda, prednja strana levo (kadar 0 je auto spreda)
         frame = ((p.getInt(P_FRAME, n / 8) % n) + n) % n;
@@ -79,12 +99,17 @@ final class CarSpin extends View {
         setLongClickable(true);
     }
 
+    private boolean isNight() {
+        if (!hasNight || nightSrc == null) return false;
+        try { return nightSrc.on(); } catch (Throwable e) { return false; }
+    }
+
     private Bitmap bitmap(int i) {
         Bitmap b = cache.get(i);
         if (b != null) return b;
         InputStream in = null;
         try {
-            in = getContext().getAssets().open(DIR + "/" + frames[i]);
+            in = getContext().getAssets().open((night ? DIR_NIGHT : DIR) + "/" + frames[i]);
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inSampleSize = sample;
             b = BitmapFactory.decodeStream(in, null, o);
@@ -168,9 +193,16 @@ final class CarSpin extends View {
         return super.onTouchEvent(e);
     }
 
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        removeCallbacks(nightCheck);
+        nightCheck.run();
+    }
+
     @Override protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         removeCallbacks(longPress);
+        removeCallbacks(nightCheck);
         cache.clear();   // bitmape oslobađa GC; recycle() ne, jer ih možda još crta drugi prikaz
     }
 }

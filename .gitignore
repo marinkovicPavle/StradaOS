@@ -19,3 +19,6 @@ keystore.properties
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Medjurezultati rendera 3D auta
+.github/scripts/car3d/kadrovi/
