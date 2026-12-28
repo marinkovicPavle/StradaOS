@@ -2203,7 +2203,6 @@ Restaurar compras	Врати куповине
 Pago pendiente	Уплата на чекању
 {} es tuyo. Gracias por apoyar StradaOS.	Тема {} је твоја. Хвала што подржаваш StradaOS.
 Buscando tus compras en Google Play…	Тражим твоје куповине на Google Play-у…
-No encontramos temas comprados con esta cuenta de Google.	Нисмо нашли теме купљене овим Google налогом.
 Listo: tienes 1 tema comprado.	Готово: имаш 1 купљену тему.
 Listo: tienes {} temas comprados.	Готово: број купљених тема је {}.
 Este tema todavía no está a la venta en Google Play. Inténtalo más tarde.	Ова тема још није у продаји на Google Play-у. Пробај касније.
@@ -2552,3 +2551,138 @@ En lugar de la barra de fábrica cuando cambias la temperatura o la ventilación
 Climatización apagada	Клима је искључена
 Ventilación	Вентилација
 La barra de fábrica vuelve después de poner la reversa o de encender de nuevo la pantalla	Фабричка трака се враћа после вожње уназад или поновног паљења јединице
+# original 2.56–2.59
+TW: la tarjeta mostraba {} / {}	TW: на додир је картица приказивала {} / {}
+TW: botón {} a {} por {}	TW: дугме {} ка {} преко {}
+sus controles	њених контрола
+la tecla a su sesión	тастера ка њеној сесији
+la tecla del sistema	системског тастера
+TW: {}, error con el camino {}: {}	TW: {}, грешка на путу {}: {}
+TW: {} respondió (camino {})	TW: {} је одговорио (пут {})
+TW: {} no respondió en 2 s (camino {})	TW: {} није одговорио за 2 s (пут {})
+TW: {} no respondió por ningún camino	TW: {} није одговорио ни на један начин
+TW: botón {}: ninguna app de la pantalla sonando (fuente {} / {})	TW: дугме {}: ниједна апликација на јединици не свира (извор {} / {})
+TW: error {}	TW: грешка {}
+TW: botón {}: suena el Bluetooth de la TW (fuente {} / {})	TW: дугме {}: свира Bluetooth TW јединице (извор {} / {})
+TW: botón {}: camino de antes (fuente {} / {})	TW: дугме {}: ранији пут (извор {} / {})
+botones a una app de la pantalla: {} · {}	дугмад ка апликацији на јединици: {} · {}
++ Acceso	+ Пречица
++  Nuevo acceso	+  Nova пречица
++  Nuevo acceso (Radio, Ecualizador, MacroDroid…)	+  Nova пречица (Радио, Еквилајзер, MacroDroid…)
+Nuevo acceso	Nova пречица
+Acceso	Пречица
+Accesos propios	Твоје пречице
+Una pantalla suelta de una app (la radio o el ecualizador de tu pantalla) o un acceso de otra, como MacroDroid	Један екран неке апликације (радио или еквилајзер твоје јединице) или пречица коју је направила друга, на пример MacroDroid
+Ese acceso ya no existe	Та пречица више не постоји
+Una pantalla de una app	Екран из апликације
+Radio, Ecualizador, Bluetooth, Ajustes del carro… sueltos, sin pasar por el menú de fábrica	Радио, Еквилајзер, Bluetooth, подешавања кола… засебно, без проласка кроз фабрички мени
+Un acceso de otra app	Пречица из друге апликације
+Lo crea la propia app: una macro de MacroDroid, un contacto, una ruta…	Прави је сама апликација: MacroDroid макро, контакт, рута…
+¿Qué app crea el acceso?	Која апликација прави пречицу?
+Esa app solo crea accesos si StradaOS es tu pantalla de inicio (Ajustes → Sistema)	Та апликација прави пречице само ако је StradaOS твој почетни екран (Подешавања → Систем)
+La app no entregó ningún acceso	Апликација није дала ниједну пречицу
+¿Agregar este acceso?	Додати ову пречицу?
+Agregar	Додај
+No se pudo agregar el acceso	Пречица није могла да се дода
+Listo: está en el cajón de apps	Готово: налази се у фиоци апликација
+Guardado	Сачувано
+Acceso creado	Пречица је направљена
+«{}» ya está en el cajón de apps. ¿Quieres ponerlo también en la barra?	„{}" је сада у фиоци апликација. Хоћеш ли да је ставиш и у траку?
+Elegir botón	Изабери дугме
+No, gracias	Не, хвала
+¿En qué botón?	На које дугме?
+Buscando pantallas…	Тражим екране…
+No encontré apps con pantallas para abrir	Нема апликација са екранима који могу да се отворе
+Todas bloqueadas por el fabricante	Све је закључао произвођач
+1 pantalla	1 екран
+{} pantallas	{} екрана
+¿De qué app?	Из које апликације?
+Bloqueada por el fabricante	Закључао произвођач
+Pantalla bloqueada	Закључан екран
+El fabricante no deja que otras apps abran esta pantalla, así que StradaOS tampoco puede. Prueba con otra de la lista: a veces la misma función está en una pantalla abierta.	Произвођач не дозвољава другим апликацијама да отворе овај екран, па не може ни StradaOS. Пробај неки други са списка: иста функција је понекад на екрану који није закључан.
+Nombre	Назив
+Toca el ícono para cambiarlo. «Probar» la abre: vuelve con Atrás o Inicio	Додирни икону да је промениш. „Пробај" отвара екран: врати се тастером Назад или Почетак
+Íconos de StradaOS	StradaOS иконе
+Una imagen	Слика
+Dejar el de antes	Задржи претходну
+Editar acceso	Измени пречицу
+Editar nombre e ícono	Измени назив и икону
+Poner en la barra	Стави у траку
+Acceso quitado	Пречица је уклоњена
+Este acceso necesita Android 8 o más nuevo	Ова пречица тражи Android 8 или новији
+Por seguridad, StradaOS no abre este acceso	Из безбедносних разлога StradaOS не отвара ову пречицу
+El fabricante no deja abrir esta pantalla desde otra app. Prueba con otra pantalla de la misma app	Произвођач не дозвољава да се овај екран отвори из друге апликације. Пробај други екран исте апликације
+Ese acceso ya no existe: la app cambió o se desinstaló	Та пречица више не постоји: апликација је промењена или деинсталирана
+No se pudo abrir el acceso	Пречица није могла да се отвори
+Android solo deja abrir este acceso si StradaOS es tu pantalla de inicio (Ajustes → Sistema)	Android отвара ову пречицу само ако је StradaOS твој почетни екран (Подешавања → Систем)
+Ese acceso ya no existe: créalo otra vez desde su app	Та пречица више не постоји: направи је поново из њене апликације
+El cable USB no responde. Si usas un hub, prueba el escáner directo o un hub con corriente propia	USB кабл не одговара. Ако користиш хуб, повежи скенер директно или пробај хуб са сопственим напајањем
+Se cortó la conexión con el cable USB	Веза са USB каблом је прекинута
+El escáner no contesta: revisa que esté encendido y cerca	Скенер не одговара: провери да ли је укључен и у близини
+No se pudo conectar con el escáner: revisa que la pantalla esté en su red Wi-Fi	Повезивање са скенером није успело: провери да ли је јединица на његовој Wi-Fi мрежи
+Se cortó la conexión con el escáner	Веза са скенером је прекинута
+Música de fábrica NWD: {}	NWD фабричка музика: {}
+avisos de tiempo: {} · botones enviados: {} · archivo: {}	догађаји времена: {} · послата дугмад: {} · фајл: {}
+avisos que no se pudieron leer: {}	догађаји који нису могли да се прочитају: {}
+NWD: botón {} a la música de fábrica	NWD: дугме {} ка фабричкој музици
+NWD: error {}	NWD: грешка {}
+con carátula	са омотом
+sin carátula	без омота
+no se pudo leer ({})	није могло да се прочита ({})
+Recorrido	Пређено
+En marcha	Време вожње
+Promedio	Просек
+Altitud	Висина
+Tu viaje	Твоја вожња
+Tu viaje (GPS)	Твоја вожња (GPS)
+Motor (escáner OBD)	Мотор (OBD скенер)
+Poner el viaje en cero	Врати вожњу на нулу
+Datos del inicio	Подаци на почетном екрану
+Ajustes de StradaOS	StradaOS подешавања
+Ajustes de la pantalla (Android)	Подешавања јединице (Android)
+Ajustar	Подеси
+Según la hora	Према добу дана
+Tarde	Вече
+Según la hora: de día, de tarde (también al amanecer) y de noche. Si además pones Apariencia → Modo en Auto, de día pasa a claro	Према добу дана: дан, вече (и у зору) и ноћ. Ако уз то ставиш Изглед → Режим на Auto, дању прелази на светлу
+Esconder las tarjetas	Сакриј картице
+Hacia dónde se van	На коју страну одлазе
+Hacia abajo	Надоле
+Hacia arriba	Нагоре
+¿Qué abrimos aquí?	Шта да отворимо овде?
+Mostrar u ocultar	Прикажи или сакриј
+Mostrar u ocultar las dos	Прикажи или сакриј обе
+Cambiar de lado	Замени стране
+Una sobre otra	Једна изнад друге
+En esta pantalla no caben dos apps una sobre otra	На овај екран не стају две апликације једна изнад друге
+Con {} eliges desde la barra qué va en cada tarjeta	Уз {} из траке бираш шта иде у коју картицу
+Abrir otra app en una tarjeta necesita Android 9 o más nuevo. Aquí puedes poner el mapa o los videos de StradaOS	Отварање друге апликације у картици тражи Android 9 или новији. Овде можеш да ставиш StradaOS мапу или видео снимке
+Para poder moverla y esconderla, cierra la app en Recientes y ábrela otra vez desde StradaOS	Да би могла да се помера и сакрије, затвори апликацију у Недавним и отвори је поново из StradaOS-а
+Dos apps a la vez, cada una en su tarjeta: desde la barra eliges cuál va en cada lado, las muestras, las escondes, las cambias de lado o las pones una sobre otra. En una tarjeta también puedes poner el mapa de StradaOS o los videos de tu memoria. Sin tarjetas queda un tablero limpio: el velocímetro de aro iluminado con tu color, la hora en puntos, los datos de tu viaje o del motor, tus mantenimientos y la música, sobre un degradado que cambia de día, de tarde y de noche. Las apps en tarjetas necesitan Android 9 o más nuevo con ventanas libres; en las demás pantallas, las tarjetas muestran el mapa y los videos de StradaOS.	Две апликације одједном, свака у својој картици: из траке бираш која иде на коју страну, приказујеш их, скриваш, мењаш им стране или их стављаш једну изнад друге. У картицу можеш да ставиш и StradaOS мапу или видео снимке из меморије. Без картица остаје чиста табла: брзиномер са прстеном у твојој боји, сат од тачкица, подаци о вожњи или мотору, одржавање и музика, на преливу који се мења дању, увече и ноћу. Апликације у картицама траже Android 9 или новији са слободним прозорима; на осталим јединицама картице приказују StradaOS мапу и видео снимке.
+Video	Видео
+Botón de navegación en la barra	Дугме за навигацију у траци
+El primero de la barra. Sin él se navega con «Ir a…», sobre el mapa	Прво у траци. Без њега се навигација покреће преко „Иди на…" на мапи
+Bluetooth de la pantalla ({}): {}	Bluetooth јединице ({}): {}
+avisos: {} · botones enviados: {}	догађаја: {} · послата дугмад: {}
+último aviso: hace {} s	последњи догађај: пре {} s
+canción: {} — {}	песма: {} — {}
+celular: {} · {}	телефон: {} · {}
+escuchando	слуша
+otra versión de la app de fábrica	друга верзија фабричке апликације
+la app de fábrica no respondió	фабричка апликација није одговорила
+fuente del sonido FYT: {} · devuelta después de un aviso: {} · {}	FYT извор звука: {} · враћен после упозорења: {} · {}
+Microntek: botón {}	Microntek: дугме {}
+nFore: botón {}	nFore: дугме {}
+Goodocom: botón {}	Goodocom: дугме {}
+FYT: botón {}	FYT: дугме {}
+Ocultar	Сакриј
+Para volver a verlos: Ajustes → Personalización → Ajustes de Halo	Да их поново видиш: Подешавања → Персонализација → Подешавања теме Halo
+Automático: los del motor con el escáner OBD conectado; si no, los de tu viaje	Аутоматски: подаци мотора кад је OBD скенер повезан, а иначе подаци о твојој вожњи
+La app no se abrió en una ventana	Апликација се није отворила у прозору
+Se abrió a pantalla completa. Puede ser por tres razones:\n\n• Ya estaba abierta de antes. Ciérrala en Recientes y vuelve a intentarlo.\n• Faltan las ventanas libres. Se encienden en las opciones de desarrollador, y después hay que apagar y encender la pantalla.\n• Tu pantalla no las permite aunque las enciendas. Eso depende del fabricante y StradaOS no lo puede cambiar.\n\nPuedes seguir usando el mapa de StradaOS en el inicio y abrir la otra app a pantalla completa.	Отворила се преко целог екрана. Три су могућа разлога:\n\n• Већ је била отворена. Затвори је у Недавним и покушај поново.\n• Слободни прозори нису укључени. Укључују се у опцијама за програмере, а после тога јединица мора да се угаси и упали.\n• Твоја јединица их не дозвољава ни кад их укључиш. То зависи од произвођача и StradaOS не може то да промени.\n\nМожеш и даље да користиш StradaOS мапу на почетном екрану, а другу апликацију да отвараш преко целог екрана.
+Ver cómo encenderlas	Како да их укључим
+Dejar el mapa de StradaOS	Остави StradaOS мапу
+Hay conexión, pero la pantalla no pudo comprobar que es segura. Casi siempre es porque la fecha está mal. Tu pantalla dice: {}\n\nRevisa la fecha, la hora y el año en los ajustes de la pantalla y vuelve a intentarlo. También puedes pedir el archivo de licencia y pasarlo por USB.	Веза постоји, али јединица није могла да провери да је безбедна. То је скоро увек зато што датум није тачан. Твоја јединица показује: {}\n\nПровери датум, време и годину у подешавањима јединице и покушај поново. Можеш и да затражиш фајл лиценце и пренесеш га преко USB-а.
+No encontramos compras	Нема пронађених куповина
+Google Play no tiene temas comprados con la cuenta que está usando ahora. Si ya compraste uno, revisa la cuenta, sobre todo si tienes varias:\n\n1. Abre Play Store y toca tu foto, arriba a la derecha.\n2. Elige la cuenta con la que compraste. Es la del correo donde te llegó el recibo de Google.\n3. Vuelve a StradaOS y toca «Restaurar compras» otra vez.\n\nSi todavía no sale, apaga y enciende la pantalla e inténtalo de nuevo.	Google Play нема тема купљених налогом који тренутно користи. Ако имаш купљену тему, провери налог, нарочито ако их имаш више:\n\n1. Отвори Play Store и додирни своју слику горе десно.\n2. Изабери налог којим је тема купљена. То је онај на чији мејл је стигао Google рачун.\n3. Врати се у StradaOS и поново додирни „Врати куповине".\n\nАко се и даље не појави, угаси и упали јединицу и покушај поново.
+Abrir Play Store	Отвори Play Store
+Volumen de Android: {} · fijo: {} · último toque: {}	Android јачина звука: {} · фиксна: {} · последњи додир: {}

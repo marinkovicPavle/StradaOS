@@ -122,3 +122,9 @@ em.hl{font-style:normal;background:linear-gradient(95deg,var(--a),var(--a2) 60%,
 @media(max-width:560px){.enlace:not(.grande){height:140px}.enlace:not(.grande) .fon,.enlace:not(.grande) .fon .ico{width:54px!important;height:54px!important}.enlace:not(.grande) .pan1{width:176px;height:122px;border-width:6px}.ap{gap:8px;padding:12px 14px}}
 html.lento,.lento .copia[data-tema=oscuro]{--barra:rgba(18,20,26,.97)}html.lento[data-tema=claro],.lento .copia[data-tema=claro]{--barra:rgba(255,255,255,.97)}
 @media(max-width:560px){.pieg{padding:30px 0 34px}.pieg .cols{gap:22px;margin-bottom:22px}}
+/* Insignia oficial de Google Play (en español o en inglés; el resto de idiomas usa la inglesa) */
+.gp{display:inline-flex;flex:none;border-radius:9px;transition:transform .25s cubic-bezier(.2,.8,.2,1)}.gp img{display:block;height:62px;width:auto}html[data-tema=claro] .gp{box-shadow:0 14px 34px -16px rgba(0,0,0,.5)}
+html:not([lang=es]) .gp-es,html[lang=es] .gp-en{display:none!important}@media(hover:hover){.gp:hover{transform:translateY(-2px)}}
+.gp-n{margin:14px auto 0;font-size:14px;color:var(--s);text-align:center;text-wrap:balance}.gp-i{margin:18px 0 0;padding:16px 20px;border-radius:20px;background:var(--cris);border:1px solid var(--line);font-size:16px;line-height:1.5}.gp-i a{color:var(--at);text-decoration:underline;text-underline-offset:3px}
+.gp-f{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:6px 0 16px}.gp-f .gp img{height:54px}.doc .gp-f .btn{margin:0}@media(max-width:560px){.cta .gp{width:100%;justify-content:center}}
+@media(min-width:900px){.lk-t .cta{justify-content:flex-start}}
