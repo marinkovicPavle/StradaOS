@@ -241,23 +241,17 @@ public class Backup {
     }
 
     /**
-     * Copia automática: un solo archivo (siempre el mismo nombre) en la memoria de la pantalla y en cada USB conectada.
-     * Devuelve cuántas se guardaron.
+     * Automatska kopija: jedan fajl, uvek istog imena, u memoriji ekrana. Na USB ne ide: upisivalo bi se u pozadini, posle
+     * svake promene, dok sa istog USB-a možda svira muzika. Na USB može samo ručno („Guardar una copia"). Vraća da li je uspela.
      */
-    static int auto(Context c) {
-        int ok = 0;
+    static boolean auto(Context c) {
         try {
-            String json = build(c);
-            ArrayList<File> roots = new ArrayList<File>();
-            roots.add(primary());
-            roots.addAll(removable(c));
-            for (File r : roots) {
-                try { save(c, r, AUTO, json); ok++; } catch (Throwable ignored) { }
-            }
+            save(c, primary(), AUTO, build(c));
+            return true;
         } catch (Throwable e) {
             Guard.log("Copia automática: " + e);
+            return false;
         }
-        return ok;
     }
 
     // ───────────────────────── buscar y leer ─────────────────────────

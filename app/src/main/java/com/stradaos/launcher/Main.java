@@ -16963,16 +16963,12 @@ public class Main extends Activity {
         return b >= 1024 * 1024 ? String.format(I18n.num, "%.1f MB", b / 1048576f) : Math.max(1, b / 1024) + " KB";
     }
 
-    /** Elegir dónde: la memoria de la pantalla o una USB conectada. */
+    /** Kuda ide .zip: u memoriju ekrana. USB se ne nudi, jer su to desetine MB na isti USB sa kog možda svira muzika. */
     private void btExportWhere(final List<BtExport.App> apps) {
         final List<File> roots = new ArrayList<File>();
         final List<String> items = new ArrayList<String>();
         roots.add(Backup.primary());
         items.add(I18n.t("Memoria de la pantalla") + "\n" + new File(Backup.primary(), "StradaDiag").getAbsolutePath());
-        for (File u : Backup.removable(this)) {
-            roots.add(u);
-            items.add(I18n.t("Memoria USB") + "  ·  " + u.getName() + "\n" + new File(u, "StradaDiag").getAbsolutePath());
-        }
         // selector de archivos de Android (4.4+); en Android 10+ es el único camino a una carpeta a la vista sin permisos
         Intent doc = null;
         if (SDK >= 19) {
@@ -17249,6 +17245,7 @@ public class Main extends Activity {
 
     private static final int REQ_DIAG_W = 85;
     private boolean askedDiagWrite;
+    private static volatile boolean diagRunning;
 
     private void runDiag() {
         // Android 6–9: dozvola za memoriju, da StradaDiag bude u glavnoj memoriji; bez nje ide u folder aplikacije
@@ -17258,17 +17255,21 @@ public class Main extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_DIAG_W);
             return;
         }
+        if (diagRunning) return;
+        diagRunning = true;
         toast("Exportando… puede tardar un minuto");
         new Thread(new Runnable() {
             public void run() {
-                final String r = Diag.export(Main.this);
+                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);   // muzika i ekran imaju prednost
+                String e;
+                try { e = Diag.export(Main.this); } finally { diagRunning = false; }
+                final String r = e;
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        new TB(Main.this, dlg())
-                            .setTitle("Diagnóstico listo")
-                            .setMessage(r.contains("\nUSB: ")
-                                ? "Se guardó en:\n" + r + "\n\nLa carpeta StradaDiag ya está también en la memoria USB (Android/data). Adjúntala en un «issue» del repositorio de StradaOS en GitHub."
-                                : "Se guardó en:\n" + r + "\n\nCopia la carpeta StradaDiag a una memoria USB y adjúntala en un «issue» del repositorio de StradaOS en GitHub. Si conectas una memoria USB antes de exportar, se copia sola.")
+                        if (isFinishing()) return;
+                        new TB(Main.this, dlg()).raw()
+                            .setTitle(I18n.t("Diagnóstico listo"))
+                            .setMessage(I18n.t("Se guardó en:") + "\n" + r + "\n\n" + I18n.t("Queda en la memoria de la pantalla. En la USB no se escribe nada."))
                             .setPositiveButton("OK", null).show();
                     }
                 });
@@ -21059,7 +21060,7 @@ public class Main extends Activity {
         row(bk, "Guardar una copia", "Ajustes, mantenimientos, kilometraje y la foto del vehículo en un archivo, en la pantalla o en una USB. Nada se sube a internet",
             lastBk > 0 ? I18n.sdf("d MMM, HH:mm").format(new Date(lastBk)) : null, new Runnable() { public void run() { backupSave(); } });
         row(bk, "Restaurar una copia", "Recupera todo después de restablecer la pantalla, o pásalo a otra pantalla", null, new Runnable() { public void run() { backupRestore(); } });
-        toggle(bk, "Copia automática", Canal.PLAY && Store.saf() ? "Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS" : "Cada vez que cambias algo se actualiza una copia en la pantalla y en la USB que esté conectada", prefs.getBoolean("backup_auto", false), new IntCb() { public void on(int i) {
+        toggle(bk, "Copia automática", Canal.PLAY && Store.saf() ? "Cada vez que cambias algo se actualiza una copia en la carpeta Download/StradaOS" : "Cada vez que cambias algo se actualiza una copia en la memoria de la pantalla", prefs.getBoolean("backup_auto", false), new IntCb() { public void on(int i) {
             prefs.edit().putBoolean("backup_auto", i == 1).apply();
             if (i == 1) { h.removeCallbacks(autoBackup); h.postDelayed(autoBackup, 500); }
             showSettings(settingsCat);
@@ -21225,7 +21226,7 @@ public class Main extends Activity {
         LinearLayout k = section(body, "Compatibilidad");
         row(k, "Qué funciona en esta pantalla", "Cada función, desde qué Android sirve y su estado aquí", null, new Runnable() { public void run() { showCompat(); } });
         LinearLayout d = section(body, "Soporte");
-        row(d, "Exportar diagnóstico", Canal.PLAY ? "Guarda información de las apps de audio en la carpeta Download" : "Guarda información de las apps de audio en la memoria interna y en la USB si está conectada", null, new Runnable() { public void run() { runDiag(); } });
+        row(d, "Exportar diagnóstico", Canal.PLAY ? "Guarda información de las apps de audio en la carpeta Download" : "Guarda información de las apps de audio en la memoria interna", null, new Runnable() { public void run() { runDiag(); } });
     }
 
     // ───────────────────────── copia de seguridad (2.21) ─────────────────────────
@@ -21429,7 +21430,7 @@ public class Main extends Activity {
         backupDue = 0;
         if (!prefs.getBoolean("backup_auto", false)) return;
         new Thread(new Runnable() { public void run() {
-            if (Backup.auto(Main.this) > 0) prefs.edit().putLong("backup_last", System.currentTimeMillis()).apply();
+            if (Backup.auto(Main.this)) prefs.edit().putLong("backup_last", System.currentTimeMillis()).apply();
         }}).start();
     }};
     private final SharedPreferences.OnSharedPreferenceChangeListener backupWatch = new SharedPreferences.OnSharedPreferenceChangeListener() {
