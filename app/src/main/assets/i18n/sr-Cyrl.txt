@@ -2723,3 +2723,45 @@ Cambiar izquierda y derecha	Замени леви и десни жмигавац
 Solo si al poner la izquierda se enciende la derecha	Само ако се на леви жмигавац упали десни
 Batería y señal del celular	Батерија и сигнал телефона
 Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan). Se leen del registro del sistema, con root	Поред Bluetooth иконе, док је телефон на Bluetooth-у јединице (уз CarPlay не стижу). Чита се из системског лога, уз root
+Accesos rápidos	Брзи прекидачи
+Esconder el auto	Склони ауто
+Mostrar el auto	Прикажи ауто
+Todas las apps	Све апликације
+Modo nocturno	Ноћни режим
+Ecualizador	Еквилајзер
+Auto en el inicio	Приказ аута
+Liberar memoria	Ослободи меморију
+Pantalla de fábrica	Фабрички екран
+Ajustes de Android	Android подешавања
+Encendido	Укључено
+Toca para volver	Додирни за повратак
+Escondido	Склоњен
+Toca para liberar	Додирни
+libre: %s	слободно %s
+Esta pantalla no tiene ecualizador	Јединица нема еквилајзер
+Liberados %s MB	Ослобођено %s MB
+La memoria ya estaba libre	Нема шта да се ослободи
+Brillo	Осветљење
+Con el mapa en toda la pantalla, la velocidad es digital	Уз мапу преко целог екрана брзина је увек дигитална
+El mapa ocupa toda la pantalla	Мапа заузима цео екран
+Mapa en toda la pantalla	Мапа преко целог екрана
+Las tarjetas van sobre el mapa y las apps se abren con el botón Apps. Apagado, vuelve la barra de botones	Картице стоје преко мапе, а апликације се отварају дугметом „Апликације“. Кад се искључи, враћа се трака са дугмадима
+Esconder el auto al manejar	Склони ауто у вожњи
+Se guarda al pasar de 10 km/h y vuelve tras 30 segundos detenido. La pestaña del costado lo abre y lo esconde cuando quieras	Склони се изнад 10 km/h, а врати после 30 секунди стајања. Ручица са стране га отвара и склања кад год хоћеш
+La tarjeta del vehículo está oculta	Картица возила је сакривена
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba. Elige cuáles y en qué orden	Отварају се додиром на Wi-Fi и Bluetooth иконе горе. Изабери који и којим редом
+Apagada, tampoco sale su pestaña en el costado	Кад се искључи, нема ни ручице са стране
+Abajo, junto a los kilómetros de hoy. Apágalo si tu pantalla no tiene GPS	Доле, поред данашњих километара. Искључи ако јединица нема GPS
+Arriba, junto al clima. Al tocarlos se abren los accesos rápidos	Горе, поред времена. Додир отвара брзе прекидаче
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba	Отварају се додиром на Wi-Fi и Bluetooth иконе горе
+En el panel	У прозору
+Toca para agregar	Додирни да додаш
+Vacío	Празно
+Mostrar	Прикажи
+Mantén presionado un botón y arrástralo para cambiar el orden. En el panel, mantén presionado Wi-Fi o Bluetooth para abrir todos sus ajustes.	Задржи плочицу и превуци је да промениш редослед. У прозору задржи Wi-Fi или Bluetooth да отвориш сва њихова подешавања.
+El panel está lleno: quita uno primero	Прозор је пун: прво уклони неку плочицу
+Cualquier app…	Било која апликација…
+¿Qué app quieres agregar?	Коју апликацију додајеш?
+En la tarjeta al lado de Apps. Con ninguno, Apps ocupa todo el ancho	На картици поред дугмета „Апликације“. Без њих то дугме заузима целу ширину
+Botón Apps	Дугме „Апликације“
+Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	Враћа се ако искључиш „Мапа преко целог екрана“ у делу Почетни екран

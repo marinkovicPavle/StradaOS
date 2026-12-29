@@ -309,10 +309,14 @@ final class Km {
             for (Paint p : new Paint[]{num, day}) { p.setTextAlign(Paint.Align.CENTER); p.setTextSize(14 * s); }
         }
 
+        /** Deblji stubići, za pregled na mapi preko celog ekrana. */
+        Bars wide() { wide = true; for (Paint p : new Paint[]{num, day}) p.setTextSize(16 * s); return this; }
+        private boolean wide;
+
         @Override protected void onDraw(Canvas c) {
             float max = 1;
             for (float v : val) max = Math.max(max, v);
-            float step = getWidth() / 7f, bw = Math.min(34 * s, step * 0.52f), bottom = getHeight() - 26 * s, room = bottom - 24 * s;
+            float step = getWidth() / 7f, bw = Math.min((wide ? 45 : 34) * s, step * (wide ? 0.77f : 0.52f)), bottom = getHeight() - 26 * s, room = bottom - 24 * s;
             for (int i = 0; i < 7; i++) {
                 boolean today = i == 6;
                 Typeface t = Typeface.create(today ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL);

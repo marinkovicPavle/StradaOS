@@ -589,7 +589,7 @@ public class LiveMapView extends View {
         String n = RoadName.current();
         if (n == null) return;
         float l = leftInset + padL + 8 * s, r = w - rightInset - padR - 8 * s;
-        float bottom = roadBottom(h), top = 6 * s;
+        float bottom = roadBottom(h), top = padT + 6 * s;
         if (focusOn) { l = Math.max(l, fL + 6 * s); r = Math.min(r, fR - 6 * s); top = fT + 6 * s; }
         float padX = 12 * s, ph = ROAD_PH;
         float py = y + ROAD_BELOW;
@@ -652,7 +652,7 @@ public class LiveMapView extends View {
         CrossNames.Label[] ls = CrossNames.labels();
         if (ls.length == 0) return;
         float l = Math.max(vL, leftInset + padL) + 6 * s, r = Math.min(vR, w - rightInset - padR) - 6 * s;
-        float top = vT + (tilted ? (vB - vT) * 0.16f : 6 * s);
+        float top = Math.max(vT + (tilted ? (vB - vT) * 0.16f : 6 * s), padT);
         // 2.50 r3: el panel de abajo tal como está ahora (coverB); ctlBottom es el lugar de los botones de «Explorar»
         float bottom = Math.min(vB, h - coverB) - 6 * s;
         if (fadeEdge == 2 && fadeLen > 0) bottom = Math.min(bottom, h - fadeLen * 0.55f);
@@ -768,7 +768,10 @@ public class LiveMapView extends View {
 
     // Cristal: el mapa llena la pantalla y el panel de vidrio flota encima. A diferencia de los de arriba, estos márgenes
     // no tapan nada: solo corren el centro del carro (y los nombres de las calles) hacia lo que queda libre.
-    private float padL, padR, padB;
+    private float padL, padR, padB, padT;
+
+    /** Mapa preko celog ekrana: visina gornje trake (px). Vozilo se centrira ispod nje, a natpisi se ne kriju iza trake i kartica. */
+    void setTopPad(float t) { padT = Math.max(0, t); invalidate(); }
 
     void setPads(float l, float r, float b) {
         l = Math.max(0, l); r = Math.max(0, r); b = Math.max(0, b);
@@ -792,6 +795,13 @@ public class LiveMapView extends View {
         snapping = true;
         try { onDraw(c); } finally { snapping = false; }
     }
+
+    /** Isto, ali bez natpisa i strelice: za sliku koja se zamuti toliko da se ne bi videli. */
+    void snapshotPlain(Canvas c) {
+        plain = true;
+        try { snapshot(c); } finally { plain = false; }
+    }
+    private boolean plain;
 
     private File tileFile(int pv, int layer, int z, int x, int y) {
         return new File(dir, pv + "_" + layer + "_" + z + "_" + x + "_" + y + (Main.MAP_LIGHT && pv == 5 ? "L" : "") + ".png");
@@ -1102,7 +1112,7 @@ public class LiveMapView extends View {
         float t = cy0;
         if (low) {
             float cover = Math.max(coverB, fadeEdge == 2 ? fadeLen * 0.5f : 0);   // Cobalto vertical: se difumina abajo
-            float top = 84 * s, bottom = h - cover;   // arriba, el letrero de la guía
+            float top = padT > 0 ? padT + (Nav.active != null ? 84 * s : 0) : 84 * s, bottom = h - cover;   // arriba, el letrero de la guía
             float floor = h - 40 * s;
             // 2.50 r3: en Sport Cockpit lo que se ve es el hueco (el círculo de Cabina o la píldora de Mapa), no toda la
             // vista: antes, en Cabina, el carro bajaba hasta el borde del círculo y quedaba detrás de la atribución
@@ -1264,6 +1274,11 @@ public class LiveMapView extends View {
         ctlTop = top; ctlBottom = bottom; this.navSide = navSide; navTopY = navTop; this.navReserve = navReserve;
         invalidate();
     }
+
+    /** Mapa preko celog ekrana: dugmad stoje uz karticu, na toliko px od ivice ekrana (levo ili desno). */
+    void setControlsEdge(float px, boolean left) { ctlEdge = px; ctlLeft = left; invalidate(); }
+    private float ctlEdge;
+    private boolean ctlLeft;
 
     /** Entra a «Explorar» desde donde está el carro (sin ubicación todavía no hay nada que explorar). */
     void explore() {
@@ -1484,6 +1499,7 @@ public class LiveMapView extends View {
         boolean left = fadeEdge == 1 && fadeLen > 0;
         int side = left ? -1 : 1;
         float edge = left ? 12 * s : w - 12 * s;          // borde exterior de la columna
+        if (ctlEdge > 0) { left = ctlLeft; side = left ? -1 : 1; edge = left ? ctlEdge : w - ctlEdge; }
         float top = ctlTop + 8 * s, bottom = h - ctlBottom - 8 * s;
         if (fadeEdge == 2 && fadeLen > 0) bottom = Math.min(bottom, h - fadeLen * 0.6f);
         boolean navHere = navSide == side && navTopY >= 0;
@@ -1594,7 +1610,7 @@ public class LiveMapView extends View {
             boolean rot = !ex && headingUp && !Float.isNaN(dBr);   // explorando: norte arriba
             float mapBr = rot ? dBr + backBr * bk : 0;             // al volver al carro, el giro también se desliza
             float hb = h - padB;   // Cristal en vertical: el panel tapa la parte de abajo
-            float cx = midX(w), cy = ex ? h / 2f : Nav.active != null ? (rot ? hb * 0.54f : hb * 0.50f) : hb * (padB > 0 ? 0.56f : 0.42f);
+            float cx = midX(w), cy = ex ? h / 2f : Nav.active != null ? (rot ? hb * 0.54f : hb * 0.50f) : padT > 0 ? padT + (hb - padT) * 0.5f : hb * (padB > 0 ? 0.56f : 0.42f);
             if (focusOn && !ex) {
                 float fh = fB - fT;
                 cx = (fL + fR) / 2f;
@@ -1741,7 +1757,7 @@ public class LiveMapView extends View {
             if (rot) c.restore();
             if (tilted) c.restore();
             // PR #107 (a prueba): nombres del .map en la pantalla, siempre al derecho
-            if (anyFile && screenLabels) {
+            if (anyFile && screenLabels && !plain) {
                 long lt0 = SystemClock.uptimeMillis();
                 drawScreenLabels(c, bd, fx, fy, cx, cy, ts, n, lv, tx0, tx1, ty0, ty1, rot, mapBr, tilted, tv,
                     Math.max(vL, vl), Math.max(vT, vt), Math.min(vR, vr), Math.min(vB, vb), w, h);
@@ -1750,7 +1766,8 @@ public class LiveMapView extends View {
             }
             // arriba, lo lejano se desvanece hacia el fondo del mapa
             if (tilted && !bd) drawHorizon(c, vL, vT, vR, vB - vT, tv / TILT);
-            if (!ex) {
+            if (plain) { }
+            else if (!ex) {
                 if (bk == 0) drawMarker(c, cx, cy, rot);
                 if (bk == 0 && roadLabel) drawRoadName(c, cx, cy, w, h); else roadR.setEmpty();
                 if (bk == 0 && crossLabels) drawCrossNames(c, fx, fy, cx, cy, ts, n, mapBr, rot, tilted, vL, vT, vR, vB, w, h, now);
@@ -2068,7 +2085,7 @@ public class LiveMapView extends View {
         lblMatrix(rot, mapBr, tilted, cx, cy);
         float padX = 12 * s, padY = 14 * s;
         float minX = vL + padX;
-        float minY = Math.max(vT + padY, tilted ? vT + (vB - vT) * 0.16f : vT + padY);
+        float minY = Math.max(padT, Math.max(vT + padY, tilted ? vT + (vB - vT) * 0.16f : vT + padY));
         float maxX = (bd && fadeEdge == 1 && fadeLen > 0) ? Math.min(vR - padX, Math.max(minX + 40 * s, w - fadeLen * 0.52f)) : (vR - padX);
         float maxY = (bd && fadeEdge == 2 && fadeLen > 0) ? Math.min(vB - padY, Math.max(minY + 40 * s, h - fadeLen * 0.52f)) : (vB - padY);
         if (maxX <= minX || maxY <= minY) return;
@@ -2085,6 +2102,8 @@ public class LiveMapView extends View {
         lblVisNow.clear();
         // lo que ya ocupa la pantalla: la flecha del carro
         if (!exploring) lblUsed.add(obtainUsedRect(cx - 24 * s, cy - 28 * s, cx + 24 * s, cy + 24 * s));
+        if (padT > 0) addFloating(lblUsed);   // mapa preko celog ekrana: natpis ne viri ispod kartice
+        int most = 26 + lblUsed.size();
 
         for (int tx = tx0; tx <= tx1; tx++) {
             for (int ty = ty0; ty <= ty1; ty++) {
@@ -2221,7 +2240,7 @@ public class LiveMapView extends View {
         float poiTs = 9.5f * s * pal.tk;
         lblTxt.setTextSize(poiTs);
         lblHalo.setTextSize(poiTs);
-        for (int i = 0; i < lblPlaces.size() && lblUsed.size() < 26; i++) {
+        for (int i = 0; i < lblPlaces.size() && lblUsed.size() < most; i++) {
             PlaceDrawRef ref = lblPlaces.get(i);
             OfflineMap.PlaceLabel pl = ref.pl;
             if (!pl.isPoi) continue;

@@ -2744,3 +2744,45 @@ Cambiar izquierda y derecha	Swap left and right
 Solo si al poner la izquierda se enciende la derecha	Only if the right one lights up when you signal left
 Batería y señal del celular	Phone battery and signal
 Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan). Se leen del registro del sistema, con root	Next to the Bluetooth icon, while the phone is on the screen's Bluetooth (not available with CarPlay). Read from the system log, using root
+Accesos rápidos	Quick settings
+Esconder el auto	Hide the car
+Mostrar el auto	Show the car
+Todas las apps	All apps
+Modo nocturno	Night mode
+Ecualizador	Equalizer
+Auto en el inicio	Show car
+Liberar memoria	Free up memory
+Pantalla de fábrica	Factory screen
+Ajustes de Android	Android settings
+Encendido	On
+Toca para volver	Tap to wake
+Escondido	Hidden
+Toca para liberar	Tap to free
+libre: %s	%s free
+Esta pantalla no tiene ecualizador	This unit has no equalizer
+Liberados %s MB	Freed %s MB
+La memoria ya estaba libre	There was nothing left to free
+Brillo	Brightness
+Con el mapa en toda la pantalla, la velocidad es digital	With the full-screen map, the speed is always digital
+El mapa ocupa toda la pantalla	The map takes up the whole screen
+Mapa en toda la pantalla	Full-screen map
+Las tarjetas van sobre el mapa y las apps se abren con el botón Apps. Apagado, vuelve la barra de botones	The cards sit on top of the map and the apps open with the Apps button. Turn it off to get the button bar back
+Esconder el auto al manejar	Hide the car while driving
+Se guarda al pasar de 10 km/h y vuelve tras 30 segundos detenido. La pestaña del costado lo abre y lo esconde cuando quieras	It slides away above 10 km/h and comes back after 30 seconds of standing still. The tab on the side opens and hides it whenever you want
+La tarjeta del vehículo está oculta	The vehicle card is hidden
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba. Elige cuáles y en qué orden	What opens when you tap the Wi-Fi and Bluetooth icons at the top. Choose which tiles and in what order
+Apagada, tampoco sale su pestaña en el costado	When it's off, its tab on the side is hidden too
+Abajo, junto a los kilómetros de hoy. Apágalo si tu pantalla no tiene GPS	At the bottom, next to today's distance. Turn it off if your unit has no GPS
+Arriba, junto al clima. Al tocarlos se abren los accesos rápidos	At the top, next to the weather. Tapping them opens the quick settings
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba	Opens when you tap the Wi-Fi and Bluetooth icons at the top
+En el panel	In the panel
+Toca para agregar	Tap to add
+Vacío	Empty
+Mostrar	Show
+Mantén presionado un botón y arrástralo para cambiar el orden. En el panel, mantén presionado Wi-Fi o Bluetooth para abrir todos sus ajustes.	Hold a tile and drag it to change the order. In the panel, hold Wi-Fi or Bluetooth to open its full settings.
+El panel está lleno: quita uno primero	The panel is full: remove one first
+Cualquier app…	Any app…
+¿Qué app quieres agregar?	Which app do you want to add?
+En la tarjeta al lado de Apps. Con ninguno, Apps ocupa todo el ancho	On the card next to Apps. With none, Apps takes the full width
+Botón Apps	Apps button
+Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	It comes back if you turn off “Full-screen map” in Home screen
