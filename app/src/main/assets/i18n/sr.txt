@@ -2722,5 +2722,3 @@ Direccionales en el auto	Žmigavci na autu
 Mientras una direccional está encendida: la flecha y las luces del auto 3D	Dok žmigavac radi: strelica i svetla na 3D autu
 Cambiar izquierda y derecha	Zameni levi i desni žmigavac
 Solo si al poner la izquierda se enciende la derecha	Samo ako se na levi žmigavac upali desni
-Batería y señal del celular	Baterija i signal telefona
-Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan)	Pored Bluetooth ikone, dok je telefon na Bluetooth-u jedinice (uz CarPlay ne stižu)

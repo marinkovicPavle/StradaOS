@@ -135,8 +135,6 @@ public class Main extends Activity {
     private Gauge carGauge, mapGauge;
     private View mapGaugeBox;   // velocímetro del mapa en una esquina de abajo: baja junto con el panel
     private ImageView wifiIc, btIc;
-    private View phonePill;
-    private PhoneLevel.Bars phoneBars;
     /** Reproductor vertical (tarjeta alta, p. ej. con la barra lateral): carátula y botones más grandes. */
     private boolean tallPlayer;
     /** Escala de 1024x600 para Ajustes, el cajón y sus ventanas: con la barra lateral el inicio se agranda, pero
@@ -2198,7 +2196,7 @@ public class Main extends Activity {
             root.addView(dockBg, 0, dlp);
         }
 
-        kmBox = null; kmTiles = null; kmTv = null; kmPanel = null; turnL = turnR = null; turnCar = null; phonePill = null; phoneBars = null;
+        kmBox = null; kmTiles = null; kmTv = null; kmPanel = null; turnL = turnR = null; turnCar = null;
         carbMaintBox = null; carbRpm = null;
         obdBar = null; obdBtnIc = null; obdHide.clear(); obdShortDate = false; obdParent = null; obdLeftViews = null; obdRightView = null;
         builtObdOn = obdOn();
@@ -2454,7 +2452,7 @@ public class Main extends Activity {
             addObdBtn(st);
             wifiIc = statusIcon(st, "wifi", new Runnable() { public void run() { toggleWifi(); } },
                 new Runnable() { public void run() { openSettingsPage(Settings.ACTION_WIFI_SETTINGS, new Runnable() { public void run() { openSystemSettings(); } }); } });
-            btIc = statusIcon(buildPhonePill(st), "bluetooth", new Runnable() { public void run() { toggleBt(); } },
+            btIc = statusIcon(st, "bluetooth", new Runnable() { public void run() { toggleBt(); } },
                 new Runnable() { public void run() {
                     if (clwBt || Wwc2Bt.present) openSlot(1);
                     else openSettingsPage(Settings.ACTION_BLUETOOTH_SETTINGS, new Runnable() { public void run() { openSlot(1); } });
@@ -2507,38 +2505,6 @@ public class Main extends Activity {
         } catch (Throwable ignored) { }
     }
 
-    /** Bluetooth ikona, a uz nju signal i baterija telefona kad ih jedinica javi (wwc2); do tada izgleda kao i pre. */
-    private LinearLayout buildPhonePill(LinearLayout parent) {
-        final LinearLayout pill = new LinearLayout(this);
-        pill.setGravity(Gravity.CENTER_VERTICAL);
-        parent.addView(pill);
-        if (!Wwc2Bt.present) return pill;
-        phonePill = pill;
-        phoneBars = new PhoneLevel.Bars(this, s, TEXT, (TEXT & 0x00FFFFFF) | 0x47000000, LIGHT);
-        phoneBars.setVisibility(View.GONE);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (PhoneLevel.Bars.W * s), (int) (PhoneLevel.Bars.H * s));
-        lp.rightMargin = (int) (10 * s);
-        pill.addView(phoneBars, lp);
-        // dodir na stubiće radi isto što i dodir na ikonu
-        phoneBars.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { ((View) btIc.getParent()).performClick(); } });
-        phoneBars.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return ((View) btIc.getParent()).performLongClick(); } });
-        return pill;
-    }
-
-    private void updatePhoneLevel(boolean connected) {
-        if (phoneBars == null) return;
-        int sig = PhoneLevel.signal, bat = PhoneLevel.battery;
-        // 0 i 0 zajedno javlja i telefon koji ta dva podatka ne šalje
-        boolean on = connected && (sig > 0 || bat > 0) && prefs.getBoolean(PhoneLevel.P_ON, true);
-        if (on) phoneBars.set(sig, bat);
-        if (on == (phoneBars.getVisibility() == View.VISIBLE)) return;
-        phoneBars.setVisibility(on ? View.VISIBLE : View.GONE);
-        phonePill.setBackground(on ? round(CIRCLE, 16) : null);
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) phonePill.getLayoutParams();
-        lp.leftMargin = on ? (int) (4 * s) : 0;
-        phonePill.setLayoutParams(lp);
-    }
-
     private ImageView statusIcon(LinearLayout parent, String name, final Runnable tap, final Runnable hold) {
         FrameLayout f = new FrameLayout(this);
         ImageView iv = icon(name, 20);
@@ -2546,7 +2512,7 @@ public class Main extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams((int) (20 * s), (int) (20 * s));
         lp.gravity = Gravity.CENTER;
         f.addView(iv, lp);
-        parent.addView(f, parent == phonePill ? 0 : -1, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
+        parent.addView(f, new LinearLayout.LayoutParams((int) (36 * s), (int) (32 * s)));
         f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { tap.run(); } });
         f.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { hold.run(); return true; } });
         return iv;
@@ -2569,11 +2535,7 @@ public class Main extends Activity {
         h.removeCallbacks(crPillFit);
         if (crPill != null) h.post(crPillFit);
         if (wifiIc != null) setStatusIcon(wifiIc, wifiState(), "wifi", "wifi_off", "wifi");
-        if (btIc != null) {
-            int b = btState();
-            setStatusIcon(btIc, b, "bluetooth", "bluetooth_disabled", "bluetooth_connected");
-            updatePhoneLevel(b == 2);
-        }
+        if (btIc != null) setStatusIcon(btIc, btState(), "bluetooth", "bluetooth_disabled", "bluetooth_connected");
         updateConnCard();
         updateKm();
     }
@@ -19562,12 +19524,6 @@ public class Main extends Activity {
                             prefs.edit().putBoolean(Turn.P_SWAP, i == 1).apply(); showSettings(settingsCat);
                         }});
             }
-            if (Wwc2Bt.present) toggle(eq, "Batería y señal del celular", "Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan)",
-                prefs.getBoolean(PhoneLevel.P_ON, true), new IntCb() { public void on(int i) {
-                    prefs.edit().putBoolean(PhoneLevel.P_ON, i == 1).apply();
-                    if (i == 1) PhoneLevel.start(Main.this, Wwc2Bt.handler()); else PhoneLevel.stop();
-                    updateStatusIcons(); showSettings(settingsCat);
-                }});
             if (Doors.supported(this)) {
                 final boolean dOn = prefs.getBoolean(Doors.P_ON, false);
                 toggle(eq, "Aviso pequeño de puertas", dOn && !Doors.allowed(this) ? (SDK >= 26 ? "Falta el permiso «Mostrar sobre otras apps»: toca para darlo" : "Falta activar la Accesibilidad de StradaOS: toca para abrirla")

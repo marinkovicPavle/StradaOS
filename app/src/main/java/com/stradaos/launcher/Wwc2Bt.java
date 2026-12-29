@@ -100,15 +100,11 @@ final class Wwc2Bt {
         } catch (Throwable e) { state = "prijemnik: " + e; }
         Wwc2Sound.start(app, bg);
         bind();
-        PhoneLevel.start(app, bg);
     }
-
-    static Handler handler() { return bg; }
 
     static synchronized void stop() {
         listener = null;
         Wwc2Sound.stop();
-        PhoneLevel.stop();
         if (registered) try { app.unregisterReceiver(receiver); } catch (Throwable ignored) { }
         registered = false;
         if (bound) try { app.unbindService(conn); } catch (Throwable ignored) { }
@@ -183,7 +179,6 @@ final class Wwc2Bt {
         artist = clean(a);
         if (st > 0) status = st;
         if (h >= 0) hfp = h;
-        if (h == 0) PhoneLevel.linked(false);
         takePhone(raw);
         tell();
     }
@@ -273,8 +268,7 @@ final class Wwc2Bt {
         else if (id == HFP) {
             boolean was = hfp >= 2;
             hfp = x.getInt(K_HFP, hfp);
-            if (!was && hfp >= 2) { askPhone(); PhoneLevel.linked(true); }   // ime ne stiže uvek kao događaj (isti telefon kao prošli put), pa se pita
-            if (hfp == 0) PhoneLevel.linked(false);
+            if (!was && hfp >= 2) askPhone();   // ime ne stiže uvek kao događaj (isti telefon kao prošli put), pa se pita
             if (hfp == 0) { title = artist = album = null; status = -1; }   // telefon je otišao: pesma ne sme da sačeka sledeći
         }
         else return;
