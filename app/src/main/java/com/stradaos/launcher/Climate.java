@@ -1,8 +1,6 @@
 package com.stradaos.launcher;
 
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.database.ContentObserver;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -26,11 +24,11 @@ import android.view.WindowManager;
  *
  * Fabričku traku crta servis {@code com.wwc2.canbusapk.AirconditionerService}. Pokrene se kad vozač nešto promeni na
  * klimi, stoji 5 s od poslednje promene i za to vreme hvata svaki dodir po celom ekranu. Dok je opcija uključena,
- * StradaOS prati iste podatke ({@code air_info}), pokaže svoju traku i tek onda zaustavi taj servis. Dodir pored trake
- * ide aplikaciji ispod. Traka samo prikazuje: klimi i CAN kutiji se ništa ne šalje.
+ * StradaOS prati iste podatke ({@code air_info}), pokazuje svoju traku i ne da fabričkoj da se otvori ({@link Takeover}).
+ * Dodir pored trake ide aplikaciji ispod. Traka samo prikazuje: klimi i CAN kutiji se ništa ne šalje.
  *
- * Fabrički sistem posle prvog zaustavljanja misli da je njegova traka i dalje otvorena i ne pokreće je ponovo do
- * sledećeg rikverca ili paljenja. Zato se i posle isključivanja opcije vraća tek tada.
+ * Ako se fabrička ipak otvori i bude zaustavljena, fabrički sistem misli da je i dalje otvorena i ne pokreće je ponovo
+ * do sledećeg rikverca ili paljenja. Tada se i posle isključivanja opcije vraća tek posle toga.
  *
  * Preko kamere za rikverc se ne crta ({@code camera_status}), kao ni fabrička traka.
  */
@@ -38,19 +36,22 @@ final class Climate {
     private Climate() { }
 
     static final String P_ON = "climate_bar";
-    private static final ComponentName POPUP = new ComponentName("com.wwc2.canbusapk", "com.wwc2.canbusapk.AirconditionerService");
-    private static final int[] CLOSE_AT = {0, 100, 250, 500, 1000, 2000, 3500};
+    /** Upisano kad jačina ventilacije prvi put stigne. */
+    private static final String P_FAN = "climate_fan";
+    private static final Takeover factory = new Takeover(com.wwc2.canbusapk.AirconditionerService.class);
     private static final long SHOW_MS = 5000, GAP_MS = 80, SETTLE_MS = 2000;
 
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static volatile ContentObserver watch;
+    private static volatile int shown;
+
+    // samo pozadinska nit
     private static boolean pending;
+    private static long readAt;
     /** Poslednje pročitano stanje; null = još nije, pa se prvo samo zapamti. */
     private static State seen;
-    /** Do kada se promene samo pamte: posle paljenja vrednosti stižu jedna po jedna, a to nije okrenuo vozač. */
-    private static long quiet;
-    private static volatile int shown, closed;
-    private static volatile long closedMs = -1;
+    /** Do kada se ističe samo temperatura: posle paljenja vrednosti mogu da stignu i jedna po jedna, a to nije okrenuo vozač. */
+    private static long settle;
 
     // samo glavna nit
     private static View view;
@@ -72,63 +73,76 @@ final class Climate {
                 app.getContentResolver().registerContentObserver(Uri.withAppendedPath(Wwc2.CAN, "air_info"), true, watch);
                 app.getContentResolver().registerContentObserver(Wwc2.uri(Wwc2.CAMERA), true, watch);
             } catch (Throwable e) { Guard.log("Klima: " + e); }
-            b.post(new Runnable() { public void run() { seen = null; soon(app, b); } });
+            b.post(new Runnable() { public void run() {
+                I18n.ensure(app, app.getSharedPreferences("launcher", 0));
+                seen = state(app);   // zatečeno stanje; može da bude i prazno, jer kutija šalje klimu tek na prvu promenu
+            }});
         } else {
             try { app.getContentResolver().unregisterContentObserver(watch); } catch (Throwable ignored) { }
             watch = null;
             ui.post(hide);
         }
+        factory.enable(app, run);
     }
 
-    /** Pozadinska nit: jedan okret dugmeta stigne kao više promena, čita se jednom. */
+    /** Pozadinska nit: prva promena se čita odmah, a ostale iz istog okreta dugmeta jednim čitanjem posle. */
     private static void soon(final Context app, final Handler b) {
         if (pending) return;
+        final long at = SystemClock.elapsedRealtime(), wait = readAt == 0 ? 0 : GAP_MS - (at - readAt);
+        if (wait <= 0) { readAt = at; if (watch != null) read(app, b, at); return; }
         pending = true;
         b.postDelayed(new Runnable() { public void run() {
             pending = false;
-            if (watch != null) read(app, b);
-        }}, GAP_MS);
+            readAt = SystemClock.elapsedRealtime();
+            if (watch != null) read(app, b, at);
+        }}, wait);
     }
 
-    private static void read(final Context app, final Handler b) {
-        final State now;
+    private static State state(Context app) {
         try {
             Bundle x = app.getContentResolver().call(Wwc2.CAN, "air_info", null, null);
-            if (x == null) return;
-            now = new State(x);
-        } catch (Throwable e) { return; }
-        final State old = seen;
+            if (x != null) return new State(x);
+        } catch (Throwable ignored) { }
+        return new State(new Bundle());
+    }
+
+    private static void read(final Context app, final Handler b, final long at) {
+        final State now = state(app), old = seen != null ? seen : new State(new Bundle());
+        if (!now.known() && old.known()) return;   // čitanje nije uspelo
         seen = now;
         if ("true".equals(Wwc2.read(app, Wwc2.CAMERA))) { ui.post(hide); return; }
-        final long at = SystemClock.elapsedRealtime();
-        if (old != null && !old.known() && now.known()) quiet = at + SETTLE_MS;
-        final int what = old == null || !old.known() || at < quiet ? 0 : now.changed(old);
-        if (what == 0) return;
-        ui.post(new Runnable() { public void run() {
-            if (show(app, now, old, what)) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
-        }});
+        int k = now.changed(old);
+        if (k == 0) return;
+        // Prva poruka posle paljenja: traka izlazi kao i svaki put, ali bez isticanja, jer se ne zna šta je vozač okrenuo.
+        if (!old.known()) { settle = at + SETTLE_MS; k = State.REST; }
+        else if (at < settle && (k &= (old.left == old.left ? State.LEFT : 0) | (old.right == old.right ? State.RIGHT : 0)) == 0) k = State.REST;
+        final int what = k;
+        factory.sweep(app, b, at);
+        final boolean fan = fan(app, now);
+        ui.post(new Runnable() { public void run() { if (watch != null) factory.shown(app, show(app, now, old, what, fan)); } });
     }
 
-    private static void closePopup(Context app, long at) {
-        if (watch == null) return;
-        try {
-            if (!app.stopService(new Intent().setComponent(POPUP))) return;
-            closed++;
-            closedMs = SystemClock.elapsedRealtime() - at;
-        } catch (Throwable e) { Guard.log("Klima: " + e); }
+    /** Da li ova kutija uopšte šalje jačinu ventilacije: dok ne stigne prvi put, traka je ne crta (inače bi stajala nula). */
+    private static boolean fan(Context app, State s) {
+        android.content.SharedPreferences p = app.getSharedPreferences("launcher", 0);
+        if (p.contains(P_FAN)) return true;
+        if (s.fan == 0) return false;
+        p.edit().putBoolean(P_FAN, true).apply();
+        return true;
     }
 
-    /** Glavna nit; vraća true ako je traka na ekranu (samo tada se fabrička sklanja). */
-    private static boolean show(Context app, State s, State old, int what) {
+    /** Glavna nit; vraća true ako je traka na ekranu. */
+    private static boolean show(Context app, State s, State old, int what, boolean fan) {
         Context c = Doors.host(app);
-        if (c == null || watch == null) return false;
-        if (view != null && view.getContext() != c) hide.run();   // pristupačnost je u međuvremenu upaljena ili ugašena
+        if (c == null) return false;
+        // pristupačnost je u međuvremenu upaljena ili ugašena, ili je prvi put stigla ventilacija pa je traka šira
+        if (view != null && (view.getContext() != c || ((Bar) view).fan != fan)) hide.run();
         ui.removeCallbacks(hide);
         ui.postDelayed(hide, SHOW_MS);
         try {
             if (view != null) { ((Bar) view).set(s, old, what); return true; }
-            I18n.init(c, c.getSharedPreferences("launcher", 0));
-            Bar v = new Bar(c);
+            I18n.ensure(c, c.getSharedPreferences("launcher", 0));
+            Bar v = new Bar(c, fan);
             v.set(s, old, what);
             v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { hide.run(); } });
             WindowManager.LayoutParams p = Doors.window(c, v.width(), v.height(), "StradaOS: klima");
@@ -152,26 +166,31 @@ final class Climate {
     }};
 
     /** Posle isključivanja opcije fabrička traka se ne vraća odmah (vidi opis klase). */
-    static boolean factoryLater() { return watch == null && closed > 0; }
+    static boolean factoryLater() { return watch == null && factory.everClosed(); }
 
     static String report(Context c) {
         return "traka klime: " + (on(c) ? "uključena" : "isključena") + (watch != null ? ", prati" : ", ne prati") + " · prikazana " + shown
-            + " puta · fabrička zatvorena " + closed + " puta" + (closedMs >= 0 ? ", poslednji put posle " + closedMs + " ms" : "");
+            + " puta · ventilacija " + (c.getSharedPreferences("launcher", 0).contains(P_FAN) ? "stiže" : "još nije stigla") + " · fabrička traka: " + factory.report();
     }
 
     /** Stanje klime. Kutija upisuje vrednost tek kad se promeni od početne nule, pa ključ koji nedostaje znači nulu. */
     static final class State {
         static final int LEFT = 1, RIGHT = 2, FAN = 4, AIR = 8, AC = 16, AUTO = 32, DEFROST = 64, POWER = 128;
+        /** Promena koja se ne ističe: suvozačeva strana, koju traka ne crta, ili se ne zna šta je tačno okrenuto. */
+        static final int REST = 256;
         /** Temperature kako ih šalje kutija: 0 = LO, 128 ili 255 = HI; NaN = nema podatka. */
         final float left, right;
         /** Ventilacija 0–14, u pola stepena. */
         final int fan;
+        /** Ventilacija i smer kod suvozača: na njihovu promenu se fabrička traka otvara, pa izlazi i naša. */
+        private final int other;
         final boolean up, face, feet, ac, auto, defrost, power, fahrenheit;
 
         State(Bundle x) {
             left = temp(x, "LEFT_TEMPERATURE");
             right = temp(x, "RIGHT_TEMPERATURE");
             fan = Math.max(0, Math.min(14, x.getInt("LEFT_WIND_LEVEL", 0)));
+            other = x.getInt("RIGHT_WIND_LEVEL", 0) << 8 | x.getInt("RIGHT_WIND_MODE", 0) & 0xFF;
             int m = x.getInt("LEFT_WIND_MODE", 0);
             up = (m & 0x80) != 0;
             face = (m & 0x40) != 0;
@@ -196,7 +215,7 @@ final class Climate {
             if (power != o.power) return POWER;
             int t = (Float.compare(left, o.left) != 0 ? LEFT : 0) | (Float.compare(right, o.right) != 0 ? RIGHT : 0);
             return t != 0 ? t : defrost != o.defrost ? DEFROST : auto && !o.auto ? AUTO : fan != o.fan ? FAN
-                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : auto != o.auto ? AUTO : 0;
+                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : auto != o.auto ? AUTO : other != o.other ? REST : 0;
         }
 
         /** Da li je sa {@code a} na {@code b} toplije (1) ili hladnije (−1); 0 ako se ne zna. */
@@ -226,6 +245,8 @@ final class Climate {
     static final class Bar extends View {
         private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFA4ABB6, OFF = 0x2EFFFFFF, WARM = 0xFFFF7A4D;
         final float u;
+        /** Crta se i jačina ventilacije; bez nje je traka uža, a ostalo pomereno na sredinu. */
+        final boolean fan;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
         private final Path q = new Path(), clip = new Path();
@@ -234,8 +255,9 @@ final class Climate {
         private State s;
         private int what, trendLeft, trendRight;
 
-        Bar(Context c) {
+        Bar(Context c, boolean fan) {
             super(c);
+            this.fan = fan;
             android.util.DisplayMetrics d = c.getResources().getDisplayMetrics();
             u = Math.min(d.widthPixels, d.heightPixels) / 480f;
         }
@@ -247,8 +269,8 @@ final class Climate {
             trendRight = State.trend(old.right, now.right);
             StringBuilder b = new StringBuilder();
             if (!s.power) b.append(I18n.t("Climatización apagada"));
-            else b.append(degrees(s.left)).append(" · ").append(degrees(s.right)).append(" · ").append(I18n.t("Ventilación")).append(' ').append(s.fan % 2 == 0 ? String.valueOf(s.fan / 2) : String.format(I18n.num, "%.1f", s.fan / 2f))
-                .append(s.ac ? " · A/C" : "").append(s.auto ? " · AUTO" : "");
+            else b.append(degrees(s.left)).append(" · ").append(degrees(s.right))
+                .append(fan ? " · " + I18n.t("Ventilación") + ' ' + (s.fan % 2 == 0 ? String.valueOf(s.fan / 2) : String.format(I18n.num, "%.1f", s.fan / 2f)) : "").append(s.ac ? " · A/C" : "").append(s.auto ? " · AUTO" : "");
             setContentDescription(b);
             invalidate();
         }
@@ -259,7 +281,7 @@ final class Climate {
         }
 
         /** Na užem ekranu se skuplja da stane, sa razmakom od ivica. */
-        int width() { return Math.min(Math.round(860 * u), getResources().getDisplayMetrics().widthPixels - Math.round(24 * u)); }
+        int width() { return Math.min(Math.round((fan ? 860 : 700) * u), getResources().getDisplayMetrics().widthPixels - Math.round(24 * u)); }
 
         int height() { return Math.round(92 * u); }
 
@@ -304,18 +326,20 @@ final class Climate {
             int tl = trendLeft > 0 ? WARM : BLUE, tr = trendRight > 0 ? WARM : BLUE;
             if (is(State.LEFT)) { lit(c, 7, 177, tl); chevron(c, 156, y, trendLeft, tl); }
             if (is(State.RIGHT)) { lit(c, w - 177, w - 7, tr); chevron(c, w - 156, y, trendRight, tr); }
-            if (is(State.FAN)) lit(c, m - 226, m - 48, BLUE);
-            if (is(State.AIR)) lit(c, m - 38, m + 46, BLUE);
-            if (is(State.AC)) lit(c, m + 54, m + 130, BLUE);
-            if (is(State.AUTO)) lit(c, m + 131, m + 217, GREEN);
-            if (is(State.DEFROST)) lit(c, m + 131, m + 217, AMBER);
             temp(c, s.left, 34, y + 16, false, is(State.LEFT));
             temp(c, s.right, w - 34, y + 16, true, is(State.RIGHT));
             fill(0x1EFFFFFF);
             c.drawRect(184, 24, 185, h - 24, p);
             c.drawRect(w - 185, 24, w - 184, h - 24, p);
-            fan(c, m - 194, y, 34, is(State.FAN) ? WHITE : SOFT);
-            bars(c, m - 163, y + 15);
+            if (fan) {
+                if (is(State.FAN)) lit(c, m - 226, m - 48, BLUE);
+                fan(c, m - 194, y, 34, is(State.FAN) ? WHITE : SOFT);
+                bars(c, m - 163, y + 15);
+            } else m -= 90;
+            if (is(State.AIR)) lit(c, m - 38, m + 46, BLUE);
+            if (is(State.AC)) lit(c, m + 54, m + 130, BLUE);
+            if (is(State.AUTO)) lit(c, m + 131, m + 217, GREEN);
+            if (is(State.DEFROST)) lit(c, m + 131, m + 217, AMBER);
             seat(c, m + 6, y);
             chip(c, "A/C", m + 92, y, s.ac, BLUE);
             if (s.defrost) screen(c, m + 174, y); else chip(c, "AUTO", m + 174, y, s.auto, GREEN);

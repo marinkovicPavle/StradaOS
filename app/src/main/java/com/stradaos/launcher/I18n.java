@@ -71,6 +71,13 @@ public class I18n {
         set(c, "auto".equals(v) ? system() : v);
     }
 
+    /** Kao {@link #init}, ali jezik koji je već učitan ne čita ponovo: prozor preko drugih aplikacija mora da izađe odmah. */
+    static void ensure(Context c, SharedPreferences p) {
+        String v = pref(p);
+        if ("auto".equals(v)) v = system();
+        if (!v.equals(lang)) set(c, v);
+    }
+
     static synchronized void set(Context c, String code) {
         if (code == null) code = "es";
         lang = code;

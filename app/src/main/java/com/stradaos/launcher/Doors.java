@@ -2,9 +2,7 @@ package com.stradaos.launcher;
 
 import android.accessibilityservice.AccessibilityService;
 import android.annotation.SuppressLint;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -35,9 +33,9 @@ import java.io.InputStream;
  * wwc2 jedinice: malo obaveštenje o otvorenim vratima umesto fabričkog, koje prekrije ceo ekran.
  *
  * Fabrički prikaz crta servis {@code com.wwc2.canbusapk.CarDoorService}, koji se pokrene svaki put kad se neka vrata
- * otvore i nema svoj prekidač. Dok je opcija uključena, StradaOS prati iste podatke (vrata u {@code car_info}), pokaže
- * svoje obaveštenje i tek onda zaustavi taj servis, isto što uradi i dodir po njemu. Podešavanja i CAN kutija se ne
- * diraju, pa je bez opcije sve kao pre. Bez pristupačnosti nema gde da se crta: tada ostaje fabrički prikaz.
+ * otvore i nema svoj prekidač. Dok je opcija uključena, StradaOS prati iste podatke (vrata u {@code car_info}), pokazuje
+ * svoje obaveštenje i ne da fabričkom da se otvori ({@link Takeover}). Podešavanja i CAN kutija se ne diraju, pa je bez
+ * opcije sve kao pre. Bez dozvole za prozor nema gde da se crta: tada ostaje fabrički prikaz.
  *
  * Preko kamere za rikverc se ne crta ({@code camera_status}), kao ni fabrički prikaz.
  */
@@ -48,27 +46,27 @@ final class Doors {
     private static final String[] KEYS = {"LEFT_FRONT_DOOR", "RIGHT_FRONT_DOOR", "LEFT_BACK_DOOR", "RIGHT_BACK_DOOR", "TRUNK_DOOR", "CAR_HOOD"};
     private static final String[] TEXT = {"Puerta delantera izquierda", "Puerta delantera derecha",
         "Puerta trasera izquierda", "Puerta trasera derecha", "Maletero", "Capó"};
-    private static final ComponentName POPUP = new ComponentName("com.wwc2.canbusapk", "com.wwc2.canbusapk.CarDoorService");
-    /** Kad se gasi fabrički prikaz posle otvaranja: pokreće se tek pošto podaci stignu, na sporoj jedinici i kasnije. */
-    private static final int[] CLOSE_AT = {0, 100, 250, 500, 1000, 2000, 3500};
+    private static final Takeover factory = new Takeover(com.wwc2.canbusapk.CarDoorService.class);
     /** Dok motor radi, podaci se menjaju više puta u sekundi (obrtaji): ne čita se češće od ovoga. */
-    private static final long GAP_MS = 300;
+    private static final long GAP_MS = 150;
 
     private static final Handler ui = new Handler(Looper.getMainLooper());
     private static volatile ContentObserver watch;
-    private static boolean pending;
-    private static long readAt;
     private static volatile int seen;
-    private static boolean seenCamera;
-    /** Poslednje otvaranje, za dijagnostiku: koliko puta je fabrički prikaz zatvoren i posle koliko. */
-    private static volatile int closed;
-    private static volatile long closedMs = -1;
+
+    // samo pozadinska nit
+    private static boolean pending, seenCamera;
+    private static long readAt;
+    /** Čitanje na svaku sekundu dok je nešto otvoreno. */
+    private static Runnable poll;
+    /** Slike auta sa zatvorenim i otvorenim delovima: učitane unapred, da obaveštenje ne čeka na njih. */
+    private static Bitmap[] cars;
 
     // samo glavna nit
     private static View view;
     private static WindowManager wm;
     private static int mask, hidden;
-    private static boolean camera;
+    private static Bitmap car;
 
     static boolean supported(Context c) { return !Canal.PLAY && Build.VERSION.SDK_INT >= 22 && Wwc2.hasCar(c); }
 
@@ -97,74 +95,73 @@ final class Doors {
                 app.getContentResolver().registerContentObserver(Uri.withAppendedPath(Wwc2.CAN, "car_info"), true, watch);
                 app.getContentResolver().registerContentObserver(Wwc2.uri(Wwc2.CAMERA), true, watch);
             } catch (Throwable e) { Guard.log("Vrata: " + e); }
-            b.post(new Runnable() { public void run() { seen = 0; soon(app, b); } });
+            b.post(new Runnable() { public void run() {
+                seen = 0;
+                poll = new Runnable() { public void run() { if (poll == this) soon(app, b); } };
+                soon(app, b);
+                I18n.ensure(app, app.getSharedPreferences("launcher", 0));
+                cars(app);
+            }});
         } else {
             try { app.getContentResolver().unregisterContentObserver(watch); } catch (Throwable ignored) { }
             watch = null;
-            ui.post(new Runnable() { public void run() { mask = hidden = 0; hide(); } });
+            ui.post(new Runnable() { public void run() { mask = hidden = 0; car = null; hide(); } });
+            if (b != null) b.post(new Runnable() { public void run() { if (watch == null) { poll = null; cars = null; } } });
         }
+        factory.enable(app, run);
     }
 
-    /** Pozadinska nit: jedno čitanje za sve promene koje stignu zajedno. */
+    /** Pozadinska nit: prva promena se čita odmah, a sve što stigne u narednih {@link #GAP_MS} jednim čitanjem posle. */
     private static void soon(final Context app, final Handler b) {
         if (pending) return;
+        final long at = SystemClock.elapsedRealtime(), wait = readAt == 0 ? 0 : GAP_MS - (at - readAt);
+        if (wait <= 0) { readAt = at; if (watch != null) read(app, b, at); return; }
         pending = true;
-        long wait = GAP_MS - (SystemClock.elapsedRealtime() - readAt);
         b.postDelayed(new Runnable() { public void run() {
             pending = false;
             readAt = SystemClock.elapsedRealtime();
-            if (watch != null) read(app, b);
-        }}, Math.max(30, Math.min(GAP_MS, wait)));
+            if (watch != null) read(app, b, at);
+        }}, wait);
     }
 
-    private static void read(final Context app, final Handler b) {
+    private static void read(final Context app, final Handler b, final long at) {
         int m = 0;
         try {
             Bundle x = app.getContentResolver().call(Wwc2.CAN, "car_info", null, null);
             if (x != null) for (int i = 0; i < KEYS.length; i++) if (x.getBoolean(KEYS[i], false)) m |= 1 << i;
         } catch (Throwable ignored) { }
-        boolean cam = m != 0 && "true".equals(Wwc2.read(app, Wwc2.CAMERA));
+        final boolean cam = m != 0 && "true".equals(Wwc2.read(app, Wwc2.CAMERA)), opened = (m & ~seen) != 0;
+        // I kad su vrata ista kao pre: zatvorena pa brzo otvorena, fabrički prikaz se otvori opet, a ovde se razlika ne vidi.
+        if (m != 0 && !cam) { if (opened) factory.sweep(app, b, at); else factory.close(app, at); }
         if (m != seen || cam != seenCamera) {
             final int now = m;
-            final boolean opened = (m & ~seen) != 0, c = cam;
-            final long at = SystemClock.elapsedRealtime();
+            final Bitmap pic = m != 0 && !cam ? picture(app, m) : null;
             seen = m;
             seenCamera = cam;
-            ui.post(new Runnable() { public void run() {
-                if (update(app, now, c, opened) && opened) for (int d : CLOSE_AT) b.postDelayed(new Runnable() { public void run() { closePopup(app, at); } }, d);
-            }});
+            ui.post(new Runnable() { public void run() { update(app, now, cam, opened, pic); } });
         }
         // dok je nešto otvoreno, proverava se i bez javljanja: obaveštenje ne sme da ostane posle zatvaranja ni preko kamere
-        if (m != 0) b.postDelayed(new Runnable() { public void run() { if (watch != null) soon(app, b); } }, 1000);
+        b.removeCallbacks(poll);
+        if (m != 0) b.postDelayed(poll, 1000);
     }
 
-    private static void closePopup(Context app, long at) {
-        if (watch == null) return;
-        try {
-            if (!app.stopService(new Intent().setComponent(POPUP))) return;
-            closed++;
-            closedMs = SystemClock.elapsedRealtime() - at;
-        } catch (Throwable e) { Guard.log("Vrata: " + e); }
-    }
-
-    /** Glavna nit; vraća true ako je obaveštenje na ekranu (samo tada se fabričko sklanja). */
-    private static boolean update(Context app, int now, boolean cam, boolean opened) {
+    /** Glavna nit. */
+    private static void update(Context app, int now, boolean cam, boolean opened, Bitmap pic) {
         mask = now;
-        camera = cam;
+        car = pic;
         if (opened || now == 0) hidden = 0;
-        if (now == 0 || cam || hidden != 0) { hide(); return false; }
-        return show(app);
+        if (now == 0 || cam || hidden != 0) hide(); else if (watch != null) factory.shown(app, show(app));
     }
 
     private static boolean show(Context app) {
         Context s = host(app);
-        if (s == null || watch == null) return false;
+        if (s == null) return false;
         try {
             if (view != null && view.getContext() != s) hide();   // pristupačnost je u međuvremenu upaljena ili ugašena
-            if (view != null) { ((Card) view).set(mask); wm.updateViewLayout(view, params(s, (Card) view)); return true; }
-            I18n.init(s, s.getSharedPreferences("launcher", 0));
+            if (view != null) { ((Card) view).set(mask, car); wm.updateViewLayout(view, params(s, (Card) view)); return true; }
+            I18n.ensure(s, s.getSharedPreferences("launcher", 0));
             Card v = new Card(s);
-            v.set(mask);
+            v.set(mask, car);
             v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { hidden = mask; hide(); } });
             WindowManager w = (WindowManager) s.getSystemService(Context.WINDOW_SERVICE);
             view = v;
@@ -209,13 +206,62 @@ final class Doors {
     static String report(Context c) {
         return "malo obaveštenje o vratima: " + (on(c) ? "uključeno" : "isključeno") + (watch != null ? ", prati" : ", ne prati")
             + (NotifArt.service() != null ? " (pristupačnost)" : allowed(c) ? " (prikaz preko drugih aplikacija)" : " (nema dozvolu za prozor)") + " · otvoreno " + Integer.toBinaryString(seen)
-            + " · fabričko zatvoreno " + closed + " puta" + (closedMs >= 0 ? ", poslednji put posle " + closedMs + " ms" : "");
+            + " · fabrički prozor: " + factory.report();
+    }
+
+    private static float unit(Context c) {
+        android.util.DisplayMetrics d = c.getResources().getDisplayMetrics();
+        return Math.min(d.widthPixels, d.heightPixels) / 480f;
+    }
+
+    private static Bitmap[] cars(Context c) {
+        if (cars == null) cars = new Bitmap[]{load(c, "closed"), load(c, "open")};
+        return cars;
+    }
+
+    private static Bitmap load(Context c, String name) {
+        InputStream in = null;
+        try {
+            in = c.getAssets().open("doors/" + name + ".webp");
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            return BitmapFactory.decodeStream(in, null, o);
+        } catch (Throwable e) {
+            Guard.log("Vrata, slika: " + e);
+            return null;
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable ignored) { }
+        }
+    }
+
+    /**
+     * Auto sa otvorenim delovima, u veličini za karticu: isečak otvorenog dela je iz `open`, ostalo iz `closed`. Smanjuje
+     * se u koracima do pola, inače ivice na malom ekranu trepere.
+     */
+    static Bitmap picture(Context app, int mask) {
+        Bitmap[] s = cars(app);
+        if (s[0] == null || s[1] == null) return null;
+        try {
+            Bitmap b = s[0].copy(Bitmap.Config.ARGB_8888, true);
+            Canvas c = new Canvas(b);
+            Paint copy = new Paint();
+            copy.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
+            Rect q = new Rect();
+            for (int i = 0; i < Card.CUT.length; i++) if ((mask & 1 << i) != 0) {
+                q.set(Card.CUT[i][0], Card.CUT[i][1], Card.CUT[i][2], Card.CUT[i][3]);
+                c.drawBitmap(s[1], q, q, copy);
+            }
+            float k = Card.CAR_H * unit(app) / Card.CAR_PX;
+            int w = Math.round(b.getWidth() * k), h = Math.round(b.getHeight() * k);
+            while (b.getWidth() / 2 >= w) b = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true);
+            return Bitmap.createScaledBitmap(b, w, h, true);
+        } catch (Throwable e) { Guard.log("Vrata, slika: " + e); return null; }
     }
 
     /**
      * Auto odozgo, sa otvorenim i crvenim delovima, i nazivi onoga što je otvoreno. Mere su za ekran visine 480.
      *
-     * Stanje se sastavlja od dve slike istog kadra (assets/doors): isečak otvorenog dela je iz `open`, ostalo iz `closed`.
+     * Slika se sastavlja od dve slike istog kadra (assets/doors), u {@link #picture}.
      * Model: „Mercedes-Benz W204 2007-2014", autor Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk), CC BY 4.0; slike
      * pravi .github/scripts/doors_render.py (Blender).
      */
@@ -229,61 +275,23 @@ final class Doors {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF r = new RectF();
         private Shader back, glow;
-        private Bitmap closed, open, car;
+        private Bitmap car;
         private String[] t = {};
         private String state = "";
 
         Card(Context c) {
             super(c);
-            android.util.DisplayMetrics d = c.getResources().getDisplayMetrics();
-            u = Math.min(d.widthPixels, d.heightPixels) / 480f;
-            closed = load(c, "closed");
-            open = load(c, "open");
+            u = unit(c);
         }
 
-        private static Bitmap load(Context c, String name) {
-            InputStream in = null;
-            try {
-                in = c.getAssets().open("doors/" + name + ".webp");
-                BitmapFactory.Options o = new BitmapFactory.Options();
-                o.inScaled = false;
-                return BitmapFactory.decodeStream(in, null, o);
-            } catch (Throwable e) {
-                Guard.log("Vrata, slika: " + e);
-                return null;
-            } finally {
-                if (in != null) try { in.close(); } catch (Throwable ignored) { }
-            }
-        }
-
-        void set(int mask) {
+        void set(int mask, Bitmap picture) {
             t = names(mask);
             state = I18n.t("Abierto");
             StringBuilder b = new StringBuilder();
             for (String x : t) b.append(b.length() > 0 ? ", " : "").append(x);
             setContentDescription(b.append(": ").append(state));
-            car = compose(mask);
+            car = picture;
             invalidate();
-        }
-
-        /** Slika stanja u veličini za karticu. Smanjuje se u koracima do pola, inače ivice na malom ekranu trepere. */
-        private Bitmap compose(int mask) {
-            if (closed == null || open == null) return null;
-            try {
-                Bitmap b = closed.copy(Bitmap.Config.ARGB_8888, true);
-                Canvas c = new Canvas(b);
-                Paint copy = new Paint();
-                copy.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC));
-                Rect q = new Rect();
-                for (int i = 0; i < CUT.length; i++) if ((mask & 1 << i) != 0) {
-                    q.set(CUT[i][0], CUT[i][1], CUT[i][2], CUT[i][3]);
-                    c.drawBitmap(open, q, q, copy);
-                }
-                float k = CAR_H * u / CAR_PX;
-                int w = Math.round(b.getWidth() * k), h = Math.round(b.getHeight() * k);
-                while (b.getWidth() / 2 >= w) b = Bitmap.createScaledBitmap(b, b.getWidth() / 2, b.getHeight() / 2, true);
-                return Bitmap.createScaledBitmap(b, w, h, true);
-            } catch (Throwable e) { Guard.log("Vrata, slika: " + e); return null; }
         }
 
         private void font(boolean name) {

@@ -19535,7 +19535,7 @@ public class Main extends Activity {
                         prefs.edit().putBoolean(Km.P_ON, i == 1).apply();
                         updateKm(); showSettings(settingsCat);
                     }});
-                toggle(eq, "Direccionales en el auto", "Mientras una direccional está encendida: la flecha y las luces del auto 3D",
+                if (prefs.contains(Turn.P_SEEN)) toggle(eq, "Direccionales en el auto", "Mientras una direccional está encendida: la flecha y las luces del auto 3D",
                     prefs.getBoolean(Turn.P_ON, true), new IntCb() { public void on(int i) {
                         prefs.edit().putBoolean(Turn.P_ON, i == 1).apply(); showSettings(settingsCat);
                     }});
