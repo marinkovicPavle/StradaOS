@@ -2766,3 +2766,4 @@ Botón Apps	Дугме „Апликације“
 Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	Враћа се ако искључиш „Мапа преко целог екрана“ у делу Почетни екран
 %s puertas	%s врата
 Abierto en marcha	Отворено у вожњи
+Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet.	Ако CarPlay или Android Auto раде бежично, прекинуће се. Екран остаје и без интернета.

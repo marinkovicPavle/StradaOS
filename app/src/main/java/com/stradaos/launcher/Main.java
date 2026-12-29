@@ -2643,9 +2643,11 @@ public class Main extends Activity {
         final boolean on = wm.isWifiEnabled();
         // 2.58 (#163, Andrés): en la versión de Play el interruptor está en el panel de Android; preguntar antes era un paso de más
         if (wifiByPanel() && wifiPanel()) { h.postDelayed(statusRefresh, 3000); return; }
-        if (on && wifiState() == 2) {
+        final boolean phone = Phone.link != null;   // bežični CarPlay i Android Auto idu preko Wi-Fi-ja
+        if (on && (phone || wifiState() == 2)) {
             new TB(this, dlg()).setTitle("¿Apagar el Wi-Fi?")
-                .setMessage("La pantalla se queda sin internet (mapa en vivo, clima y actualizaciones).")
+                .setMessage(phone ? "Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet."
+                    : "La pantalla se queda sin internet (mapa en vivo, clima y actualizaciones).")
                 .setPositiveButton("Apagar", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { setWifi(wm, false); } })
                 .setNegativeButton("Cancelar", null).show();
         } else setWifi(wm, !on);

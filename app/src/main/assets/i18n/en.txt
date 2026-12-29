@@ -2787,3 +2787,4 @@ Botón Apps	Apps button
 Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	It comes back if you turn off “Full-screen map” in Home screen
 %s puertas	%s doors
 Abierto en marcha	Open while driving
+Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet.	If CarPlay or Android Auto is wireless, it will disconnect. The screen also loses internet.
