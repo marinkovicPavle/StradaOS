@@ -3,7 +3,7 @@
 import bpy, bmesh, sys, math, os, time
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import delovi
-A = dict(ime='x', config='avant', look='studio', wheel='', paint='775', ang='45', w='1000', samples='24', elev='11', lights='0', lak='svila', lens='85', odraz='1')
+A = dict(ime='x', config='avant', look='studio', wheel='', paint='775', ang='45', w='1000', samples='24', elev='11', lights='0', lak='svila', lens='85', odraz='1', hw='.56', vrata='', boja='a')
 A.update(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:])
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kadrovi', A['ime'] + '_')
 sc = bpy.context.scene
@@ -114,6 +114,22 @@ for y in (-1.4315, 1.365):
         for me in parts:
             n = bpy.data.objects.new(me.name, me); sc.collection.objects.link(n); n.matrix_world = T
 
+# otvoreni delovi za obavestenje o vratima (v. vrata.sh): vrata=0.3.4 redom kao KEYS u Doors.java, boja=a narandzasto ili r crveno
+MOVING = [(['door_FL', 'door_FL.001', 'lajsnaFL', 'doorglass_FL', 'mirror_L'], (.86, -.78, 0), 'Z', -58), (['door_FR', 'door_FR.001', 'lajsnaFR', 'doorglass_FR', 'mirror_R'], (-.86, -.78, 0), 'Z', 58),
+          (['door_RL_sedan', 'door_RL_sedan.001', 'lajsnaRL', 'doorglass_RL_sedan'], (.87, .37, 0), 'Z', -58), (['door_RR_sedan', 'door_RR_sedan.001', 'lajsnaRR', 'doorglass_RR_sedan'], (-.87, .37, 0), 'Z', 58),
+          (['trunk_sedan'], (0, 1.90, 1.08), 'X', 62), (['hood', 'hoodbadgee'], (0, -.84, .98), 'X', -48)]
+if A['vrata']:
+    B = {'a': (.55, .11, 0), 'r': (.42, .004, .004)}[A['boja']]
+    M1, M2, M3 = (mat(bpy.data.materials.new('otvoreno'), tuple(x * k for x in B), me, .32, .8, .95 * e, .95 * e, B) for k, me, e in ((1, .2, 1), (.3, 0, .35), (.55, 0, .5)))   # lim, unutrasnjost, staklo
+    for k in map(int, A['vrata'].split('.')):
+        names, hin, ax, deg = MOVING[k]; T = Matrix.Translation(Vector(hin)); T = T @ Matrix.Rotation(math.radians(deg), 4, ax) @ T.inverted()
+        for o in list(bpy.data.objects):
+            if o.type != 'MESH' or o.get('part') not in names: continue
+            o.matrix_world = T @ o.matrix_world
+            for sl in o.material_slots:
+                n = sl.material.name; nm = None if 'chrome' in n or 'mirror' in n else M3 if 'glass' in n else M1 if n.startswith('w204_paint') else M2 if n.startswith(('w204_das', 'w204_black')) else None
+                if nm: sl.link = 'OBJECT'; sl.material = nm
+
 # svetla i kamera su na istom obrtnom nosacu: isto kao da se auto okrece u studiju
 rig = bpy.data.objects.new('rig', None); sc.collection.objects.link(rig); rig.location = (0, .13, 0)
 def area(loc, e, sx, sy, col=(1, 1, 1)):
@@ -141,7 +157,7 @@ sc.render.engine = 'CYCLES'; c = sc.cycles
 c.device = 'CPU'; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_use_gpu = False   # nikad GPU na ovom Mac-u
 c.max_bounces, c.transparent_max_bounces = 6, 12
 sc.render.use_persistent_data = True; sc.render.film_transparent = True
-W = int(A['w']); sc.render.resolution_x, sc.render.resolution_y = W, int(W * .56)
+W = int(A['w']); sc.render.resolution_x, sc.render.resolution_y = W, int(W * float(A['hw']))
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 def shoot(suffix, raw=False):
     sc.view_settings.view_transform = 'Raw' if raw else 'AgX'; sc.view_settings.look = 'None' if raw else LAK[7]
@@ -161,6 +177,6 @@ if A['odraz'] == '1':
     vl = bpy.context.view_layer; vl.material_override = zm; shoot('_z', True); vl.material_override = None
     for o in bpy.data.objects:
         if o.type == 'MESH': o.matrix_world = Matrix.Scale(-1, 4, (0, 0, 1)) @ o.matrix_world
-if lit and glows:
+if lit and glows and A['odraz'] == '1':
     for s, off in glows: s.default_value = off
     shoot('_o')

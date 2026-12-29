@@ -2534,7 +2534,6 @@ Puerta trasera izquierda	Задња лева врата
 Puerta trasera derecha	Задња десна врата
 Maletero	Гепек
 Capó	Хауба
-Varias puertas	Више врата
 Abierto	Отворено
 Auto del aviso de puertas	Слика аута у обавештењу о вратима
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	„Mercedes-Benz W204 2007-2014" аутора Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
@@ -2765,3 +2764,5 @@ Cualquier app…	Било која апликација…
 En la tarjeta al lado de Apps. Con ninguno, Apps ocupa todo el ancho	На картици поред дугмета „Апликације“. Без њих то дугме заузима целу ширину
 Botón Apps	Дугме „Апликације“
 Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	Враћа се ако искључиш „Мапа преко целог екрана“ у делу Почетни екран
+%s puertas	%s врата
+Abierto en marcha	Отворено у вожњи

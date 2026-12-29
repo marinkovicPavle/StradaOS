@@ -2564,7 +2564,6 @@ Puerta trasera izquierda	Rear left door
 Puerta trasera derecha	Rear right door
 Maletero	Trunk
 Capó	Hood
-Varias puertas	Several doors
 Abierto	Open
 Auto del aviso de puertas	Car in the door notice
 «Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
@@ -2786,3 +2785,5 @@ Cualquier app…	Any app…
 En la tarjeta al lado de Apps. Con ninguno, Apps ocupa todo el ancho	On the card next to Apps. With none, Apps takes the full width
 Botón Apps	Apps button
 Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	It comes back if you turn off “Full-screen map” in Home screen
+%s puertas	%s doors
+Abierto en marcha	Open while driving

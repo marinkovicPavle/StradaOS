@@ -5788,7 +5788,7 @@ public class Main extends Activity {
         LinearLayout p = new LinearLayout(this);
         p.setGravity(Gravity.CENTER_VERTICAL);
         p.setPadding((int) (9 * s), 0, (int) (8 * s), 0);
-        p.setMinimumWidth((int) (FM_PILL * s));
+        if (prefs.getBoolean("status_icons", true)) p.setMinimumWidth((int) (FM_PILL * s));
         fmPill = p;
         wifiIc = btIc = null;
         phonePill = null;
@@ -6067,6 +6067,15 @@ public class Main extends Activity {
         board.addView(row, lp);
         fmLift(row, 8);
         fmHits.add(row);
+        final View tag = mapTagBox;
+        if (tag != null) row.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {   // krupna slova šire karticu: GPS oznaka se pomera
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                final int m = (int) (Math.max(FM_W * s, r - l) + (FM_X + 15) * s);
+                final FrameLayout.LayoutParams tp = (FrameLayout.LayoutParams) tag.getLayoutParams();
+                if (tp.leftMargin == m) return;
+                tag.post(new Runnable() { public void run() { tp.leftMargin = tp.rightMargin = m; tag.setLayoutParams(tp); } });
+            }
+        });
         updateKm();
         return row;
     }
@@ -6074,7 +6083,7 @@ public class Main extends Activity {
     /** Prsten ulja (ili održavanja koje je najbliže): zeleno, narandžasto ispod desetine intervala, crveno kad prođe. */
     private void fmService(float left, String text) {
         int c = left <= 0 ? FM_BAD : left < 0.1f ? FM_WARN : FullMap.GREEN;
-        fmRing.set(left, c);
+        fmRing.set(left <= 0 ? 1 : left, c);   // prošlo: ceo prsten crven, prazan bi se slabo video
         oilValTv.setText(text);
         oilValTv.setTextColor(left < 0.1f ? LIGHT ? mix(c, 0xFF000000, 0.35f) : c : TEXT);
         ((View) fmRing.getParent()).setContentDescription(oilLblTv.getText() + ": " + text);
@@ -6651,10 +6660,11 @@ public class Main extends Activity {
         TextView t = tv("", 18.5f, on ? Color.WHITE : TEXT, true);
         t.setText(qsName(id));
         fit(t, (w - 30) * s);
-        place(f, t, 16, 63, w - 24, 24);
+        float big = Math.max(1, FONT);   // krupna slova rastu naviše, ka ikoni
+        place(f, t, 16, 108 - 45 * big, w - 24, 24 * big);
         TextView st = tv("", 15.5f, on ? 0xE6FFFFFF : SOFT, false);
         st.setText(state);
-        place(f, st, 16, 87, w - 24, 21);
+        place(f, st, 16, 108 - 21 * big, w - 24, 21 * big);
         f.setContentDescription(t.getText() + ". " + state);
         return f;
     }
@@ -17247,6 +17257,7 @@ public class Main extends Activity {
     private void setGps(boolean ok, float kmh) {
         lastKmh = kmh;
         lastOk = ok;
+        if (ok) Doors.speed(kmh);
         if (!ok && speedTv != null) lastFix = 0;
         showSpeed();
     }
