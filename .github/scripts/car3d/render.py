@@ -3,7 +3,7 @@
 import bpy, bmesh, sys, math, os, time
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import delovi
-A = dict(ime='x', config='avant', look='studio', wheel='', paint='775', ang='45', w='1000', samples='24', elev='11', lights='0', lens='85', odraz='1')
+A = dict(ime='x', config='avant', look='studio', wheel='', paint='775', ang='45', w='1000', samples='24', elev='11', lights='0', lak='svila', lens='85', odraz='1')
 A.update(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 1:])
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kadrovi', A['ime'] + '_')
 sc = bpy.context.scene
@@ -15,11 +15,17 @@ wheel = None if custom else WH[A['wheel'] or {'avant': '06a', 'amg': 'sport'}[A[
 other = V['amg' if A['config'] == 'avant' else 'avant']
 lit, glows = A['lights'] == '1', []
 
+# zavrsnica laka: metalnost, hrapavost, zavrsni sloj i njegova hrapavost; pa hrapavost hroma i stakla, jacina svetla, kontrast slike
+LAK = {'sjaj': (.9, .27, 1, .02, .09, .28, 1, 'AgX - Medium High Contrast'),
+       'svila': (.85, .4, .3, .3, .22, .4, .72, 'AgX - Medium High Contrast'),
+       'mat': (.5, .55, 0, .5, .32, .5, .72, 'AgX - Medium High Contrast')}[A['lak']]
+CR, soft = LAK[3], A['lak'] != 'sjaj'
+
 def mat(m, color, metal=0, rough=.4, coat=0, off=0, on=None, gcol=None):
     m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     b, o = nt.nodes.new('ShaderNodeBsdfPrincipled'), nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(b.outputs[0], o.inputs[0])
     on = off if on is None else on
-    for k, v in (('Base Color', (*color, 1)), ('Metallic', metal), ('Roughness', rough), ('Coat Weight', coat), ('Coat Roughness', .02),
+    for k, v in (('Base Color', (*color, 1)), ('Metallic', metal), ('Roughness', rough), ('Coat Weight', coat), ('Coat Roughness', CR),
                  ('Emission Color', (*(gcol or color), 1)), ('Emission Strength', on if lit else off)): b.inputs[k].default_value = v
     if on != off: glows.append((b.inputs['Emission Strength'], off))
     return m
@@ -27,18 +33,19 @@ def mat(m, color, metal=0, rough=.4, coat=0, off=0, on=None, gcol=None):
 def glass(m, tint, ior):
     m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new
     o, mx, f, t, g = N('ShaderNodeOutputMaterial'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfGlossy')
-    f.inputs['IOR'].default_value = ior; t.inputs[0].default_value = (*tint, 1); g.inputs['Roughness'].default_value = .01 if ior < 1.4 else .28
+    f.inputs['IOR'].default_value = ior; t.inputs[0].default_value = (*tint, 1); g.inputs['Roughness'].default_value = .01 if ior < 1.4 else LAK[5]
     for a, b in ((f.outputs[0], mx.inputs[0]), (t.outputs[0], mx.inputs[1]), (g.outputs[0], mx.inputs[2]), (mx.outputs[0], o.inputs[0])): nt.links.new(a, b)
 
-PAINT = {'775': ((.40, .415, .43), .9, .27)}[A['paint']]   # Iridium Silver
+SIVA = {'sjaj': (.40, .415, .43), 'svila': (.29, .302, .318), 'mat': (.2, .209, .222)}[A['lak']]
+PAINT = {'775': (SIVA, LAK[0], LAK[1])}[A['paint']]   # Iridium Silver
 for m in bpy.data.materials:
     n = m.name
-    if n.startswith('w204_paint'): mat(m, *PAINT, 1)
+    if n.startswith('w204_paint'): mat(m, *PAINT, LAK[2])
     elif n == 'LENS': glass(m, (.96, .97, 1), 1.35)
     elif n == 'GRILLE': mat(m, (.012, .012, .013), 0, .35)
     elif 'glass' in n and 'w2042' not in n: glass(m, (.3, .32, .34), 1.42)
     elif n.startswith(('w204_black', 'BLACK')): mat(m, (.012, .012, .013), 0, .38)
-    elif n.startswith(('w204_chrome', 'heab_ccl', 'material_0', 'mb_ccl')): mat(m, (.88, .89, .9), 1, .09)
+    elif n.startswith(('w204_chrome', 'heab_ccl', 'material_0', 'mb_ccl')): mat(m, (.88, .89, .9), 1, LAK[4])
     elif n.startswith('chassis'): mat(m, (.006, .006, .006), 0, .75)
     elif n.startswith('heb2_ccl'): mat(m, (.8, .82, .85), 1, .12)
     elif n.startswith(('w204_hb', 'w204_headlight2')): mat(m, (.8, .82, .85), 1, .1, on=9, gcol=(.85, .93, 1))
@@ -110,7 +117,7 @@ for y in (-1.4315, 1.365):
 # svetla i kamera su na istom obrtnom nosacu: isto kao da se auto okrece u studiju
 rig = bpy.data.objects.new('rig', None); sc.collection.objects.link(rig); rig.location = (0, .13, 0)
 def area(loc, e, sx, sy, col=(1, 1, 1)):
-    l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y, l.energy, l.color = sx, sy, e, col
+    l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; k = 1.7 if soft else 1; l.size, l.size_y, l.energy, l.color = sx * k, sy * (1.15 if soft else 1), e * LAK[6], col
     o = bpy.data.objects.new('l', l); sc.collection.objects.link(o); o.parent = rig; o.location = loc; o.visible_camera = False
     o.rotation_euler = (Vector((0, 0, .6)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; nt = sc.world.node_tree; bg = nt.nodes['Background']
@@ -118,12 +125,12 @@ tc, sp, cr = (nt.nodes.new(k) for k in ('ShaderNodeTexCoord', 'ShaderNodeSeparat
 nt.links.new(tc.outputs['Generated'], sp.inputs[0]); nt.links.new(sp.outputs[2], cr.inputs[0]); nt.links.new(cr.outputs[0], bg.inputs[0])
 e = cr.color_ramp.elements; e[0].position, e[1].position = 0, .55
 if A['look'] == 'studio':
-    e[0].color, e[1].color, bg.inputs[1].default_value = (.05, .052, .056, 1), (.42, .44, .48, 1), .75
+    e[0].color, e[1].color, bg.inputs[1].default_value = (.05, .052, .056, 1), (.42, .44, .48, 1), .5 if soft else .75
     area((0, 1.6, 4.2), 300, 1.7, 5.5); area((-5, -2.5, 2.4), 260, 1.2, 5, (1, .98, .95)); area((5, -1.5, 1.8), 130, 1, 5, (.92, .96, 1))
     area((-3.5, 4.5, 2.2), 240, 4, .7); area((3.5, 4.5, 2.2), 240, 4, .7)
     area((0, -6.5, 2.6), 150, 6, 1.4)
 else:
-    e[0].color, e[1].color, bg.inputs[1].default_value = (.014, .016, .021, 1), (.075, .09, .125, 1), 1
+    e[0].color, e[1].color, bg.inputs[1].default_value = (.014, .016, .021, 1), (.075, .09, .125, 1), .8 if soft else 1
     area((0, 1.6, 3.8), 230, 1, 6, (.86, .93, 1)); area((-3.2, -5, 2.6), 90, 3.5, .8, (.9, .95, 1))
     area((-4.8, 1.4, 1.9), 170, .6, 5, (.72, .85, 1)); area((4.8, 1.4, 1.9), 170, .6, 5, (.72, .85, 1))
 cam = bpy.data.cameras.new('c'); cam.lens = float(A['lens']); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); co.parent = rig; sc.camera = co
@@ -137,7 +144,7 @@ sc.render.use_persistent_data = True; sc.render.film_transparent = True
 W = int(A['w']); sc.render.resolution_x, sc.render.resolution_y = W, int(W * .56)
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 def shoot(suffix, raw=False):
-    sc.view_settings.view_transform = 'Raw' if raw else 'AgX'; sc.view_settings.look = 'None' if raw else 'AgX - Medium High Contrast'
+    sc.view_settings.view_transform = 'Raw' if raw else 'AgX'; sc.view_settings.look = 'None' if raw else LAK[7]
     c.samples, c.use_denoising = (4, False) if raw else (int(A['samples']), True)
     for a in A['ang'].split(','):
         t = time.time(); rig.rotation_euler = (0, 0, math.radians(float(a))); sc.render.filepath = OUT + a + suffix + '.png'

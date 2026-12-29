@@ -6,7 +6,7 @@ def load(f):
     a = np.asarray(Image.open(f).convert('RGBA')).astype(np.float32) / 255; return a[..., :3], a[..., 3:]
 def over(cf, af, cb, ab):
     a = af + ab * (1 - af); return (cf * af + cb * ab * (1 - af)) / np.maximum(a, 1e-6), a
-def comp(ime, ang, k=.42):
+def comp(ime, ang, k=.24):
     p = f'{K}/{ime}_{ang}'
     c, a = load(p + '.png'); r, ra = load(p + '_m.png'); z = load(p + '_z.png')[0][..., :1]
     ra = ra * np.clip(z, 0, 1) ** 1.6 * k
