@@ -2703,8 +2703,8 @@ Las informa tu carro por la caja CAN	Јављају их кола преко CAN
 Enciende las luces una vez para que StradaOS las reconozca	Упали светла једном да их StradaOS препозна
 Celular no conectado	Телефон није повезан
 Celular conectado	Телефон је повезан
-CarPlay conectado	CarPlay је повезан
-Android Auto conectado	Android Auto је повезан
+Solo Bluetooth	Само Bluetooth
+{} · Bluetooth	{} · Bluetooth
 {} · conectado	{} · повезан
 hoy	данас
 Kilómetros	Километри

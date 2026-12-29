@@ -10,7 +10,8 @@ import android.os.Looper;
  * Bluetooth vezu i ime daje jedinica (vidi {@link Wwc2Bt}). Kad se CarPlay poveže, wwc2 jedinica sama ugasi svoj Bluetooth
  * i upali ga tek kad se CarPlay prekine, pa se gleda i šta javlja ZLINK: emitovanje {@code com.zjinnova.zlink} sa
  * {@code status} (CONNECTED, DISCONNECT…) i {@code phoneMode} (carplay_wireless, auto_wired…), isto koje sluša i fabrički
- * sistem. Samo se sluša, ništa se ne šalje.
+ * sistem. CarPlay je povezan od CONNECTED do DISCONNECT; ENTER, MAIN_PAGE_SHOW, MAIN_PAGE_HIDDEN i ACTION_ZJ_PHONEFOUND stižu i
+ * bez veze (snimljeno na jedinici 2026-12-29). Samo se sluša, ništa se ne šalje.
  */
 final class Phone {
     private Phone() { }
@@ -45,14 +46,23 @@ final class Phone {
         if (mode == null ? was != null : !mode.equals(was)) tell();
     }
 
-    /** Šta piše na kartici (ključ za prevod); {} je ime telefona. bt = telefon je povezan Bluetooth-om. */
-    static String text(boolean bt) {
+    static final String CARPLAY = "CarPlay", AUTO = "Android Auto";
+
+    /** Koja projekcija radi; null ako nijedna, ili ako ZLINK nije rekao koja. */
+    static String projection() {
         String l = link;
-        if (!bt && l == null) return "Celular no conectado";
-        if (name(bt) != null) return "{} · conectado";
-        if (l != null && l.startsWith("carplay")) return "CarPlay conectado";
-        if (l != null && l.startsWith("auto")) return "Android Auto conectado";
-        return "Celular conectado";
+        return l == null ? null : l.startsWith("carplay") ? CARPLAY : l.startsWith("auto") ? AUTO : null;
+    }
+
+    /**
+     * Stanje na kartici (ključ za prevod); {} je ime telefona. bt = telefon je povezan Bluetooth-om. „Povezan" se piše samo
+     * uz CarPlay ili Android Auto: telefon koji je samo na Bluetooth-u još nije povezan sa onim što kartica otvara.
+     */
+    static String text(boolean bt) {
+        boolean named = name(bt) != null;
+        if (link != null) return named ? "{} · conectado" : "Celular conectado";
+        if (bt) return named ? "{} · Bluetooth" : "Solo Bluetooth";
+        return "Celular no conectado";
     }
 
     /** Ime telefona ili null. Uz vezu kablom bez Bluetooth-a ne važi: to može da bude i drugi telefon. */

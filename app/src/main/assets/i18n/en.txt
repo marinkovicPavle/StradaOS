@@ -2724,8 +2724,8 @@ Las informa tu carro por la caja CAN	Reported by your car through the CAN box
 Enciende las luces una vez para que StradaOS las reconozca	Turn the lights on once so StradaOS recognizes them
 Celular no conectado	Phone not connected
 Celular conectado	Phone connected
-CarPlay conectado	CarPlay connected
-Android Auto conectado	Android Auto connected
+Solo Bluetooth	Bluetooth only
+{} · Bluetooth	{} · Bluetooth
 {} · conectado	{} · connected
 hoy	today
 Kilómetros	Distance

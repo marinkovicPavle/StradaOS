@@ -4709,19 +4709,16 @@ public class Main extends Activity {
     }
 
     // ── kartica „CarPlay / Android Auto" u donjoj traci, ispod auta, umesto dva dugmeta preko mape (osnovna tema) ──
-    private static final float CONN_W = 300, CONN_PAD = 16, CONN_IC = 40, CONN_GAP = 12;
+    private static final float CONN_W = 300, CONN_PAD = 16, CONN_IC = 40, CONN_GAP = 12, CONN_TXT = 7;
     static final int CONN_GREEN = 0xFF22B455, CONN_BLUE = 0xFF2F7DF6, CONN_ON = 0xFF2ECC71;
     private boolean connCard;
     private float connX, connDockX, connDockW;
-    private TextView connTv;
-    private View connDot, connBox;
-    /** Koliko ima mesta za stanje telefona (px). */
-    private float connRoom;
+    private TextView connTv, connTitle;
+    private View connDot, connBt, connBox, connIcs, connCp, connAa;
 
     /** Kartica ide samo uz običnu donju traku na širokom ekranu i kad ostalim dugmićima ostane dovoljno mesta. */
     private void connMetrics() {
         connTv = null;
-        connDot = null;
         connX = playerLeft ? 1024 + ex - 16 - CONN_W : 16;
         connDockX = playerLeft ? 16 : 16 + CONN_W + 12;
         connDockW = 1024 + ex - 32 - CONN_W - 12;
@@ -4746,39 +4743,36 @@ public class Main extends Activity {
     }
 
     private void buildConnCard() {
-        final String cm = prefs.getString("conn_buttons", "both");
-        final boolean aa = "aa".equals(cm), both = !aa && !"cp".equals(cm);
-        final String title = both ? "CarPlay / Android Auto" : aa ? "Android Auto" : "CarPlay";
+        final boolean aa = "aa".equals(prefs.getString("conn_buttons", "both"));
         int bg = mix(CARD, RED, LIGHT ? 0.14f : 0.26f);
         LinearLayout b = new LinearLayout(this);
         b.setGravity(Gravity.CENTER_VERTICAL);
         b.setBackground(round(bg, 20));
         b.setPadding((int) (CONN_PAD * s), 0, 0, 0);
-        // zeleni krug (CarPlay) preko plavog (Android Auto); uz samo jednu vezu ostaje njen
-        float shift = both ? CONN_IC * 0.78f : 0;
+        // zeleni krug (CarPlay) preko plavog (Android Auto); koji se vide, određuje connFace
         FrameLayout ics = new FrameLayout(this);
-        if (both || aa) place(ics, connCircle("navigation", CONN_BLUE, bg), shift, 0, CONN_IC, CONN_IC);
-        if (!aa) place(ics, connCircle("play_arrow", CONN_GREEN, bg), 0, 0, CONN_IC, CONN_IC);
-        b.addView(ics, new LinearLayout.LayoutParams((int) ((CONN_IC + shift + 1) * s), (int) (CONN_IC * s)));
+        place(ics, connAa = connCircle("navigation", CONN_BLUE, bg), 0, 0, CONN_IC, CONN_IC);
+        place(ics, connCp = connCircle("play_arrow", CONN_GREEN, bg), 0, 0, CONN_IC, CONN_IC);
+        b.addView(connIcs = ics, new LinearLayout.LayoutParams((int) (CONN_IC * s), (int) (CONN_IC * s)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding((int) (CONN_GAP * s), 0, (int) (CONN_GAP * s), 0);
-        float room = (CONN_W - CONN_PAD - CONN_IC - shift - 1 - 2 * CONN_GAP) * s;
-        TextView t = tv(title, 16, TEXT, true);
-        float tw = t.getPaint().measureText(title);
-        if (tw > room) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, t.getTextSize() * room / tw * 0.99f);   // krupna slova: naziv se ne seče
-        col.addView(t);
+        col.addView(connTitle = tv("", 16, TEXT, true));
         LinearLayout st = new LinearLayout(this);
         st.setGravity(Gravity.CENTER_VERTICAL);
         st.setPadding(0, (int) (6 * s), 0, 0);
         connDot = new View(this);
         st.addView(connDot, new LinearLayout.LayoutParams((int) (8 * s), (int) (8 * s)));
+        ImageView bi = icon("bluetooth", 16);
+        bi.setColorFilter(LIGHT ? CONN_BLUE : 0xFF7DB0FF);
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams((int) (16 * s), (int) (16 * s));
+        bl.setMargins((int) (-4 * s), 0, (int) (-3 * s), 0);   // slika znaka ima prazne ivice
+        st.addView(connBt = bi, bl);
         connTv = tv("", 14, MUTED, false);
-        connTv.setPadding((int) (7 * s), 0, 0, 0);
+        connTv.setPadding((int) (CONN_TXT * s), 0, 0, 0);
         st.addView(connTv);
         col.addView(st);
         b.addView(col, new LinearLayout.LayoutParams(0, -2, 1));
-        connRoom = room - 15 * s;   // bez tačke i razmaka posle nje
         connBox = b;
         place(board, b, connX, dockTop + 18, CONN_W, 90);
         b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (aa) openAndroidAuto(); else openCarPlay(); } });
@@ -4789,29 +4783,52 @@ public class Main extends Activity {
         updateConnCard();
     }
 
-    /** Ime telefona i „povezan", ili „Telefon nije povezan". Menja se čim jedinica ili ZLINK jave (Phone.changed). */
+    /** Naziv i krugovi: dok je projekcija povezana samo njeni, inače ono što je izabrano u podešavanjima. Vraća mesto za tekst (px). */
+    private float connFace() {
+        String cm = prefs.getString("conn_buttons", "both"), on = Phone.projection();
+        boolean cp = on != null ? on.equals(Phone.CARPLAY) : !"aa".equals(cm), aa = on != null ? !cp : !"cp".equals(cm);
+        float shift = cp && aa ? CONN_IC * 0.78f : 0;
+        connCp.setVisibility(cp ? View.VISIBLE : View.GONE);
+        connAa.setVisibility(aa ? View.VISIBLE : View.GONE);
+        ((FrameLayout.LayoutParams) connAa.getLayoutParams()).leftMargin = (int) (shift * s);
+        connIcs.getLayoutParams().width = (int) ((CONN_IC + shift + 1) * s);
+        connIcs.requestLayout();
+        float room = (CONN_W - CONN_PAD - CONN_IC - shift - 1 - 2 * CONN_GAP) * s, size = 16 * s * FONT;
+        String t = cp && aa ? Phone.CARPLAY + " / " + Phone.AUTO : cp ? Phone.CARPLAY : Phone.AUTO;
+        connTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+        float w = connTitle.getPaint().measureText(t);
+        if (w > room) connTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * room / w * 0.99f);   // krupna slova: naziv se ne seče
+        connTitle.setText(t);
+        return room;
+    }
+
+    /**
+     * Tri stanja: projekcija radi (naziv „CarPlay", zelena tačka, „ime · povezan"), telefon je samo na Bluetooth-u
+     * (Bluetooth znak, „ime · Bluetooth"), telefona nema. Menja se čim jedinica ili ZLINK jave (Phone.changed).
+     */
     private void updateConnCard() {
         if (connTv == null) return;
-        boolean bt = btState() == 2, on = bt || Phone.link != null;
-        String t = I18n.t(Phone.text(bt)), name = Phone.name(bt);
-        if (name != null) t = t.replace("{}", name);
-        if (t.equals(connBox.getTag())) return;
-        connBox.setTag(t);
-        connBox.setContentDescription("CarPlay / Android Auto. " + t);
-        float size = 14 * s * FONT;
+        boolean bt = btState() == 2, on = Phone.link != null, only = bt && !on;
+        String key = I18n.t(Phone.text(bt)), name = Phone.name(bt), t = name != null ? key.replace("{}", name) : key;
+        String tag = Phone.projection() + "|" + only + "|" + t;
+        if (tag.equals(connBox.getTag())) return;
+        connBox.setTag(tag);
+        float room = connFace() - ((only ? 16 - 4 - 3 : 8) + CONN_TXT) * s, size = 14 * s * FONT;   // bez znaka i razmaka posle njega
+        connBox.setContentDescription(connTitle.getText() + ". " + t);
         connTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
         float w = connTv.getPaint().measureText(t);
-        if (w > connRoom) {   // duže ime: prvo malo manja slova, pa se ime krati, a „povezan" ostaje celo
-            connTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * Math.max(0.86f, connRoom / w * 0.99f));
-            if (name != null && connTv.getPaint().measureText(t) > connRoom) {
-                String rest = I18n.t(Phone.text(bt));
-                float left = connRoom - connTv.getPaint().measureText(rest.replace("{}", ""));
-                t = rest.replace("{}", TextUtils.ellipsize(name, connTv.getPaint(), Math.max(0, left), TextUtils.TruncateAt.END));
+        if (w > room) {   // duže ime: prvo malo manja slova, pa se ime krati, a stanje ostaje celo
+            connTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * Math.max(0.86f, room / w * 0.99f));
+            if (name != null && connTv.getPaint().measureText(t) > room) {
+                float left = room - connTv.getPaint().measureText(key.replace("{}", ""));
+                t = key.replace("{}", TextUtils.ellipsize(name, connTv.getPaint(), Math.max(0, left), TextUtils.TruncateAt.END));
             }
         }
         connTv.setText(t);
-        connTv.setTextColor(on ? SOFT : MUTED);
+        connTv.setTextColor(on || only ? SOFT : MUTED);
         connDot.setBackground(round(on ? CONN_ON : MUTED, 4));
+        connDot.setVisibility(only ? View.GONE : View.VISIBLE);
+        connBt.setVisibility(only ? View.VISIBLE : View.GONE);
     }
 
     /** Botón de proyección: ícono + título + subtítulo (el subtítulo se guarda en getTag()). */
