@@ -867,7 +867,7 @@ public class Main extends Activity {
 
     private void updateIdleClock() {
         if (idleClock == null) return;
-        Date now = new Date();
+        Date now = Clock.date(this);
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         txt(idleClock, I18n.sdf(h24 ? "HH:mm" : "h:mm").format(now));
@@ -2959,7 +2959,7 @@ public class Main extends Activity {
         kmCard(f, "Desde el encendido", kmCardNum(k.trip), join(Km.time(k.tripSec), speed), pad, top, cw, ch);
         kmCard(f, "Hoy", kmCardNum(k.today), join(Km.time(k.todaySec), k.trips > 0 ? I18n.f("viajes: %s", k.trips) : ""), pad + cw + 12, top, cw, ch);
         kmCard(f, "Últimos 7 días", kmWhole(k.weekSum), k.weekDays < 2 ? "" : I18n.f("promedio %s al día", Math.round(toUnit(k.weekSum / 10f) / k.weekDays) + " " + unit()), pad, top + ch + 12, cw, ch);
-        Calendar now = Calendar.getInstance();
+        Calendar now = (Calendar) k.day.clone();
         String month = I18n.sdf("LLLL").format(now.getTime()), sub = "";
         if (k.since > 0) {
             Calendar c = Calendar.getInstance();
@@ -2980,7 +2980,7 @@ public class Main extends Activity {
         float[] val = new float[7];
         String[] name = new String[7];
         java.text.SimpleDateFormat wd = I18n.sdf("EEE");
-        Calendar d = Calendar.getInstance();
+        Calendar d = (Calendar) k.day.clone();
         d.add(Calendar.DAY_OF_MONTH, -6);
         for (int i = 0; i < 7; i++) {
             val[i] = k.week[i] < 0 ? -1 : toUnit(k.week[i] / 10f);
@@ -6377,7 +6377,7 @@ public class Main extends Activity {
         place(f, line, 25, 190, cw, Math.max(1 / s, 1));
         fmKmRow(f, "Desde el encendido", Km.time(k.tripSec), kmCardNum(k.trip), 25, 215, cw);
         fmKmRow(f, "Últimos 7 días", k.weekDays < 2 ? "" : I18n.f("promedio %s al día", Math.round(toUnit(k.weekSum / 10f) / k.weekDays) + " " + unit()), kmWhole(k.weekSum), 25, 270, cw);
-        String month = I18n.sdf("LLLL").format(new Date()), sub = "";
+        String month = I18n.sdf("LLLL").format(k.day.getTime()), sub = "";
         if (k.since > 0) {
             Calendar c = Calendar.getInstance();
             c.set(k.since / 10000, k.since / 100 % 100 - 1, k.since % 100);
@@ -6391,7 +6391,7 @@ public class Main extends Activity {
         float[] val = new float[7];
         String[] name = new String[7];
         java.text.SimpleDateFormat wd = I18n.sdf("EEE");
-        Calendar d = Calendar.getInstance();
+        Calendar d = (Calendar) k.day.clone();
         d.add(Calendar.DAY_OF_MONTH, -6);
         for (int i = 0; i < 7; i++) {
             val[i] = k.week[i] < 0 ? -1 : toUnit(k.week[i] / 10f);
@@ -10563,7 +10563,7 @@ public class Main extends Activity {
             y += ch + 10;
         }
         // los días que quepan (dejando el renglón del atardecer)
-        int[] sun = Double.isNaN(sunLat) ? null : sunTimes(sunLat, sunLon, Calendar.getInstance());
+        int[] sun = Double.isNaN(sunLat) ? null : sunTimes(sunLat, sunLon, Clock.cal(this));
         float rh = 30 * f1, sunH = sun != null ? 24 * f1 : 0;
         for (int i = 1; i < n.days.size() && y + rh + sunH <= hh; i++) {
             Weather.Day dd = n.days.get(i);
@@ -17103,7 +17103,7 @@ public class Main extends Activity {
     private void updateClock() {
         updateIdleClock();
         if (timeTv == null) return;
-        Date now = clockDemo != null ? clockDemo : new Date();
+        Date now = clockDemo != null ? clockDemo : Clock.date(this);
         String fmt = prefs.getString("clock", "auto");
         boolean h24 = "24".equals(fmt) || ("auto".equals(fmt) && android.text.format.DateFormat.is24HourFormat(this));
         txt(timeTv, I18n.sdf(h24 ? "HH:mm" : "h:mm a").format(now));
@@ -17169,7 +17169,7 @@ public class Main extends Activity {
 
     /** «Buenos días/Buenas tardes/Buenas noches, <nombre>» en el idioma del launcher (inicio y bienvenida). */
     private String greetingText() {
-        int hr = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        int hr = Clock.cal(this).get(Calendar.HOUR_OF_DAY);
         String saludo = I18n.t(hr >= 5 && hr < 12 ? "Buenos días" : (hr >= 12 && hr < 19 ? "Buenas tardes" : "Buenas noches"));
         String nombre = prefs.getString("user_name", "").trim();
         return nombre.length() > 0 ? saludo + ", " + nombre : saludo;
@@ -19698,7 +19698,7 @@ public class Main extends Activity {
     /** Amanecer y atardecer de hoy si el modo automático los usa y ya hay ubicación; si no, null (horas fijas). */
     private int[] sunToday() {
         if (!prefs.getBoolean("auto_sun", false) || Double.isNaN(sunLat)) return null;
-        return sunTimes(sunLat, sunLon, Calendar.getInstance());
+        return sunTimes(sunLat, sunLon, Clock.cal(this));
     }
 
     /** Modo automático: ¿estamos en el horario oscuro? (por defecto de 6 p. m. a 6 a. m., como siempre). */
@@ -19719,7 +19719,7 @@ public class Main extends Activity {
                 return brightDark;
             }
         }
-        Calendar c = Calendar.getInstance();
+        Calendar c = Clock.cal(this);
         int m = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
         int a = prefs.getInt("dark_start", 18 * 60), b = prefs.getInt("dark_end", 6 * 60);
         int[] sun = sunToday();

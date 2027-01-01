@@ -36,8 +36,6 @@ final class Km {
     private static final int MAX_JUMP = 20000;
     /** Dva čitanja razmaknuta više od ovoga nisu praćenje: Android je gasio StradaOS ili je jedinica spavala. */
     private static final long GAP_MS = 100000, SAVE_MS = 60000;
-    /** Posle paljenja, dok ga ne podese GPS ili internet, sat jedinice ume da bude na fabričkom datumu. */
-    private static final int YEAR_OK = 2026;
     private static final int KEEP_DAYS = 70;
     private static final int DECI = 0, SEC = 1, MEAS = 2, TRIPS = 3;
 
@@ -45,6 +43,8 @@ final class Km {
     /** Dan (20261228) → pređeno, sekunde vožnje, koliko od pređenog je pokriveno vremenom, broj vožnji. */
     private static final TreeMap<Integer, int[]> days = new TreeMap<Integer, int[]>();
     private static int last = -1, since;
+    /** Poslednji broj od kutije. Ispred je {@link #last} dok se ne zna kom danu razlika pripada. */
+    private static int seen = -1;
     /** Kilometraža na početku vožnje; -1 dok posle paljenja ne stigne prvi broj. */
     private static int tripBase = -1, tripSec, tripMeas;
     private static boolean tripCounted;
@@ -54,7 +54,7 @@ final class Km {
     private static void open(Context c) {
         if (store != null) return;
         store = c.getSharedPreferences(FILE, 0);
-        last = store.getInt("last", -1);
+        last = seen = store.getInt("last", -1);
         since = store.getInt("since", 0);
         days.clear();
         for (String x : store.getString("days", "").split(";")) {
@@ -93,7 +93,12 @@ final class Km {
         long now = SystemClock.elapsedRealtime();
         boolean fresh = tripBase < 0;
         if (fresh) { tripBase = v; dirty = true; }
-        if (cal.get(Calendar.YEAR) < YEAR_OK) return;   // razlika ostaje da se upiše kad sat bude tačan
+        seen = v;
+        cal = Clock.fix(c, cal);
+        if (cal == null) {   // razlika se već vidi, a danu se upiše kad datum bude tačan
+            if (now - savedAt >= SAVE_MS) save(c);
+            return;
+        }
         int d = v - last;
         if (last < 0 || d < 0 || d > MAX_JUMP) {
             if (last < 0 || since == 0) since = key(cal);
@@ -159,6 +164,8 @@ final class Km {
         int prevMonth;
         /** Od kog dana se broji (20261228), ako je to u ovom mesecu; 0 = ceo mesec je tu. */
         int since;
+        /** Dan za koji sve ovo važi, sa ispravljenim datumom ({@link Clock}). */
+        Calendar day;
     }
 
     /** null dok kutija bar jednom ne javi kilometražu. */
@@ -167,14 +174,19 @@ final class Km {
     static synchronized Snap snap(Context c, Calendar cal) {
         open(c);
         if (last < 0) return null;
+        Calendar ok = Clock.fix(c, cal);
+        if (ok != null) cal = ok;
         Snap s = new Snap();
         int day = key(cal), m = day / 100;
-        s.total = last;
+        int wait = seen - last;   // pređeno, a još nije upisano nijednom danu jer je datum pogrešan
+        if (wait < 0 || wait > MAX_JUMP) wait = 0;
+        s.day = cal;
+        s.total = last + wait;
         int[] t = days.get(day);
-        s.today = t == null ? 0 : t[DECI];
-        s.todaySec = t == null ? -1 : time(t[DECI], t[SEC], t[MEAS]);
+        s.today = (t == null ? 0 : t[DECI]) + wait;
+        s.todaySec = t == null ? -1 : time(s.today, t[SEC], t[MEAS]);
         s.trips = t == null ? 0 : t[TRIPS];
-        s.trip = tripBase < 0 ? 0 : Math.max(0, last - tripBase);
+        s.trip = tripBase < 0 ? 0 : Math.max(0, last + wait - tripBase);
         s.tripSec = time(s.trip, tripSec, tripMeas);
         Calendar d = (Calendar) cal.clone();
         d.add(Calendar.DAY_OF_MONTH, -6);
@@ -182,6 +194,7 @@ final class Km {
             int k = key(d);
             int[] x = days.get(k);
             s.week[i] = k < since ? -1 : x == null ? 0 : x[DECI];
+            if (i == 6 && wait > 0) s.week[i] = Math.max(0, s.week[i]) + wait;
             s.weekday[i] = d.get(Calendar.DAY_OF_WEEK);
             if (s.week[i] >= 0) { s.weekSum += s.week[i]; s.weekDays++; }
             d.add(Calendar.DAY_OF_MONTH, 1);
@@ -192,6 +205,7 @@ final class Km {
             if (em == m) s.month += e.getValue()[DECI];
             else if (em == pm) s.prevMonth += e.getValue()[DECI];
         }
+        s.month += wait;
         if (since > pm * 100 + 1) s.prevMonth = -1;
         if (since > m * 100 + 1) s.since = since;
         return s;
@@ -199,7 +213,7 @@ final class Km {
 
     static synchronized String report(Context c) {
         Snap s = snap(c);
-        return s == null ? "nema" : "danas " + s.today + ", od paljenja " + s.trip + ", 7 dana " + s.weekSum + ", mesec " + s.month + " (u 0,1 km, od " + since + ")";
+        return s == null ? "nema" : "danas " + s.today + ", od paljenja " + s.trip + ", 7 dana " + s.weekSum + ", mesec " + s.month + " (u 0,1 km, od " + since + (seen > last ? ", čeka datum " + (seen - last) : "") + "), sat: " + Clock.report(c);
     }
 
     /** „0:52 h" ili "" ako se vreme ne zna. */
