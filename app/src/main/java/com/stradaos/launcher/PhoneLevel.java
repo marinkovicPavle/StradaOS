@@ -32,8 +32,8 @@ final class PhoneLevel {
     private static final String PKG = "com.goodocom.gocsdk", SERVICE = "com.goodocom.gocsdk.service.GocsdkService";
     private static final String I_SERVICE = "com.goodocom.gocsdk.IGocsdkService", ROW = "onSerialCommand:", END = "kraj";
     private static final int T_ASK = 112;
-    /** IA = veza prekinuta, IB = telefon povezan, PSssbb = signal i baterija. */
-    private static final String READ = "p=$(/system/bin/pidof " + PKG + ") && /system/bin/logcat -d -b main -v raw --pid=$p -s CommandParser:D"
+    /** IA = veza prekinuta, IB = telefon povezan, PSssbb = signal i baterija. Red se bira po tekstu, ne po oznaci u logu. */
+    private static final String READ = "p=$(/system/bin/pidof " + PKG + ") && /system/bin/logcat -d -b main -v raw --pid=$p"
         + " | /system/bin/grep -E '^" + ROW + "(I[AB]|PS[0-9]{4})' | /system/bin/tail -n 20; echo " + END;
 
     /** 0–5; -1 dok telefon ne javi. */
