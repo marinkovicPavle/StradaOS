@@ -2742,3 +2742,5 @@ Direccionales en el auto	Turn signals on the car
 Mientras una direccional está encendida: la flecha y las luces del auto 3D	While a turn signal is on: the arrow and the lights on the 3D car
 Cambiar izquierda y derecha	Swap left and right
 Solo si al poner la izquierda se enciende la derecha	Only if the right one lights up when you signal left
+Batería y señal del celular	Phone battery and signal
+Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan). Se leen del registro del sistema, con root	Next to the Bluetooth icon, while the phone is on the screen's Bluetooth (not available with CarPlay). Read from the system log, using root

@@ -274,13 +274,22 @@ public class NotifArt extends AccessibilityService {
         }}.start();
     }
 
-    private static void root(String cmd) throws Exception {
+    /** Pušta jednu komandu preko root-a i vraća šta je ispisala; null ako ne završi za 10 s. Ne zvati sa glavne niti. */
+    static String root(String cmd) throws Exception {
         Process p = new ProcessBuilder(su, "-c", cmd).redirectErrorStream(true).start();
         try {
             p.getOutputStream().close();
-            for (int i = 0; i < 100; i++) {
-                try { p.exitValue(); return; } catch (IllegalThreadStateException e) { Thread.sleep(100); }
+            java.io.InputStream in = p.getInputStream();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            for (int i = 0; i < 200; i++) {
+                boolean done = true;
+                try { p.exitValue(); } catch (IllegalThreadStateException e) { done = false; }
+                while (in.available() > 0) { int n = in.read(buf); if (n <= 0) break; out.write(buf, 0, n); }
+                if (done) return out.toString("UTF-8");
+                Thread.sleep(50);
             }
+            return null;
         } finally { p.destroy(); }
     }
 

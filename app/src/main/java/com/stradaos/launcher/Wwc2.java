@@ -380,7 +380,7 @@ final class Wwc2 {
         b.append("\n  svetla: ").append(lights(p)).append(" (").append(lightsRaw).append("), viđena upaljena: ").append(lightsSeen(p) ? "da" : "ne")
             .append(" · kilometraža: ").append(odoDeci).append(p.getBoolean("wwc2_odo", false) ? ", koristi se" : ", ne koristi se");
         synchronized (turnSeen) { b.append("\n  žmigavci: ").append(turn).append(", viđeno: ").append(turnSeen); }
-        b.append(" · kilometri: ").append(Km.report(c));
+        b.append(" · kilometri: ").append(Km.report(c)).append("\n  baterija i signal telefona: ").append(PhoneLevel.report());
         if (hasCar(c)) b.append("\n  CAN kutija:\n    ").append(canData(c).replace("\n", "\n    "));
         return b.toString();
     }
