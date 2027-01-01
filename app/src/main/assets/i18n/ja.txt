@@ -1766,8 +1766,6 @@ Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet	購入
 Desbloquear	ロック解除
 Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.	寄付でロック解除できます。StradaOSの全機能は引き続き無料です。
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	この車載機でロック解除済みです。寄付ありがとうございます！
-Prueba: volver a aplicar sin código	テスト：コードなしで再適用
-Prueba: desbloquear como en la versión normal	テスト：通常版と同様にロック解除
 1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. Ko-fiで5 USDを寄付してください：スマホでコードをスキャンするか、{}にアクセスしてください。
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. 寄付メッセージにこの画面のIDを書いてください：
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. STRD-XXXX-XXXX形式のコードを、通常は当日中にお送りします。「コードを持っています」に入力してください。
@@ -2412,7 +2410,7 @@ Esperando datos del escáner	スキャナーのデータを待っています
 En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	どのテーマでも上部のバーに表示されます。タップすると車両パネルが開きます
 Botón en la barra	バーのボタン
 Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	Wi-Fiの横にあります。タップでデータの表示／非表示、長押しでこの画面を開きます
-Datos (hasta 4)	データ（最大4つ）
+Datos (hasta 8)	データ（最大8つ）
 Lugar {}	表示位置{}
 Ya hay {}: quita uno para elegir este	すでに{}個あります。これを選ぶには1つ外してください
 Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	選んだ順に表示されます。画面にすべて収まらない場合は、数秒ごとに切り替わります
@@ -2590,3 +2588,129 @@ No encontramos compras	購入が見つかりませんでした
 Google Play no tiene temas comprados con la cuenta que está usando ahora. Si ya compraste uno, revisa la cuenta, sobre todo si tienes varias:\n\n1. Abre Play Store y toca tu foto, arriba a la derecha.\n2. Elige la cuenta con la que compraste. Es la del correo donde te llegó el recibo de Google.\n3. Vuelve a StradaOS y toca «Restaurar compras» otra vez.\n\nSi todavía no sale, apaga y enciende la pantalla e inténtalo de nuevo.	Google Playが現在使用しているアカウントで購入したテーマはありません。すでに購入済みの場合は、アカウントを確認してください。複数のアカウントがある場合は特にご注意ください：\n\n1. Playストアを開き、右上の写真をタップします。\n2. 購入に使ったアカウントを選びます。Googleの領収書が届いたメールアドレスです。\n3. StradaOSに戻り、もう一度「購入を復元」をタップします。\n\nそれでも表示されない場合は、車載機を再起動してもう一度お試しください。
 Abrir Play Store	Playストアを開く
 Volumen de Android: {} · fijo: {} · último toque: {}	Androidの音量：{} · 固定：{} · 最後のタップ：{}
+Se abrió a pantalla completa, aunque las ventanas libres están encendidas. Prueba en este orden:\n\n1. Apaga y enciende la pantalla. Después de encender las ventanas libres hace falta una vez.\n2. Cierra la app en Recientes y vuelve a abrirla desde StradaOS.\n3. Prueba con otra app: algunas no aceptan ventanas.\n\nSi ninguna se abre en ventana, tu pantalla no las permite. Eso depende del fabricante y StradaOS no lo puede cambiar.	フリーフォームウィンドウはオンですが、全画面で開きました。次の順にお試しください：\n\n1. 画面の電源を切って入れ直します。フリーフォームウィンドウをオンにした後、一度必要です。\n2. 「最近使ったアプリ」でアプリを閉じ、StradaOS から開き直します。\n3. 別のアプリで試します。ウィンドウに対応しないアプリもあります。\n\nどのアプリもウィンドウで開かない場合、お使いの画面では使えません。これはメーカーによるもので、StradaOS では変更できません。
+¿Se ven las barras de Android?	Android のバーが表示されますか？
+Al tener otra app en una ventana	別のアプリがウィンドウにあるとき
+Mientras haya otra app en una ventana, Android muestra sus barras y StradaOS no siempre las puede esconder. Al quitar la ventana, la de arriba (la hora y los avisos) se esconde sola.\n\nLa barra con Atrás, Inicio y Recientes se esconde en Ajustes → Sistema → «Ocultar la barra del sistema». Algunas pantallas la dejan fija.	別のアプリがウィンドウにある間、Android は自身のバーを表示し、StradaOS では隠せないことがあります。ウィンドウを閉じると、上のバー（時刻と通知）は自動で隠れます。\n\n「戻る」「ホーム」「最近使ったアプリ」のバーは、設定 → システム →「システムバーを隠す」で隠せます。固定されたままの画面もあります。
+Ojo: para ver otras apps en las tarjetas hace falta Android 9 o más nuevo con ventanas libres, y algunas pantallas no las permiten. El mapa y los videos de StradaOS se ven en todas.	ご注意：カードに他のアプリを表示するには、フリーフォームウィンドウに対応した Android 9 以降が必要で、対応しない画面もあります。StradaOS の地図と動画はすべての画面で表示されます。
+Llenar el círculo con el ícono	アイコンで円を埋める
+El fondo del ícono llega hasta el borde del círculo. Los íconos sin fondo quedan igual	アイコンの背景が円の端まで広がります。背景のないアイコンは変わりません
+Fuente del reproductor	プレーヤーのソース
+Automática: lo que suene. Si eliges una app, la tarjeta se queda con la canción de esa app aunque el celular mande otra por Bluetooth. Mientras esa app no tenga canción, sigue en automática	自動：再生中のもの。アプリを選ぶと、スマートフォンが Bluetooth で別の曲を送っても、カードはそのアプリの曲のままになります。そのアプリに曲がない間は自動のままです
+Ojo: Android borra esta copia si desinstalas StradaOS. Antes de desinstalarlo usa «Guardar una copia» → «Elegir otra carpeta…»	ご注意：StradaOS をアンインストールすると、Android はこのバックアップを削除します。その前に「バックアップを保存」→「別のフォルダーを選択…」をお使いください
+Ojo: Android borra esa carpeta si desinstalas StradaOS. Si vas a desinstalarlo, guarda otra copia con «Elegir otra carpeta…» o copia este archivo a otro lugar.	ご注意：StradaOS をアンインストールすると、Android はこのフォルダーを削除します。アンインストールする場合は、「別のフォルダーを選択…」で別のバックアップを保存するか、このファイルを別の場所にコピーしてください。
+Si la guardaste antes de reinstalar StradaOS, Android no la muestra aquí: búscala en la carpeta StradaOS de la memoria o en tu USB	StradaOS を再インストールする前に保存した場合、Android はここに表示しません。ストレージの StradaOS フォルダーまたは USB を探してください
+Faltan temas por activar	有効化が必要なテーマがあります
+Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	設定は元に戻りました。有効化が必要：{}。\n\nこれらは ID {1} で有効化されましたが、この画面の ID は現在 {2} です。ID は、画面を初期化したときや、バックアップを別の画面に移したときに変わります。\n\nstradaos.org（お問い合わせ）から両方の ID をお知らせください。無料で再度有効化します。
+ID de esta pantalla	この画面の ID
+Te lo pedimos si escribes por un tema que ya tenías	すでにお持ちのテーマについてご連絡いただく際にお尋ねします
+# 2.61: datos propios del OBD (#152)
+Datos propios	カスタムデータ
+Avanzado: agrega los de tu marca (caja, tanque…) o importa una lista de Torque Pro	上級者向け：お使いのメーカー独自のデータ（変速機、燃料タンクなど）を追加するか、Torque Proのリストを読み込みます
+En pausa	一時停止中
+Volver a intentar	再試行
+El escáner se desconectó dos veces al leer tus datos, así que StradaOS los dejó en pausa. Lo demás sigue funcionando	データの読み取り中にスキャナーが2回切断されたため、StradaOSは一時停止しました。その他の機能は引き続き動作します
+Tus datos	あなたのデータ
+También salen en el panel del vehículo, en «Datos en vivo» y, si los eliges, en la barra de arriba. Para que uno avise, tócalo y elige «Avisos»	車両パネルと「ライブデータ」にも表示され、選択すれば上部バーにも表示されます。通知を受け取るには、データをタップして「お知らせ」を選んでください
+Agregar un dato	データを追加
+Con su cabecera, su PID y su fórmula	ヘッダー、PID、計算式を指定
+Importar una lista de Torque Pro	Torque Proのリストを読み込む
+Un archivo .csv de la memoria o de una USB	ストレージまたはUSBの.csvファイル
+Agregar ejemplos	例を追加
+Cuatro datos que contesta el auto simulado, para conocer la función	機能を試すための、シミュレーション車両が応答する4つのデータ
+Eliminar todos	すべて削除
+Qué son y de dónde salen	データの内容と入手方法
+StradaOS solo lee: nunca cambia nada en el auto	StradaOSは読み取り専用です。車両を変更することは一切ありません
+Buscando listas…	リストを検索中…
+No se encontró ninguna lista	リストが見つかりません
+Copia el archivo .csv de Torque Pro en la memoria de la pantalla o en una USB y vuelve a intentarlo.	Torque Proの.csvファイルを画面のストレージまたはUSBにコピーして、もう一度お試しください。
+Elige la lista	リストを選択
+Sin aviso	通知なし
+Quitar los avisos	通知を解除
+Revisa el dato	データを確認してください
+Cabecera (computador)	ヘッダー（制御ユニット）
+General	共通
+Fórmula	計算式
+Mínimo	最小値
+Máximo	最大値
+Leerlo	読み取る
+Eliminar	削除
+Ya hay {} encendidos: apaga uno primero	すでに{}件がオンです。先に1つオフにしてください
+PID (en hexadecimal)	PID（16進数）
+Aceite de la caja	変速機オイル
+7E0 = motor · 7E1 = caja · vacío = general	7E0 = エンジン · 7E1 = 変速機 · 空欄 = 共通
+21D9 o 221E1C	21D9 または 221E1C
+El máximo tiene que ser mayor que el mínimo	最大値は最小値より大きくしてください
+Ya hay {} datos guardados: elimina alguno	すでに{}件のデータが保存されています。いくつか削除してください
+Quedó guardado, pero apagado: ya hay {} encendidos	保存しましたがオフです。すでに{}件がオンです
+¿Eliminar este dato?	このデータを削除しますか？
+¿Eliminar todos tus datos?	すべてのデータを削除しますか？
+Se borran de esta pantalla. En el auto no cambia nada.	この画面から削除されます。車両には何も変更はありません。
+Preguntándole al auto…	車両に問い合わせ中…
+Está fuera del mínimo y el máximo que pusiste: revisa la fórmula	設定した最小値と最大値の範囲外です。計算式を確認してください
+El auto contestó. Falta la fórmula	車両が応答しました。計算式がありません
+Respuesta	応答
+El auto contestó	車両が応答しました
+No salió el dato	データを取得できませんでした
+El escáner no contestó a tiempo. Vuelve a intentarlo	スキャナーが時間内に応答しませんでした。もう一度お試しください
+Este archivo no es una lista de Torque Pro. Tiene que ser un .csv con las columnas Name, ModeAndPID y Equation.	このファイルはTorque Proのリストではありません。Name、ModeAndPID、Equationの列を含む.csvが必要です。
+Datos agregados: {}	追加したデータ: {}
+Quedaron apagados: enciende los que quieras ver, hasta {} a la vez.	オフの状態です。表示したいものをオンにしてください（同時に最大{}件）。
+No se agregaron porque pueden cambiar algo en el auto: {}	車両を変更する可能性があるため追加しませんでした: {}
+No se agregaron porque StradaOS no entiende su código o su fórmula: {}	StradaOSがコードまたは計算式を認識できないため追加しませんでした: {}
+Ya los tenías: {}	すでにあります: {}
+Lista de Torque Pro	Torque Proのリスト
+Además de los datos estándar, muchos autos entregan otros que cambian con la marca y el modelo: la temperatura de la caja automática, los litros del tanque, la presión de un turbo…\n\nPara leer uno hacen falta su cabecera (el computador), su PID y su fórmula. Los publican otros dueños en foros de tu modelo, casi siempre como listas para Torque Pro (.csv): puedes importarlas aquí.\n\n1. Agrega el dato o importa la lista.\n2. Tócalo y elige «Probar» con el motor en marcha.\n3. Compáralo con otro escáner o con lo esperable: una fórmula de otro modelo puede dar un número equivocado.\n\nStradaOS solo lee. Los códigos que pueden cambiar algo en el auto no se envían.	標準データのほかに、多くの車両はメーカーや車種によって異なるデータを提供します。自動変速機の温度、燃料タンクの残量（リットル）、ターボ圧などです。\n\n読み取るには、ヘッダー（制御ユニット）、PID、計算式が必要です。ほかのオーナーが車種別のフォーラムで、多くはTorque Pro用のリスト（.csv）として公開しており、ここで読み込めます。\n\n1. データを追加するか、リストを読み込みます。\n2. エンジンをかけた状態でデータをタップし、「テスト」を選びます。\n3. ほかのスキャナーや想定される値と比べてください。別の車種の計算式では誤った数値になることがあります。\n\nStradaOSは読み取り専用です。車両を変更する可能性のあるコードは送信しません。
+Este escáner no deja usar esa cabecera (les pasa a algunos ELM327 muy básicos)	このスキャナーではそのヘッダーを使用できません（ごく基本的なELM327で起こることがあります）
+Este auto no usa CAN: aquí solo se pueden leer datos propios sin cabecera	この車両はCANを使用していません。ここではヘッダーなしのカスタムデータのみ読み取れます
+Este auto usa cabeceras de 29 bits, como 18DA10F1	この車両は18DA10F1のような29ビットのヘッダーを使用します
+Este auto usa cabeceras de 3 cifras, como 7E0	この車両は7E0のような3桁のヘッダーを使用します
+Este escáner no vuelve bien a la lectura normal después de usar esa cabecera, así que StradaOS no la usa	このスキャナーはそのヘッダーの使用後に通常の読み取りへ正しく戻らないため、StradaOSでは使用しません
+El escáner no volvió a la lectura normal	スキャナーが通常の読み取りに戻りませんでした
+Se cortó la conexión con el escáner al pedir este dato	このデータの要求中にスキャナーとの接続が切れました
+El PID va en hexadecimal: 4 cifras (21D9) o 6 (221E1C)	PIDは16進数で入力します: 4桁（21D9）または6桁（221E1C）
+Ese código puede cambiar algo en el auto. StradaOS solo lee, así que no lo envía	そのコードは車両を変更する可能性があります。StradaOSは読み取り専用のため送信しません
+La cabecera debe ser de diagnóstico: 3 cifras (7E1) o, en autos de 29 bits, 18DAxxF1	ヘッダーは診断用である必要があります: 3桁（7E1）、29ビットの車両では18DAxxF1
+El auto no tiene ese dato (lo rechazó)	車両にそのデータはありません（拒否されました）
+El auto no contestó. Revisa la cabecera y el PID, y que el motor esté encendido	車両が応答しませんでした。ヘッダーとPID、エンジンがかかっていることを確認してください
+No entiendo la fórmula. Ejemplo: A*256+B o (A-40)/2	計算式を認識できません。例: A*256+B または (A-40)/2
+StradaOS todavía no entiende esta función de Torque: {}	StradaOSはこのTorque関数にまだ対応していません: {}
+La fórmula usa {}, pero la respuesta del auto no trae tantos bytes	計算式は{}を使用していますが、車両の応答にはそれだけのバイトがありません
+La fórmula no da un número con esta respuesta	この応答では計算式から数値が得られません
+# 2.61: prueba gratis de temas y aviso en celulares
+Usa {} gratis durante {1} minutos. No se cobra nada ni tienes que poner una tarjeta.	{}を{1}分間無料で使えます。料金はかからず、カードの登録も不要です。
+La prueba es una sola vez por tema y los minutos solo cuentan con la pantalla encendida. Al terminar vuelve el tema que tienes ahora; si vas andando, cambia cuando el carro se detenga.	お試しは各テーマ1回のみで、時間は画面がオンの間だけカウントされます。終了すると今のテーマに戻ります。走行中の場合は、停車してから切り替わります。
+Si empiezas, se termina la prueba de {}.	開始すると、{}のお試しは終了します。
+Empezar la prueba	お試しを始める
+¿Quieres probarlo antes?	先に試してみますか？
+Ya probaste {} en este equipo. La prueba gratis es una sola vez por tema.	{}はこの端末ですでにお試し済みです。無料のお試しは各テーマ1回のみです。
+¿Vas a usar StradaOS en tu carro?	StradaOSを車で使いますか？
+StradaOS está hecha para la pantalla Android del carro. También sirve una tablet o un celular que ya no uses, fijo en el tablero y acostado.\n\nSi tu carro tiene pantalla Android, instálala allá para aprovecharla mejor.	StradaOSは車のAndroid画面向けに作られています。使わなくなったタブレットやスマホを横向きでダッシュボードに固定して使うこともできます。\n\n車にAndroid画面があるなら、そちらにインストールするのがおすすめです。
+Usarla en este equipo	この端末で使う
+Cómo instalarla en mi pantalla	車の画面へのインストール方法
+Instalar StradaOS en la pantalla del carro	車の画面にStradaOSをインストールする
+1. En la pantalla del carro, abre Google Play y busca «StradaOS».\n2. Instálala y elígela como pantalla de inicio.\n3. Si compraste un tema, entra allá con la misma cuenta de Google y toca «Restaurar compras».\n\nEn stradaos.org está la guía completa.	1. 車の画面でGoogle Playを開き、「StradaOS」を検索します。\n2. インストールして、ホーム画面に設定します。\n3. テーマを購入済みの場合は、同じGoogleアカウントでログインし、「購入を復元」をタップします。\n\n詳しいガイドはstradaos.orgにあります。
+1. En la pantalla del carro, abre stradaos.org y descarga StradaOS. También puedes descargarla aquí y pasar el archivo con una memoria USB.\n2. Ábrelo para instalarla. Funciona desde Android 4.1.\n3. Elige StradaOS como pantalla de inicio.	1. 車の画面でstradaos.orgを開き、StradaOSをダウンロードします。ここでダウンロードして、USBメモリでファイルを移すこともできます。\n2. ファイルを開いてインストールします。Android 4.1以降で動作します。\n3. ホーム画面にStradaOSを設定します。
+Recorridos y puntos	軌跡と地点
+Agregar un archivo	ファイルを追加
+GPX, KML, KMZ o GeoJSON, de la memoria o de una USB: se ve sobre el mapa del inicio	本体または USB の GPX、KML、KMZ、GeoJSON：ホーム画面の地図に表示します
+Puntos: {}	地点：{}
+El archivo no tiene recorridos ni puntos	ファイルに軌跡も地点もありません
+El archivo es muy grande para esta pantalla	ファイルが大きすぎて、この画面では使えません
+Buscando recorridos…	軌跡を探しています…
+No se encontró ningún recorrido	軌跡が見つかりません
+Copia el archivo .gpx, .kml, .kmz o .geojson en la memoria de la pantalla o en una USB y vuelve a intentarlo.	.gpx、.kml、.kmz、.geojson のファイルを本体または USB にコピーして、もう一度お試しください。
+Elige el recorrido	軌跡を選択
+Ya hay {} archivos: quita uno primero	すでに {} 個のファイルがあります。先に 1 つ削除してください
+Ver en el mapa	地図で見る
+Mostrar en el mapa	地図に表示
+Ir al inicio del recorrido	軌跡の始点へ行く
+Ir a un punto…	地点へ行く…
+Punto {}	地点 {}
+Recorrido agregado: {}	軌跡を追加しました：{}
+Leyendo el archivo…	ファイルを読み込んでいます…
+¿Quitar este recorrido?	この軌跡を削除しますか？
+Espera a que el mapa encuentre tu ubicación	地図が現在地を見つけるまでお待ちください
+Mostrar el saludo	あいさつを表示
+«Buenos días» y tu nombre, arriba en la pantalla de inicio	ホーム画面の上部に「おはようございます」と名前を表示します
+{} no muestra el saludo	{} ではあいさつは表示されません

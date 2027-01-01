@@ -6,7 +6,7 @@ def th(k,i):
 def pres(t): return f"<pre>{html.escape(t)}</pre>"
 nav="".join(f'<a href="#{i}">{n}</a>' for i,n,_,_,_ in X); o=[]
 for i,n,k,nt,ts in X:
-    im="" if not k else '<div class="im">'+"".join(f'<figure><img src="{th(k,j)}" alt="{k}-{j}"><figcaption>{j}</figcaption></figure>' for j in range(1,6))+"</div>"
+    im="" if not k else '<div class="im">'+"".join(f'<figure><img src="{th(k,j)}" alt="{k}-{j}"><figcaption>{j}</figcaption></figure>' for j in range(1,7))+"</div>"
     b="".join(f'<article><header><h3>{html.escape(a)}</h3><button type="button">Copiar</button></header>{pres(t)}</article>' for a,t in ts)
     o.append(f'<section id="{i}"><h2>{n}</h2><p class="n">{nt}</p>{im}{b}</section>')
 open("/home/claude/hoja/index.html","w",encoding="utf8").write('''<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Anuncio de Halo y fin de año</title>
@@ -22,6 +22,6 @@ h2{font-weight:900;font-size:30px;letter-spacing:-.02em;margin:46px 0 6px}.n{col
 article{background:var(--c);border-radius:18px;margin-bottom:16px;overflow:hidden}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 12px 0 18px}h3{font-size:16px;margin:0}
 button{flex:none;font:700 16px Roboto,sans-serif;background:var(--a);color:#fff;border:0;border-radius:22px;min-height:44px;padding:0 22px;cursor:pointer}button.ok{background:#17803d}:focus-visible{outline:3px solid light-dark(#121316,#fff);outline-offset:2px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0;padding:10px 18px 18px}footer{height:60px}</style></head><body>
-<div class="h"><div class="w"><h1>Anuncio de Halo y fin de año</h1><p><b>La 2.57.0 con Halo ya está en Google Play:</b> puedes publicar cuando quieras, idealmente el 30 o 31 de diciembre.</p></div></div>
+<div class="h"><div class="w"><h1>Anuncio de Halo y fin de año</h1><p><b>Publica solo cuando Google Play ya muestre la 2.61:</b> los textos anuncian la prueba gratis de 20 minutos, que empieza en esa versión. Idealmente, el 30 o 31 de diciembre.</p></div></div>
 <nav><div class="w">'''+nav+'</div></nav><main class="w">'+"".join(o)+'''</main><footer></footer>
 <script>{document.querySelectorAll('article button').forEach(b=>b.onclick=async()=>{const p=b.closest('article').querySelector('pre');try{await navigator.clipboard.writeText(p.textContent);b.textContent='Copiado';b.className='ok';setTimeout(()=>{b.textContent='Copiar';b.className=''},1800)}catch(e){getSelection().selectAllChildren(p);b.textContent='Texto seleccionado'}})}</script></body></html>''')
