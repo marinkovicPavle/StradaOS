@@ -19,6 +19,8 @@ class ThemeThumb extends View {
     boolean selected;
     /** Kartica „CarPlay / Android Auto" u donjoj traci, na strani auta. */
     boolean card;
+    /** Mapa preko celog ekrana: kartice stoje na njoj. */
+    boolean full;
     private final float s;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
@@ -77,6 +79,7 @@ class ThemeThumb extends View {
         float cw = w - 2 * pad, crad = u * 0.045f;
 
         float mapX, mapY, mapW, mapH;
+        if (full) { fullMap(c, w, h, rad, pad, gap, top, crad, u); return; }
         if (!portrait) {
             float carW = car ? cw * 0.30f : 0, audW = cw * (car ? 0.25f : 0.30f);
             float leftW = playerLeft ? audW : carW, rightW = playerLeft ? carW : audW;
@@ -100,7 +103,11 @@ class ThemeThumb extends View {
         }
         map(c, mapX, mapY, mapW, mapH, crad, u);
         dock(c, pad, cw, h, dockH, u);
+        frame(c, w, h, rad);
+    }
 
+    /** Okvir teme koja je u upotrebi. */
+    private void frame(Canvas c, float w, float h, float rad) {
         if (selected) {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(2.5f * s);
@@ -108,6 +115,43 @@ class ThemeThumb extends View {
             r.set(1.25f * s, 1.25f * s, w - 1.25f * s, h - 1.25f * s);
             c.drawRoundRect(r, rad, rad, p);
         }
+    }
+
+    /** Kao Main.buildFull: mapa svuda, auto gore sa strane, ispod njega brzina, naspram njih muzika, Apps i CarPlay. */
+    private void fullMap(Canvas c, float w, float h, float rad, float pad, float gap, float top, float crad, float u) {
+        map(c, 0, 0, w, h, rad, u);
+        rr(c, 0, 0, w, top - gap, rad, a(Main.BG, 0.75f));
+        float hy = h * 0.035f, hh = u * 0.05f;
+        rr(c, pad, hy, pad + w * 0.13f, hy + hh, hh / 2, a(Main.TEXT, 0.85f));
+        rr(c, pad + w * 0.15f, hy + hh * 0.3f, pad + w * 0.25f, hy + hh * 0.8f, hh / 4, a(Main.MUTED, 0.8f));
+        p.setColor(a(Main.MUTED, 0.6f));
+        c.drawCircle(w - pad - hh / 2, hy + hh / 2, hh / 2, p);
+        float low = h * 0.2f, lowY = h - pad - low, carW = w * 0.28f, audW = w * 0.17f;
+        float carX = playerLeft ? w - pad - carW : pad, audX = playerLeft ? pad : w - pad - audW;
+        if (car) {   // samo auto: brzina je u kartici ispod
+            float ch = lowY - gap - top;
+            rr(c, carX, top, carX + carW, top + ch, crad, Main.CARD);
+            rr(c, carX + carW * 0.08f, top + ch * 0.1f, carX + carW * 0.34f, top + ch * 0.18f, crad * 0.3f, a(Main.TEXT, 0.8f));
+            rr(c, carX + carW * 0.16f, top + ch * 0.48f, carX + carW * 0.84f, top + ch * 0.7f, crad * 0.6f, a(Main.SOFT, 0.55f));
+            rr(c, carX + carW * 0.32f, top + ch * 0.34f, carX + carW * 0.68f, top + ch * 0.55f, crad * 0.6f, a(Main.SOFT, 0.55f));
+        }
+        rr(c, carX, lowY, carX + carW, lowY + low, crad, Main.CARD);
+        rr(c, carX + carW * 0.08f, lowY + low * 0.3f, carX + carW * 0.3f, lowY + low * 0.7f, crad * 0.3f, a(Main.TEXT, 0.85f));
+        rr(c, carX + carW * 0.42f, lowY + low * 0.4f, carX + carW * 0.62f, lowY + low * 0.62f, crad * 0.25f, a(Main.MUTED, 0.8f));
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.5f, low * 0.08f));
+        p.setColor(Main.RED);
+        c.drawCircle(carX + carW * 0.83f, lowY + low / 2, low * 0.24f, p);
+        playerTall(c, audX, top, audW, lowY - gap - top, crad);
+        float bw = (audW - gap) / 2;
+        for (int i = 0; i < 2; i++) {
+            float x = audX + i * (bw + gap);
+            rr(c, x, lowY, x + bw, lowY + low, crad, Main.CARD);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(i == (playerLeft ? 0 : 1) ? Main.RED : a(Main.SOFT, 0.7f));
+            c.drawCircle(x + bw / 2, lowY + low / 2, low * 0.2f, p);
+        }
+        frame(c, w, h, rad);
     }
 
     private void map(Canvas c, float mx, float my, float mw, float mh, float crad, float u) {

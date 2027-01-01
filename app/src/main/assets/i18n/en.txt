@@ -406,7 +406,7 @@ Abrir StradaOS al encender	Open StradaOS at startup
 Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)	For screens that always start on their factory menu (Android 4 to 9)
 ¿La música Bluetooth se corta o no aparece?	Bluetooth music cuts out or doesn't show?
 Qué hacer en cada caso	What to do in each case
-• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• It cuts out when you leave the Bluetooth app: leave with the Home button (the house), not Back. Back closes the factory app, and the music with it.\n\n• It doesn't play until you open the Bluetooth app: turn on “Open the Bluetooth music app when the phone connects” (right here). It opens the app for a moment and returns home.\n\n• The song doesn't show on the home screen (Android 5 or newer): turn on “Music from any app” above and give StradaOS notification access.\n\n• Check in Settings → Shortcuts & apps that “Bluetooth music” is your screen's Bluetooth app.
+• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• It cuts out when you leave the Bluetooth app: leave with the Home button (the house), not Back. Back closes the factory app, and the music with it.\n\n• It doesn't play until you open the Bluetooth app: turn on “Open the Bluetooth music app when the phone connects” (right here). It opens the app for a moment and returns home.\n\n• The song doesn't show on the home screen (Android 5 or newer): turn on “Music from any app” above and give StradaOS notification access.\n\n• Check in Settings → Apps that “Bluetooth music” is your screen's Bluetooth app.
 Sin permiso	No permission
 GPS apagado	GPS off
 Unidades	Units
@@ -469,7 +469,7 @@ Kilometraje del tablero cuando se hizo	Dashboard odometer when it was done
 Ocultas: {}	Hidden: {}
 Ocultar del cajón	Hide from the drawer
 Información de la app	App info
-Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Hidden. To show it again: Settings → Shortcuts & apps → Hidden apps
+Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Hidden. To show it again: Settings → Apps → Hidden apps
 Cajón de apps	App drawer
 Apps ocultas	Hidden apps
 No se ven en el cajón, pero siguen instaladas y se pueden poner en los botones	Not shown in the drawer, but still installed and available for the buttons
@@ -2788,3 +2788,14 @@ Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	It comes bac
 %s puertas	%s doors
 Abierto en marcha	Open while driving
 Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet.	If CarPlay or Android Auto is wireless, it will disconnect. The screen also loses internet.
+Las tarjetas van sobre el mapa, las apps se abren con el botón Apps y el auto se esconde al manejar	The cards sit on the map, apps open with the Apps button and the car hides while you drive
+«{}» ya está en el cajón de apps. ¿Quieres ponerlo también en la ventana Apps?	“{}” is now in the app drawer. Do you want to put it in the Apps window too?
+Poner en la ventana Apps	Put in the Apps window
+Kilómetros de hoy	Distance today
+Queda negra y la música sigue. Se enciende al tocarla. También está en los accesos rápidos	The screen goes black and the music keeps playing. Touch it to turn it back on. It's in the quick settings too
+Íconos de los botones	Button icons
+Las apps que trae la pantalla con íconos de StradaOS. Un ícono propio o un pack van primero	The apps that came with the unit get StradaOS icons. Your own icon or an icon pack comes first
+Cambia los íconos de los botones y del cajón de apps	Changes the icons of the buttons and the app drawer
+La abre la tarjeta al lado de Apps	The card next to Apps opens it
+Los botones vuelven a lo de siempre y se buscan las apps de fábrica	The buttons go back to default and factory apps are searched again
+La señal al lado de la velocidad, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, queda un círculo pálido	The sign next to the speed, with or without a route. The data comes from OpenStreetMap and needs internet the first time you drive a road; if the road has no limit mapped, a faint circle stays

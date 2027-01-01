@@ -4444,7 +4444,7 @@ public class Main extends Activity {
         speedSignTv.setGravity(Gravity.CENTER);
         speedSignTv.setVisibility(View.GONE);
         float sdx = gaugeTopLeft ? mapW - 58 : 12;
-        if (fullMap) place(card, speedSignTv, fx(FM_X + FM_W + 15, 58), boardH - 120, 58, 58); else place(card, speedSignTv, sdx, 92, 46, 46);
+        if (!fullMap) place(card, speedSignTv, sdx, 92, 46, 46);   // mapa preko celog ekrana: znak je u kartici brzine (buildTripFull)
         // Faro: el límite va en su velocímetro (paintLimitSign oculta la señal cuando está); Carbono y Premium Cards sí la usan
 
         camBadgeTv = tv("", 11, Color.WHITE, true);
@@ -5655,7 +5655,7 @@ public class Main extends Activity {
     // kilometri danas i ulje, desno muzika, a ispod nje Apps i CarPlay. Od prozora (aplikacije, brzi prekidači, pregled
     // kilometara) otvoren je uvek samo jedan. Mere su iz skice 1280x480, u jedinicama platna 1600x600.
 
-    private static final float FM_X = 15, FM_W = 432.5f, FM_GRIP = 47.5f, FM_AUD = 247.5f, FM_PAD = 17.5f, FM_BTN = 120, FM_PILL = 145;
+    private static final float FM_X = 15, FM_W = 432.5f, FM_GRIP = 47.5f, FM_AUD = 247.5f, FM_PAD = 17.5f, FM_BTN = 120, FM_PILL = 145, FM_SIGN = 76;
     private static final int FM_APPS = 1, FM_QUICK = 2, FM_KM = 3;
     private static final int FM_WARN = 0xFFFFB020, FM_BAD = 0xFFFF5A5F;
     private boolean fullMap;
@@ -5944,7 +5944,7 @@ public class Main extends Activity {
         if (fmAnim != null) fmAnim.cancel();
         float to = show ? 1 : 0;
         if (settingsView != null || !front) { fmPlace(to); return; }
-        if (fmPopKind == FM_KM) fmClosePop(true);
+        if (!show && fmPopKind == FM_KM) fmClosePop(true);   // kad se auto sam vrati, otvoren pregled ostaje preko njega
         fmAnim = android.animation.ValueAnimator.ofFloat(fmOpen, to);
         fmAnim.setDuration(280);
         fmAnim.setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f));
@@ -6006,6 +6006,19 @@ public class Main extends Activity {
         f.addView(v, lp);
     }
 
+    /** Znak za ograničenje stoji u kartici, a ne na mapi: krupnija slova šire karticu, pa bi ga prekrila. */
+    private void fmSign(LinearLayout row) {
+        speedSignTv = tv("", 15, 0xFF181A1F, true);
+        speedSignTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, FM_SIGN * 0.4f * s);   // mera znaka, ne veličina slova
+        speedSignTv.setGravity(Gravity.CENTER);
+        speedSignTv.setSingleLine(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams((int) (FM_SIGN * s), (int) (FM_SIGN * s));
+        lp.leftMargin = (int) ((carSpeed ? 1 : 15) * s);
+        lp.rightMargin = (int) (15 * s);
+        row.addView(speedSignTv, lp);
+        paintLimitSign();
+    }
+
     private View buildTripFull() {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -6027,6 +6040,7 @@ public class Main extends Activity {
             fmMid(f, lbl, 17.5f, 22.5f);
             fmMid(f, fmNumber(speedTv, useMph() ? "mph" : "km/h", 18.5f, 6), 17.5f, 72);
         }
+        if (carSpeed || prefs.getBoolean("road_limit", true)) fmSign(row);
         if (Wwc2.hasCar(this)) {
             FrameLayout f = fmPart(row, 135);
             FrameLayout in = new FrameLayout(this);
@@ -17329,6 +17343,12 @@ public class Main extends Activity {
         return useMph() ? Math.round(km * 0.621371f / 5f) * 5 : Math.round(km);
     }
 
+    /** Visina upozorenja u vožnji; uz mapu preko celog ekrana ispod uputstva za skretanje i traka, da ga ne pokriju. */
+    private int alertTop() {
+        boolean hud = fullMap && navHud != null && navHud.getVisibility() == View.VISIBLE;
+        return Math.round((!hud ? 64 : navLaneBox != null && navLaneBox.getVisibility() == View.VISIBLE ? rowY + 118 : rowY + 80) * s);
+    }
+
     private void speedWarn(float v) {
         int lim = speedWarnLimit();
         boolean over = lim > 0 && (speedWarnOn ? v >= lim - 3 : v >= lim);
@@ -17358,9 +17378,11 @@ public class Main extends Activity {
             bg.setStroke(Math.max(2, Math.round(2 * s)), Color.WHITE);
             speedWarnTv.setBackground(bg);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-            lp.topMargin = Math.round(64 * s);
+            lp.topMargin = alertTop();
             root.addView(speedWarnTv, lp);
         }
+        FrameLayout.LayoutParams wl = (FrameLayout.LayoutParams) speedWarnTv.getLayoutParams();
+        if (wl.topMargin != alertTop()) { wl.topMargin = alertTop(); speedWarnTv.setLayoutParams(wl); }
         speedWarnTv.setText("⚠ " + I18n.t("Más de {}").replace("{}", lim + (useMph() ? " mph" : " km/h")));
         speedWarnTv.setVisibility(View.VISIBLE);
         speedWarnTv.bringToFront();
@@ -17419,6 +17441,16 @@ public class Main extends Activity {
         crLimit();   // Cristal: va al lado de las rayas
         if (speedSignTv == null) return;
         int val = limitShown();
+        if (fullMap && val <= 0 && prefs.getBoolean("road_limit", true)) {   // ne zna se: bled krug, da kartica ne menja širinu u vožnji
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setStroke(Math.max(2, (int) (5.3f * s)), mix(CARD, TEXT, LIGHT ? 0.12f : 0.18f));
+            speedSignTv.setBackground(g);
+            speedSignTv.setTextColor(MUTED);
+            speedSignTv.setText("–");
+            speedSignTv.setVisibility(View.VISIBLE);
+            return;
+        }
         if (val <= 0 || ckGauge != null || arGauge != null || faroGauge != null) { speedSignTv.setVisibility(View.GONE); return; }   // Faro y Sport Cockpit: va en su velocímetro
         GradientDrawable sg = new GradientDrawable();
         sg.setShape(GradientDrawable.OVAL);
@@ -17427,7 +17459,7 @@ public class Main extends Activity {
             speedSignTv.setTextColor(Color.WHITE);
         } else {
             sg.setColor(0xFFFDFDFE);
-            sg.setStroke(Math.max(2, (int) (4 * s)), 0xFFD92B2B);
+            sg.setStroke(Math.max(2, (int) ((fullMap ? 8 : 4) * s)), 0xFFD92B2B);
             speedSignTv.setTextColor(0xFF181A1F);
         }
         speedSignTv.setBackground(sg);
@@ -17452,7 +17484,7 @@ public class Main extends Activity {
         }
         boolean warn = speedWarnTv != null && speedWarnTv.getVisibility() == View.VISIBLE && speedWarnTv.getParent() == root;
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) roadAlertTv.getLayoutParams();
-        int top = Math.round((warn ? 126 : 64) * s);
+        int top = alertTop() + (warn ? Math.round(62 * s) : 0);
         if (lp.topMargin != top) { lp.topMargin = top; roadAlertTv.setLayoutParams(lp); }
         boolean mph = useMph();
         String txt = "⚠ " + I18n.t(RoadInfo.label(a.type));
@@ -19943,6 +19975,9 @@ public class Main extends Activity {
     interface IntCb { void on(int i); }
 
     // 2.20: Ajustes reordenados (Andrés): cada opción en el apartado donde uno la busca
+    /** Uz mapu preko celog ekrana trake nema, pa se i njena strana u podešavanjima zove samo Apps. */
+    private String catName(int i) { return fullMap && i == C_DOCK ? "Apps" : CAT_NAMES[i]; }
+
     static final String[] CAT_NAMES = {"Volver al inicio", "Tu vehículo", "Mantenimientos", "Pantalla de inicio", "Barra de apps", "Apariencia",
         "Conexión", "Mapa y clima", "Música", "Sistema", "Acerca de", "Personalización"};
     static final String[] CAT_ICONS = {"arrow_back", "directions_car", "car_repair", "dehaze", "apps", "palette", "usb", "map", "music_note", "tune", "info", "star"};
@@ -20046,7 +20081,7 @@ public class Main extends Activity {
             if (sel) ic.setColorFilter(RED);
             else if (ICON == 0xFFFFFFFF) ic.setAlpha(0.7f);
             it.addView(ic, new LinearLayout.LayoutParams((int) (20 * s), (int) (20 * s)));
-            TextView lt = tv(CAT_NAMES[i], 14, sel ? RED : SOFT, sel);
+            TextView lt = tv(catName(i), 14, sel ? RED : SOFT, sel);
             lt.setPadding((int) (12 * s), 0, 0, 0);
             it.addView(lt);
             // un poco más bajas desde la 2.42 para que quepan los títulos de los grupos
@@ -20092,7 +20127,7 @@ public class Main extends Activity {
         if (cat == C_VEHICLE && settingsSub != null) obdHeader(body);
         else if (settingsSub == null) {   // brzi prekidači imaju svoje zaglavlje
 
-        TextView title = tv(CAT_NAMES[cat], 24, TEXT, true);
+        TextView title = tv(catName(cat), 24, TEXT, true);
         title.setPadding((int) (4 * s), 0, 0, (int) (14 * s));
         body.addView(title);
         }
@@ -20130,7 +20165,7 @@ public class Main extends Activity {
             else if (ICON == 0xFFFFFFFF) ic.setAlpha(0.7f);
             it.addView(ic, new LinearLayout.LayoutParams((int) (20 * s), (int) (20 * s)));
             if (i > 0) {   // «Volver al inicio» es solo la flecha
-                TextView lt = tv(CAT_NAMES[i], 14, sel ? RED : SOFT, sel);
+                TextView lt = tv(catName(i), 14, sel ? RED : SOFT, sel);
                 lt.setPadding((int) (10 * s), 0, 0, 0);
                 it.addView(lt);
             }
@@ -20195,12 +20230,26 @@ public class Main extends Activity {
             false, true, true, "br", true, false),
     };
 
+    /** Mapa preko celog ekrana kao tema: menja samo raspored, a strana muzike, kartica auta i ostalo ostaju kako su podešeni. */
+    static final FreeTheme FULL_THEME = new FreeTheme("Mapa en toda la pantalla",
+        "Las tarjetas van sobre el mapa, las apps se abren con el botón Apps y el auto se esconde al manejar", "",
+        true, false, false, null, false, false);
+
+    /** Besplatne teme koje ovaj ekran može da prikaže; mapa preko celog ekrana je prva, samo za široke ekrane. */
+    private List<FreeTheme> freeThemes(boolean portrait) {
+        List<FreeTheme> l = new ArrayList<FreeTheme>();
+        if (!portrait && !vertical && boxW > 0 && fullFits(boxW, boxH)) l.add(FULL_THEME);
+        l.addAll(java.util.Arrays.asList(FREE_THEMES));
+        return l;
+    }
+
     /** Vista previa elegida en Personalización: -1 = la orientación actual, 0 = horizontal, 1 = vertical. */
     private int stylePreview = -1;
     private boolean stylePreviewFor;   // orientación en la que se eligió: al girar la pantalla vuelve a la actual
 
     // El panel de conexión se abre y se pliega a mano desde el mapa: no cuenta para marcar el tema «en uso».
     private boolean themeInUse(FreeTheme t) {
+        if (t == FULL_THEME) return fullMap;
         return !premiumActive() && prefs.getBoolean("show_car", true) == t.car && prefs.getBoolean("show_player", true)
             && "left".equals(prefs.getString("player_side", "right")) == t.left
             && "auto".equals(prefs.getString("nav_btn_side", "auto"))
@@ -20210,14 +20259,15 @@ public class Main extends Activity {
     }
 
     private void applyFreeTheme(FreeTheme t) {
-        SharedPreferences.Editor e = prefs.edit()
-            .putBoolean("show_car", t.car).putBoolean("show_player", true)
+        SharedPreferences.Editor e = prefs.edit();
+        if (t == FULL_THEME) e.putString("dock_mode", "full").remove("premium_theme");
+        else e.putBoolean("show_car", t.car).putBoolean("show_player", true)
             .putString("player_side", t.left ? "left" : "right")
             .putString("nav_btn_side", "auto")
             .putBoolean("aa_panel_open", t.panel)
             .putString("dock_mode", t.compact ? "compact" : "normal")
             .remove("premium_theme");   // un tema gratis quita el premium
-        if (!t.car) e.putBoolean("map_gauge", t.gauge).putBoolean("car_speed", true).putString("map_gauge_corner", t.corner);
+        if (t != FULL_THEME && !t.car) e.putBoolean("map_gauge", t.gauge).putBoolean("car_speed", true).putString("map_gauge_corner", t.corner);
         e.apply();
         rebuild();
         showSettings(C_STYLE);
@@ -20288,8 +20338,9 @@ public class Main extends Activity {
         int perRow = portrait ? 4 : 2;
         float cellGap = portrait ? 10 : 12;
         LinearLayout rowL = null;
-        for (int i = 0; i < FREE_THEMES.length; i++) {
-            final FreeTheme t = FREE_THEMES[i];
+        final List<FreeTheme> themes = freeThemes(portrait);
+        for (int i = 0; i < themes.size(); i++) {
+            final FreeTheme t = themes.get(i);
             if (i % perRow == 0) {
                 rowL = new LinearLayout(this);
                 rowL.setOrientation(LinearLayout.HORIZONTAL);
@@ -20304,9 +20355,11 @@ public class Main extends Activity {
             int cp = (int) ((portrait ? 8 : 10) * s);
             cell.setPadding(cp, cp, cp, (int) (12 * s));
             boolean card = !portrait && !t.compact && connFits();
-            ThemeThumb th = new ThemeThumb(this, s, portrait, t.car, t.left, t.gauge, "bl".equals(t.corner),
-                t.compact || forceCompact, t.left, navShown, labels, t.panel && hasPanel && !(card && "both".equals(cm)));
+            boolean full = t == FULL_THEME;
+            ThemeThumb th = new ThemeThumb(this, s, portrait, full ? showCar : t.car, full ? playerLeft : t.left, t.gauge, "bl".equals(t.corner),
+                t.compact || forceCompact, full ? playerLeft : t.left, navShown, labels, t.panel && hasPanel && !(card && "both".equals(cm)));
             th.card = card;
+            th.full = full;
             th.selected = inUse;
             cell.addView(th, new LinearLayout.LayoutParams(-1, -2));
             LinearLayout nameRow = new LinearLayout(this);
@@ -20345,6 +20398,8 @@ public class Main extends Activity {
                 public void onClick(View v) { applyFreeTheme(t); }
             });
         }
+        // nepun poslednji red: prazno mesto, da se kartica ne razvuče preko cele širine
+        for (int i = themes.size(); i % perRow != 0; i++) rowL.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
     }
 
     private static void multiLine(TextView v) {
@@ -20690,7 +20745,7 @@ public class Main extends Activity {
                     updateCarData(); showSettings(settingsCat);
                 }});
             if (Wwc2.hasCar(this)) {
-                toggle(eq, "Kilómetros sobre el auto", "Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes",
+                toggle(eq, fullMap ? "Kilómetros de hoy" : "Kilómetros sobre el auto", "Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes",
                     prefs.getBoolean(Km.P_ON, true), new IntCb() { public void on(int i) {
                         prefs.edit().putBoolean(Km.P_ON, i == 1).apply();
                         updateKm(); showSettings(settingsCat);
@@ -21010,10 +21065,11 @@ public class Main extends Activity {
     private void secIcons(LinearLayout body) {
         LinearLayout ic = section(body, "Íconos");
         boolean appStyle = "apps".equals(prefs.getString("dock_style", "circle"));
-        segmented(ic, "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"StradaOS", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
+        segmented(ic, fullMap ? "Íconos de los botones" : "Íconos de la barra", "Apps: el ícono de la app que abre cada botón (radio, cámara…)", new String[]{"StradaOS", "Apps"}, appStyle ? 1 : 0, new IntCb() { public void on(int i) {
             prefs.edit().putString("dock_style", i == 1 ? "apps" : "circle").apply(); rebuild(); showSettings(settingsCat);
         }});
-        segmented(ic, "Íconos de las apps de fábrica", "Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajón. Un ícono propio o un pack van primero",
+        segmented(ic, "Íconos de las apps de fábrica", fullMap ? "Las apps que trae la pantalla con íconos de StradaOS. Un ícono propio o un pack van primero"
+                : "Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajón. Un ícono propio o un pack van primero",
             new String[]{"De color", "De un color", "De fábrica"}, FactoryIcons.style(this), new IntCb() { public void on(int i) {
             prefs.edit().putInt(FactoryIcons.PREF, i).apply(); rebuild(); showSettings(settingsCat);
         }});
@@ -21021,7 +21077,7 @@ public class Main extends Activity {
         String curPack = prefs.getString("icon_pack", "");
         String curLabel = I18n.t("Ninguno");
         for (String[] pk : packs) if (pk[0].equals(curPack)) curLabel = pk[1];
-        row(ic, "Pack de íconos", packs.isEmpty() ? "Instala uno (los de Nova o ADW sirven) y elígelo aquí" : "Cambia los íconos de la barra y del cajón de apps",
+        row(ic, "Pack de íconos", packs.isEmpty() ? "Instala uno (los de Nova o ADW sirven) y elígelo aquí" : fullMap ? "Cambia los íconos de los botones y del cajón de apps" : "Cambia los íconos de la barra y del cajón de apps",
             curLabel, new Runnable() { public void run() {
                 if (packs.isEmpty()) { toast("No hay packs de íconos instalados"); return; }
                 String[] names = new String[packs.size() + 1];
@@ -21237,7 +21293,8 @@ public class Main extends Activity {
     private void secIdle(LinearLayout body) {
         // 2.22: pantalla en reposo (#27, #28), apagada por defecto
         LinearLayout idl = section(body, "Pantalla en reposo");
-        row(idl, "Apagar pantalla", "Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función",
+        row(idl, "Apagar pantalla", fullMap ? "Queda negra y la música sigue. Se enciende al tocarla. También está en los accesos rápidos"
+                : "Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función",
             null, new Runnable() { public void run() { closeSettings(); showDark(); } });
         final boolean idleOn = prefs.getBoolean("idle_on", false);
         toggle(idl, "Pantalla en reposo", "Si no tocas la pantalla un rato, se pone negra con la hora, la fecha y la velocidad. Un toque la quita",
@@ -21419,7 +21476,7 @@ public class Main extends Activity {
         String chosen = prefs.getString("conn_app", null);
         row(c, "Cómo conectar el celular", "La app que se abre al conectar por USB", chosen != null ? labelOf(chosen) : "Preguntar",
             new Runnable() { public void run() { chooseConnection(null); } });
-        row(c, "App de Android Auto", "Botón naranja de la tarjeta central", appLabel("aa", "Automática"),
+        row(c, "App de Android Auto", fullMap ? "La abre la tarjeta al lado de Apps" : "Botón naranja de la tarjeta central", appLabel("aa", "Automática"),
             new Runnable() { public void run() { pickFor("aa", "Android Auto"); } });
         row(c, "App de CarPlay", "Requiere pantalla con CarPlay o un adaptador", appLabel("carplay", carPlayApp() != null ? labelOf(carPlayApp()) : "Ninguna"),
             new Runnable() { public void run() { pickFor("carplay", "CarPlay"); } });
@@ -21486,7 +21543,7 @@ public class Main extends Activity {
         row(dw, "Accesos propios", "Una pantalla suelta de una app (la radio o el ecualizador de tu pantalla) o un acceso de otra, como MacroDroid", na == 0 ? I18n.t("Ninguno") : String.valueOf(na),
             new Runnable() { public void run() { manageAcc(); } });
         LinearLayout r = section(body, "Restablecer");
-        row(r, "Restablecer accesos", "La barra vuelve a lo de siempre y se buscan las apps de fábrica", null, new Runnable() { public void run() {
+        row(r, "Restablecer accesos", fullMap ? "Los botones vuelven a lo de siempre y se buscan las apps de fábrica" : "La barra vuelve a lo de siempre y se buscan las apps de fábrica", null, new Runnable() { public void run() {
             SharedPreferences.Editor e = prefs.edit();
             for (String k : new String[]{"radio", "bt", "cam", "files", "settings", "aa", "web", "carplay", "music_app", "nav_app"}) e.remove(k);
             for (int i = 0; i < 10; i++) e.remove("dock_" + i).remove("dock_" + i + "_name").remove("pop_" + i);
@@ -21781,7 +21838,9 @@ public class Main extends Activity {
     private void secRoadInfo(LinearLayout body) {
         LinearLayout v = section(body, "Límites y alertas de vía");
         final boolean limOn = prefs.getBoolean("road_limit", true);
-        toggle(v, "Límite de velocidad de la vía", "La señal con el límite de la calle por donde vas, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, no sale",
+        toggle(v, "Límite de velocidad de la vía", fullMap
+                ? "La señal al lado de la velocidad, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, queda un círculo pálido"
+                : "La señal con el límite de la calle por donde vas, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, no sale",
             limOn, new IntCb() { public void on(int i) {
                 prefs.edit().putBoolean("road_limit", i == 1).apply(); paintLimitSign(); showSpeed(); showSettings(settingsCat);
             }});
@@ -24759,20 +24818,23 @@ public class Main extends Activity {
         if (!fresh || noDock) { toast(fresh ? "Listo: está en el cajón de apps" : "Guardado"); return; }
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("Acceso creado"))
-            .setMessage(I18n.t("«" + a.name + "» ya está en el cajón de apps. ¿Quieres ponerlo también en la barra?"))
+            .setMessage(I18n.t("«" + a.name + (fullMap ? "» ya está en el cajón de apps. ¿Quieres ponerlo también en la ventana Apps?"
+                : "» ya está en el cajón de apps. ¿Quieres ponerlo también en la barra?")))
             .setPositiveButton(I18n.t("Elegir botón"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { accToDock(a); } })
             .setNegativeButton(I18n.t("No, gracias"), null)
             .show();
     }
 
     private void accToDock(final Accesos.A a) {
-        String[] it = new String[dockCount];
-        for (int i = 0; i < it.length; i++) it[i] = I18n.t("Botón " + (i + 1) + " · " + dockName(i));
+        final boolean pop = fullMap;   // trake nema: dugmad su u prozoru Apps
+        String[] it = new String[pop ? POP_DEFAULT.length : dockCount];
+        for (int i = 0; i < it.length; i++) it[i] = I18n.t("Botón " + (i + 1) + " · " + (pop ? targetName(popTarget(i)) : dockName(i)));
         new TB(this, dlg()).raw()
             .setTitle(I18n.t("¿En qué botón?"))
             .setItems(it, new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 closeDrawer();
-                prefs.edit().putString("dock_" + w, "app:" + a.target()).remove("dock_" + w + "_name").apply();
+                if (pop) prefs.edit().putString("pop_" + w, "app:" + a.target()).apply();
+                else prefs.edit().putString("dock_" + w, "app:" + a.target()).remove("dock_" + w + "_name").apply();
                 toast("Guardado: " + a.name);
                 dockChanged(null);
             }})
@@ -24935,7 +24997,7 @@ public class Main extends Activity {
     private void accMenu(final Accesos.A a, final Runnable move) {
         final List<String> it = new ArrayList<String>();
         it.add(I18n.t("Editar nombre e ícono"));
-        it.add(I18n.t("Poner en la barra"));
+        it.add(I18n.t(fullMap ? "Poner en la ventana Apps" : "Poner en la barra"));
         if (move != null) { it.add(I18n.t("Mover")); it.add(I18n.t("Ocultar del cajón")); }
         it.add(I18n.t("Quitar el acceso"));
         new TB(this, dlg()).raw()
@@ -25549,6 +25611,13 @@ public class Main extends Activity {
     /** Lado del panel del celular: el contrario al del vehículo (así nunca se cruzan). */
     private boolean phoneLeft() { return !vehicleLeft(); }
 
+    /** Mapa preko celog ekrana: na strani auta ručica panela stoji ispod pločice koja vraća karticu auta. */
+    private void fmHandle(FrameLayout.LayoutParams lp, boolean left) {
+        if (!fullMap || !showCar || left == playerLeft) return;
+        lp.gravity = (left ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP;
+        lp.topMargin = (int) ((rowY + 117.5f + 115 + 8) * s);
+    }
+
     /** Pone (o quita) el panel y la pestaña del celular; van encima del tema y debajo de Ajustes. */
     private void attachPhone() {
         if (root == null) return;
@@ -25572,6 +25641,7 @@ public class Main extends Activity {
                 lp.gravity = (left ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP;
                 lp.topMargin = (int) (190 * s);
             }
+            fmHandle(lp, left);
             at = settingsView != null && settingsView.getParent() == root ? root.indexOfChild(settingsView) : -1;
             if (at >= 0) root.addView(phandle, at, lp);
             else root.addView(phandle, lp);
@@ -25734,6 +25804,7 @@ public class Main extends Activity {
                 lp.gravity = (left ? Gravity.LEFT : Gravity.RIGHT) | Gravity.TOP;
                 lp.topMargin = (int) (190 * s);
             }
+            fmHandle(lp, left);
             at = settingsView != null && settingsView.getParent() == root ? root.indexOfChild(settingsView) : -1;
             if (at >= 0) root.addView(vhandle, at, lp);
             else root.addView(vhandle, lp);

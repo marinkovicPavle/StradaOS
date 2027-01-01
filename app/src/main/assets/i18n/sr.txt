@@ -405,7 +405,7 @@ Abrir StradaOS al encender	Otvori StradaOS pri paljenju
 Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)	Za ekrane koji se uvek pale na fabrički meni (Android 4 do 9)
 ¿La música Bluetooth se corta o no aparece?	Bluetooth muzika se prekida ili se ne prikazuje?
 Qué hacer en cada caso	Šta da radiš u kom slučaju
-• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• Prekida se kad izađeš iz Bluetooth aplikacije: izađi dugmetom Home (kućica), ne Back. Back zatvara fabričku aplikaciju, a s njom i muziku.\n\n• Ne svira dok ne otvoriš Bluetooth aplikaciju: uključi „Otvori aplikaciju za Bluetooth muziku kad se telefon poveže" (ovde). Otvara aplikaciju na trenutak i vraća se na početni ekran.\n\n• Pesma se ne prikazuje na početnom ekranu (Android 5 ili noviji): uključi „Muzika iz bilo koje aplikacije" iznad i daj StradaOS-u pristup notifikacijama.\n\n• Proveri u Podešavanja → Prečice i aplikacije da je „Bluetooth muzika" Bluetooth aplikacija tvog ekrana.
+• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• Prekida se kad izađeš iz Bluetooth aplikacije: izađi dugmetom Home (kućica), ne Back. Back zatvara fabričku aplikaciju, a s njom i muziku.\n\n• Ne svira dok ne otvoriš Bluetooth aplikaciju: uključi „Otvori aplikaciju za Bluetooth muziku kad se telefon poveže" (ovde). Otvara aplikaciju na trenutak i vraća se na početni ekran.\n\n• Pesma se ne prikazuje na početnom ekranu (Android 5 ili noviji): uključi „Muzika iz bilo koje aplikacije" iznad i daj StradaOS-u pristup notifikacijama.\n\n• Proveri u Podešavanja → Aplikacije da je „Bluetooth muzika" Bluetooth aplikacija tvog ekrana.
 Sin permiso	Nema dozvole
 GPS apagado	GPS isključen
 Unidades	Jedinice
@@ -468,7 +468,7 @@ Kilometraje del tablero cuando se hizo	Kilometraža sa table kad je urađeno
 Ocultas: {}	Sakriveno: {}
 Ocultar del cajón	Sakrij iz fioke
 Información de la app	Informacije o aplikaciji
-Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Sakriveno. Da se ponovo prikaže: Podešavanja → Prečice i aplikacije → Sakrivene aplikacije
+Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Sakriveno. Da se ponovo prikaže: Podešavanja → Aplikacije → Sakrivene aplikacije
 Cajón de apps	Fioka aplikacija
 Apps ocultas	Sakrivene aplikacije
 No se ven en el cajón, pero siguen instaladas y se pueden poner en los botones	Ne prikazuju se u fioci, ali su i dalje instalirane i mogu da se biraju za dugmad
@@ -2767,3 +2767,14 @@ Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	Vraća se ak
 %s puertas	%s vrata
 Abierto en marcha	Otvoreno u vožnji
 Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet.	Ako CarPlay ili Android Auto rade bežično, prekinuće se. Ekran ostaje i bez interneta.
+Las tarjetas van sobre el mapa, las apps se abren con el botón Apps y el auto se esconde al manejar	Kartice stoje preko mape, aplikacije se otvaraju dugmetom „Aplikacije“, a auto se skloni u vožnji
+«{}» ya está en el cajón de apps. ¿Quieres ponerlo también en la ventana Apps?	„{}" je sada u fioci aplikacija. Hoćeš li da je staviš i u prozor „Aplikacije“?
+Poner en la ventana Apps	Stavi u prozor „Aplikacije“
+Kilómetros de hoy	Kilometri danas
+Queda negra y la música sigue. Se enciende al tocarla. También está en los accesos rápidos	Ekran je crn, a muzika svira dalje. Dodirom se pali. Ima ga i u brzim prekidačima
+Íconos de los botones	Ikone dugmadi
+Las apps que trae la pantalla con íconos de StradaOS. Un ícono propio o un pack van primero	Aplikacije koje su došle sa jedinicom dobijaju ikone u stilu StradaOS-a. Tvoja ikona ili paket ikona imaju prednost
+Cambia los íconos de los botones y del cajón de apps	Menja ikone dugmadi i fioke aplikacija
+La abre la tarjeta al lado de Apps	Otvara je kartica pored dugmeta „Aplikacije“
+Los botones vuelven a lo de siempre y se buscan las apps de fábrica	Dugmad se vraćaju na podrazumevana i fabričke aplikacije se ponovo traže
+La señal al lado de la velocidad, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, queda un círculo pálido	Znak pored brzine, sa rutom ili bez nje. Podaci su sa OpenStreetMap i traže internet prvi put kad prođeš nekim putem; ako za put nije uneto ograničenje, ostaje bled krug
