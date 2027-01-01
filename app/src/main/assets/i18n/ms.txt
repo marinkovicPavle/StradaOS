@@ -1674,8 +1674,6 @@ Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet	Apa ya
 Desbloquear	Buka kunci
 Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Dibuka dengan derma. Semua fungsi StradaOS kekal percuma.
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	Dibuka pada skrin ini. Terima kasih atas derma anda!
-Prueba: volver a aplicar sin código	Ujian: guna semula tanpa kod
-Prueba: desbloquear como en la versión normal	Ujian: buka kunci seperti versi biasa
 1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. Derma 5 USD di Ko-fi: imbas kod dengan telefon anda atau pergi ke {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. Dalam mesej derma, tulis ID skrin ini:
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. Kami hantar kod STRD-XXXX-XXXX, biasanya pada hari yang sama. Masukkannya dalam “Saya ada kod”.
@@ -2408,7 +2406,7 @@ Esperando datos del escáner	Menunggu data pengimbas
 En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	Di bar atas mana-mana tema. Ketik untuk membuka panel kenderaan
 Botón en la barra	Butang di bar
 Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	Di sebelah Wi-Fi: ketik untuk tunjuk atau sembunyi data; tekan lama untuk datang ke sini
-Datos (hasta 4)	Data (sehingga 4)
+Datos (hasta 8)	Data (sehingga 8)
 Lugar {}	Kedudukan {}
 Ya hay {}: quita uno para elegir este	Sudah ada {}: buang satu untuk memilih ini
 Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	Ia dipaparkan mengikut susunan yang anda pilih. Jika tidak muat semua sekali gus pada skrin anda, ia bergilir setiap beberapa saat
@@ -2586,3 +2584,129 @@ No encontramos compras	Tiada pembelian ditemui
 Google Play no tiene temas comprados con la cuenta que está usando ahora. Si ya compraste uno, revisa la cuenta, sobre todo si tienes varias:\n\n1. Abre Play Store y toca tu foto, arriba a la derecha.\n2. Elige la cuenta con la que compraste. Es la del correo donde te llegó el recibo de Google.\n3. Vuelve a StradaOS y toca «Restaurar compras» otra vez.\n\nSi todavía no sale, apaga y enciende la pantalla e inténtalo de nuevo.	Google Play tiada tema yang dibeli dengan akaun yang sedang digunakan. Jika anda sudah membeli tema, semak akaun itu, terutamanya jika anda ada beberapa akaun:\n\n1. Buka Play Store dan ketik foto anda di penjuru kanan atas.\n2. Pilih akaun yang digunakan semasa membeli. Itulah alamat e-mel yang menerima resit Google.\n3. Kembali ke StradaOS dan ketik “Pulihkan pembelian” sekali lagi.\n\nJika masih tidak muncul, mulakan semula skrin dan cuba lagi.
 Abrir Play Store	Buka Play Store
 Volumen de Android: {} · fijo: {} · último toque: {}	Kelantangan Android: {} · tetap: {} · ketikan terakhir: {}
+Se abrió a pantalla completa, aunque las ventanas libres están encendidas. Prueba en este orden:\n\n1. Apaga y enciende la pantalla. Después de encender las ventanas libres hace falta una vez.\n2. Cierra la app en Recientes y vuelve a abrirla desde StradaOS.\n3. Prueba con otra app: algunas no aceptan ventanas.\n\nSi ninguna se abre en ventana, tu pantalla no las permite. Eso depende del fabricante y StradaOS no lo puede cambiar.	Ia dibuka dalam skrin penuh walaupun tetingkap bebas sudah dihidupkan. Cuba mengikut urutan ini:\n\n1. Matikan dan hidupkan skrin. Ini perlu sekali selepas menghidupkan tetingkap bebas.\n2. Tutup aplikasi dalam Terkini dan buka semula dari StradaOS.\n3. Cuba aplikasi lain: ada yang tidak menerima tetingkap.\n\nJika tiada yang dibuka dalam tetingkap, skrin anda tidak membenarkannya. Ia bergantung pada pengeluar dan StradaOS tidak boleh mengubahnya.
+¿Se ven las barras de Android?	Bar Android kelihatan?
+Al tener otra app en una ventana	Apabila aplikasi lain berada dalam tetingkap
+Mientras haya otra app en una ventana, Android muestra sus barras y StradaOS no siempre las puede esconder. Al quitar la ventana, la de arriba (la hora y los avisos) se esconde sola.\n\nLa barra con Atrás, Inicio y Recientes se esconde en Ajustes → Sistema → «Ocultar la barra del sistema». Algunas pantallas la dejan fija.	Selagi ada aplikasi lain dalam tetingkap, Android memaparkan barnya dan StradaOS tidak selalu dapat menyembunyikannya. Apabila tetingkap dibuang, bar atas (masa dan pemberitahuan) tersembunyi sendiri.\n\nBar dengan Kembali, Utama dan Terkini disembunyikan di Tetapan → Sistem → «Sembunyikan bar sistem». Sesetengah skrin mengekalkannya.
+Ojo: para ver otras apps en las tarjetas hace falta Android 9 o más nuevo con ventanas libres, y algunas pantallas no las permiten. El mapa y los videos de StradaOS se ven en todas.	Perhatian: untuk melihat aplikasi lain dalam kad, anda perlukan Android 9 atau lebih baharu dengan tetingkap bebas, dan sesetengah skrin tidak membenarkannya. Peta dan video StradaOS dipaparkan pada semua skrin.
+Llenar el círculo con el ícono	Penuhkan bulatan dengan ikon
+El fondo del ícono llega hasta el borde del círculo. Los íconos sin fondo quedan igual	Latar ikon sampai ke tepi bulatan. Ikon tanpa latar kekal sama
+Fuente del reproductor	Sumber pemain
+Automática: lo que suene. Si eliges una app, la tarjeta se queda con la canción de esa app aunque el celular mande otra por Bluetooth. Mientras esa app no tenga canción, sigue en automática	Automatik: apa yang sedang dimainkan. Jika anda memilih aplikasi, kad kekal dengan lagu aplikasi itu walaupun telefon menghantar lagu lain melalui Bluetooth. Selagi aplikasi itu tiada lagu, ia kekal automatik
+Ojo: Android borra esta copia si desinstalas StradaOS. Antes de desinstalarlo usa «Guardar una copia» → «Elegir otra carpeta…»	Perhatian: Android memadam sandaran ini jika anda menyahpasang StradaOS. Sebelum itu, gunakan «Simpan sandaran» → «Pilih folder lain…»
+Ojo: Android borra esa carpeta si desinstalas StradaOS. Si vas a desinstalarlo, guarda otra copia con «Elegir otra carpeta…» o copia este archivo a otro lugar.	Perhatian: Android memadam folder itu jika anda menyahpasang StradaOS. Jika anda mahu menyahpasangnya, simpan sandaran lain dengan «Pilih folder lain…» atau salin fail ini ke tempat lain.
+Si la guardaste antes de reinstalar StradaOS, Android no la muestra aquí: búscala en la carpeta StradaOS de la memoria o en tu USB	Jika anda menyimpannya sebelum memasang semula StradaOS, Android tidak memaparkannya di sini: cari dalam folder StradaOS pada storan atau pada USB anda
+Faltan temas por activar	Ada tema yang perlu diaktifkan
+Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	Tetapan anda sudah kembali. Masih perlu diaktifkan: {}.\n\nIa diaktifkan dengan ID {1} dan skrin ini kini mempunyai ID {2}. ID berubah selepas tetapan semula kilang atau apabila sandaran dipindahkan ke skrin lain.\n\nTulis kepada kami di stradaos.org (Hubungi) dengan kedua-dua ID dan kami akan mengaktifkannya semula tanpa kos.
+ID de esta pantalla	ID skrin ini
+Te lo pedimos si escribes por un tema que ya tenías	Kami memintanya jika anda menulis tentang tema yang sudah anda miliki
+# 2.61: datos propios del OBD (#152)
+Datos propios	Data tersuai
+Avanzado: agrega los de tu marca (caja, tanque…) o importa una lista de Torque Pro	Lanjutan: tambah data jenama anda (kotak gear, tangki…) atau import senarai Torque Pro
+En pausa	Dijeda
+Volver a intentar	Cuba semula
+El escáner se desconectó dos veces al leer tus datos, así que StradaOS los dejó en pausa. Lo demás sigue funcionando	Pengimbas terputus dua kali semasa membaca data anda, jadi StradaOS menjedanya. Yang lain terus berfungsi
+Tus datos	Data anda
+También salen en el panel del vehículo, en «Datos en vivo» y, si los eliges, en la barra de arriba. Para que uno avise, tócalo y elige «Avisos»	Data ini juga muncul di panel kenderaan, dalam «Data langsung» dan, jika anda pilih, di bar atas. Untuk mendapat amaran, ketik data itu dan pilih «Notis»
+Agregar un dato	Tambah data
+Con su cabecera, su PID y su fórmula	Dengan pengepala, PID dan formulanya
+Importar una lista de Torque Pro	Import senarai Torque Pro
+Un archivo .csv de la memoria o de una USB	Fail .csv dari storan atau USB
+Agregar ejemplos	Tambah contoh
+Cuatro datos que contesta el auto simulado, para conocer la función	Empat data yang dijawab oleh kereta simulasi, untuk mengenali fungsi ini
+Eliminar todos	Padam semua
+Qué son y de dónde salen	Apakah ia dan dari mana datangnya
+StradaOS solo lee: nunca cambia nada en el auto	StradaOS hanya membaca: ia tidak pernah mengubah apa-apa pada kereta
+Buscando listas…	Mencari senarai…
+No se encontró ninguna lista	Tiada senarai ditemui
+Copia el archivo .csv de Torque Pro en la memoria de la pantalla o en una USB y vuelve a intentarlo.	Salin fail .csv Torque Pro ke storan skrin atau USB dan cuba semula.
+Elige la lista	Pilih senarai
+Sin aviso	Tiada notis
+Quitar los avisos	Buang notis
+Revisa el dato	Semak data
+Cabecera (computador)	Pengepala (komputer)
+General	Umum
+Fórmula	Formula
+Mínimo	Minimum
+Máximo	Maksimum
+Leerlo	Baca
+Eliminar	Padam
+Ya hay {} encendidos: apaga uno primero	Sudah ada {} yang hidup: matikan satu dahulu
+PID (en hexadecimal)	PID (dalam heksadesimal)
+Aceite de la caja	Minyak kotak gear
+7E0 = motor · 7E1 = caja · vacío = general	7E0 = enjin · 7E1 = kotak gear · kosong = umum
+21D9 o 221E1C	21D9 atau 221E1C
+El máximo tiene que ser mayor que el mínimo	Maksimum mesti lebih besar daripada minimum
+Ya hay {} datos guardados: elimina alguno	Sudah ada {} data disimpan: padam sebahagian
+Quedó guardado, pero apagado: ya hay {} encendidos	Disimpan tetapi dimatikan: sudah ada {} yang hidup
+¿Eliminar este dato?	Padam data ini?
+¿Eliminar todos tus datos?	Padam semua data anda?
+Se borran de esta pantalla. En el auto no cambia nada.	Data dibuang daripada skrin ini. Tiada apa-apa berubah pada kereta.
+Preguntándole al auto…	Bertanya kepada kereta…
+Está fuera del mínimo y el máximo que pusiste: revisa la fórmula	Nilai di luar minimum dan maksimum yang anda tetapkan: semak formula
+El auto contestó. Falta la fórmula	Kereta menjawab. Formula belum diisi
+Respuesta	Jawapan
+El auto contestó	Kereta menjawab
+No salió el dato	Data tidak diperoleh
+El escáner no contestó a tiempo. Vuelve a intentarlo	Pengimbas tidak menjawab dalam masa. Cuba semula
+Este archivo no es una lista de Torque Pro. Tiene que ser un .csv con las columnas Name, ModeAndPID y Equation.	Fail ini bukan senarai Torque Pro. Ia mesti fail .csv dengan lajur Name, ModeAndPID dan Equation.
+Datos agregados: {}	Data ditambah: {}
+Quedaron apagados: enciende los que quieras ver, hasta {} a la vez.	Data dibiarkan mati: hidupkan yang anda mahu lihat, sehingga {} serentak.
+No se agregaron porque pueden cambiar algo en el auto: {}	Tidak ditambah kerana boleh mengubah sesuatu pada kereta: {}
+No se agregaron porque StradaOS no entiende su código o su fórmula: {}	Tidak ditambah kerana StradaOS tidak memahami kod atau formulanya: {}
+Ya los tenías: {}	Sudah ada: {}
+Lista de Torque Pro	Senarai Torque Pro
+Además de los datos estándar, muchos autos entregan otros que cambian con la marca y el modelo: la temperatura de la caja automática, los litros del tanque, la presión de un turbo…\n\nPara leer uno hacen falta su cabecera (el computador), su PID y su fórmula. Los publican otros dueños en foros de tu modelo, casi siempre como listas para Torque Pro (.csv): puedes importarlas aquí.\n\n1. Agrega el dato o importa la lista.\n2. Tócalo y elige «Probar» con el motor en marcha.\n3. Compáralo con otro escáner o con lo esperable: una fórmula de otro modelo puede dar un número equivocado.\n\nStradaOS solo lee. Los códigos que pueden cambiar algo en el auto no se envían.	Selain data standard, banyak kereta memberi data lain yang berbeza mengikut jenama dan model: suhu kotak gear automatik, liter dalam tangki, tekanan turbo…\n\nUntuk membacanya, anda perlukan pengepala (komputer), PID dan formulanya. Pemilik lain menerbitkannya di forum model anda, hampir selalu sebagai senarai Torque Pro (.csv): anda boleh mengimportnya di sini.\n\n1. Tambah data atau import senarai.\n2. Ketik data itu dan pilih «Cuba» dengan enjin hidup.\n3. Bandingkan dengan pengimbas lain atau nilai yang dijangka: formula model lain boleh memberi nombor yang salah.\n\nStradaOS hanya membaca. Kod yang boleh mengubah sesuatu pada kereta tidak dihantar.
+Este escáner no deja usar esa cabecera (les pasa a algunos ELM327 muy básicos)	Pengimbas ini tidak membenarkan pengepala itu (berlaku pada sesetengah ELM327 yang sangat asas)
+Este auto no usa CAN: aquí solo se pueden leer datos propios sin cabecera	Kereta ini tidak menggunakan CAN: di sini hanya data tersuai tanpa pengepala boleh dibaca
+Este auto usa cabeceras de 29 bits, como 18DA10F1	Kereta ini menggunakan pengepala 29 bit, seperti 18DA10F1
+Este auto usa cabeceras de 3 cifras, como 7E0	Kereta ini menggunakan pengepala 3 digit, seperti 7E0
+Este escáner no vuelve bien a la lectura normal después de usar esa cabecera, así que StradaOS no la usa	Pengimbas ini tidak kembali dengan betul ke bacaan biasa selepas menggunakan pengepala itu, jadi StradaOS tidak menggunakannya
+El escáner no volvió a la lectura normal	Pengimbas tidak kembali ke bacaan biasa
+Se cortó la conexión con el escáner al pedir este dato	Sambungan dengan pengimbas terputus semasa meminta data ini
+El PID va en hexadecimal: 4 cifras (21D9) o 6 (221E1C)	PID dalam heksadesimal: 4 digit (21D9) atau 6 (221E1C)
+Ese código puede cambiar algo en el auto. StradaOS solo lee, así que no lo envía	Kod itu boleh mengubah sesuatu pada kereta. StradaOS hanya membaca, jadi ia tidak menghantarnya
+La cabecera debe ser de diagnóstico: 3 cifras (7E1) o, en autos de 29 bits, 18DAxxF1	Pengepala mesti jenis diagnostik: 3 digit (7E1) atau, bagi kereta 29 bit, 18DAxxF1
+El auto no tiene ese dato (lo rechazó)	Kereta tidak mempunyai data itu (ditolak)
+El auto no contestó. Revisa la cabecera y el PID, y que el motor esté encendido	Kereta tidak menjawab. Semak pengepala dan PID, dan pastikan enjin hidup
+No entiendo la fórmula. Ejemplo: A*256+B o (A-40)/2	Saya tidak faham formula itu. Contoh: A*256+B atau (A-40)/2
+StradaOS todavía no entiende esta función de Torque: {}	StradaOS belum memahami fungsi Torque ini: {}
+La fórmula usa {}, pero la respuesta del auto no trae tantos bytes	Formula menggunakan {}, tetapi jawapan kereta tidak mempunyai bait sebanyak itu
+La fórmula no da un número con esta respuesta	Formula tidak memberi nombor dengan jawapan ini
+# 2.61: prueba gratis de temas y aviso en celulares
+Usa {} gratis durante {1} minutos. No se cobra nada ni tienes que poner una tarjeta.	Guna {} secara percuma selama {1} minit. Tiada bayaran dikenakan dan anda tidak perlu memasukkan kad.
+La prueba es una sola vez por tema y los minutos solo cuentan con la pantalla encendida. Al terminar vuelve el tema que tienes ahora; si vas andando, cambia cuando el carro se detenga.	Setiap tema hanya boleh dicuba sekali dan minit hanya dikira semasa skrin hidup. Selepas tamat, tema anda sekarang akan kembali; jika sedang memandu, ia bertukar apabila kereta berhenti.
+Si empiezas, se termina la prueba de {}.	Jika anda mula, percubaan {} akan tamat.
+Empezar la prueba	Mulakan percubaan
+¿Quieres probarlo antes?	Mahu cuba dahulu?
+Ya probaste {} en este equipo. La prueba gratis es una sola vez por tema.	Anda sudah mencuba {} pada peranti ini. Percubaan percuma hanya sekali bagi setiap tema.
+¿Vas a usar StradaOS en tu carro?	Adakah anda akan guna StradaOS di dalam kereta?
+StradaOS está hecha para la pantalla Android del carro. También sirve una tablet o un celular que ya no uses, fijo en el tablero y acostado.\n\nSi tu carro tiene pantalla Android, instálala allá para aprovecharla mejor.	StradaOS dibuat untuk skrin Android kereta. Tablet atau telefon lama yang tidak digunakan lagi juga boleh, dipasang melintang pada papan pemuka.\n\nJika kereta anda ada skrin Android, pasang di sana untuk manfaat terbaik.
+Usarla en este equipo	Guna pada peranti ini
+Cómo instalarla en mi pantalla	Cara memasangnya pada skrin saya
+Instalar StradaOS en la pantalla del carro	Pasang StradaOS pada skrin kereta
+1. En la pantalla del carro, abre Google Play y busca «StradaOS».\n2. Instálala y elígela como pantalla de inicio.\n3. Si compraste un tema, entra allá con la misma cuenta de Google y toca «Restaurar compras».\n\nEn stradaos.org está la guía completa.	1. Pada skrin kereta, buka Google Play dan cari “StradaOS”.\n2. Pasang dan pilih sebagai skrin utama.\n3. Jika anda telah membeli tema, log masuk di sana dengan akaun Google yang sama dan ketik “Pulihkan pembelian”.\n\nPanduan penuh ada di stradaos.org.
+1. En la pantalla del carro, abre stradaos.org y descarga StradaOS. También puedes descargarla aquí y pasar el archivo con una memoria USB.\n2. Ábrelo para instalarla. Funciona desde Android 4.1.\n3. Elige StradaOS como pantalla de inicio.	1. Pada skrin kereta, buka stradaos.org dan muat turun StradaOS. Anda juga boleh memuat turun di sini dan memindahkan fail dengan pemacu USB.\n2. Buka fail itu untuk memasangnya. Berfungsi dari Android 4.1 ke atas.\n3. Pilih StradaOS sebagai skrin utama.
+Recorridos y puntos	Laluan dan titik
+Agregar un archivo	Tambah fail
+GPX, KML, KMZ o GeoJSON, de la memoria o de una USB: se ve sobre el mapa del inicio	GPX, KML, KMZ atau GeoJSON, dari storan atau USB: dipaparkan pada peta skrin utama
+Puntos: {}	Titik: {}
+El archivo no tiene recorridos ni puntos	Fail ini tiada laluan atau titik
+El archivo es muy grande para esta pantalla	Fail terlalu besar untuk skrin ini
+Buscando recorridos…	Mencari laluan…
+No se encontró ningún recorrido	Tiada laluan ditemui
+Copia el archivo .gpx, .kml, .kmz o .geojson en la memoria de la pantalla o en una USB y vuelve a intentarlo.	Salin fail .gpx, .kml, .kmz atau .geojson ke storan skrin atau USB dan cuba lagi.
+Elige el recorrido	Pilih laluan
+Ya hay {} archivos: quita uno primero	Sudah ada {} fail: buang satu dahulu
+Ver en el mapa	Lihat pada peta
+Mostrar en el mapa	Tunjuk pada peta
+Ir al inicio del recorrido	Pergi ke permulaan laluan
+Ir a un punto…	Pergi ke satu titik…
+Punto {}	Titik {}
+Recorrido agregado: {}	Laluan ditambah: {}
+Leyendo el archivo…	Membaca fail…
+¿Quitar este recorrido?	Buang laluan ini?
+Espera a que el mapa encuentre tu ubicación	Tunggu sehingga peta menemui lokasi anda
+Mostrar el saludo	Tunjuk ucapan
+«Buenos días» y tu nombre, arriba en la pantalla de inicio	“Selamat pagi” dan nama anda, di bahagian atas skrin utama
+{} no muestra el saludo	{} tidak menunjukkan ucapan

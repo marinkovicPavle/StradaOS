@@ -20,5 +20,7 @@ keystore.properties
 .DS_Store
 Thumbs.db
 
+__pycache__/
+
 # Medjurezultati rendera 3D auta
 .github/scripts/car3d/kadrovi/

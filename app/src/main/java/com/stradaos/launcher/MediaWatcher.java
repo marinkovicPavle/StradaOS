@@ -118,6 +118,64 @@ public class MediaWatcher {
         return a != null && b != null && a.getSessionToken().equals(b.getSessionToken());
     }
 
+    // ── 2.60 (sashabeep, Reddit): «Fuente del reproductor». Con una app elegida, la tarjeta se queda con la canción de esa app
+    // aunque el celular mande otra por Bluetooth o suene otra cosa. Sin elegir (null, de fábrica) nada de esto corre: todo sigue
+    // como siempre. Mientras la app elegida no tenga una canción (cerrada, recién abierta) también es como siempre.
+    /** Paquete de la app elegida, o null = automática. */
+    static volatile String fixed;
+    /** Última vez (elapsedRealtime) que la app elegida tenía canción: entre una y otra a veces se queda sin datos un momento. */
+    private static long fixedAt;
+
+    private static boolean hasSong(MediaController m) {
+        try {
+            MediaMetadata md = m.getMetadata();
+            if (md == null) return false;
+            for (String k : new String[]{MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE, MediaMetadata.METADATA_KEY_ARTIST}) {
+                String v = md.getString(k);
+                if (v != null && v.trim().length() > 0 && !blank(v, tw(m))) return true;
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
+
+    private static boolean mine(MediaController m) {
+        try { return m != null && fixed != null && fixed.equals(m.getPackageName()); } catch (Throwable e) { return false; }
+    }
+
+    /** La sesión de la app elegida: la que suena; si no, la que ya se mostraba; si no, la primera con canción. */
+    private MediaController fixedIn(List<MediaController> list) {
+        if (fixed == null || list == null) return null;
+        MediaController first = null;
+        for (MediaController m : list) if (mine(m) && hasSong(m)) {
+            if (playing(m) || first == null || same(m, current) && !playing(first)) first = m;
+            if (playing(m)) break;
+        }
+        return first;
+    }
+
+    /** La tarjeta es de la app elegida: los avisos de las demás fuentes no la cambian. */
+    static boolean holds() {
+        if (fixed == null) return false;
+        MediaWatcher w = instance;
+        if (w == null || !mine(w.current)) return false;
+        long now = SystemClock.elapsedRealtime();
+        if (hasSong(w.current)) { fixedAt = now; return true; }
+        return fixedAt > 0 && now - fixedAt < 5000;
+    }
+
+    /** Cambió algo en una sesión. true = la regla de la app elegida ya decidió (las reglas de siempre no corren). */
+    private boolean fixedStep(MediaController m) {
+        if (fixed == null) return false;
+        if (mine(m)) {
+            if (hasSong(m) && !same(current, m) && (!holds() || playing(m) && !playing(current))) { switchTo(m); return true; }
+            return holds();
+        }
+        return holds();
+    }
+
+    /** La tarjeta mostraba otra cosa: vuelve a mandar la canción de la app elegida. */
+    void showNow() { emit(); }
+
     /** Escucha el estado de todas las sesiones (no solo la que se muestra). */
     private void watchAll(List<MediaController> list) {
         for (int i = 0; i < all.size(); i++) try { all.get(i).unregisterCallback(allCb.get(i)); } catch (Throwable ignored) { }
@@ -129,6 +187,7 @@ public class MediaWatcher {
             MediaController.Callback c = new MediaController.Callback() {
                 public void onPlaybackStateChanged(PlaybackState st) {
                     if (Tw.present) noteScreenApp(m);   // 2.55.2: solo pantallas TW (solo anota)
+                    if (fixedStep(m)) return;
                     // otra app empezó a sonar y la que se muestra no: pasar a la que suena
                     if (st != null && st.getState() == PlaybackState.STATE_PLAYING
                             && (current == null || (!current.getSessionToken().equals(m.getSessionToken()) && !playing(current)))) {
@@ -136,6 +195,7 @@ public class MediaWatcher {
                     } else if (skipEmpty(current) && !same(current, m) && useful(m)) switchTo(m);
                 }
                 public void onMetadataChanged(MediaMetadata md) {
+                    if (fixedStep(m)) return;
                     if (skipEmpty(current) && !same(current, m) && useful(m)) switchTo(m);
                 }
             };
@@ -159,8 +219,8 @@ public class MediaWatcher {
 
     private void pick(List<MediaController> list) {
         watchAll(list);
-        MediaController best = null;
-        if (list != null) {
+        MediaController best = fixedIn(list);
+        if (best == null && list != null) {
             for (MediaController m : list) if (playing(m)) { best = m; break; }
             // nada suena: se mantiene la que se mostraba si sigue activa; si no, la primera de la lista
             if (best == null && current != null)
@@ -290,7 +350,72 @@ public class MediaWatcher {
         return artSmall = Lite.art(b);
     }
 
-    private static boolean blank(String v) { return v != null && "Not Provided".equalsIgnoreCase(v.trim()); }
+    /** La sesión del Bluetooth de las pantallas Topway. */
+    private static boolean tw(MediaController m) { return Tw.present && Tw.PKG.equals(m.getPackageName()); }
+
+    static final String ANDROID_BT = "com.android.bluetooth";
+
+    private static boolean btBlank(MediaController m) {
+        try { return (NowPlaying.twOldShown || FactoryBt.kind == FactoryBt.CARS && FactoryBt.shown) && btApp.equals(m.getPackageName()); }
+        catch (Throwable e) { return false; }
+    }
+
+    /** El paquete del Bluetooth de Android (la regresión pone aquí una app falsa, gancho «tw-sesion»). */
+    static String btApp = ANDROID_BT;
+
+    private static boolean isBt(MediaController m) {
+        try { return m != null && btApp.equals(m.getPackageName()); } catch (Throwable e) { return false; }
+    }
+
+    /**
+     * 2.62 (#187): SOPORTE SOLO PARA LAS TW DE ANTES (ver Tw.old). Lo que dice su sesión de Bluetooth no sirve: o «estado 0»
+     * aunque suene, o un «en pausa» viejo. r2 (SirLentas, 31 dic.: con ese «en pausa» la r1 no actuaba, la pausa se iba al
+     * servicio del equipo y ese servicio la acepta sin hacer nada): los botones van siempre a la sesión de Bluetooth (siguiente
+     * y anterior ya le funcionaban por ahí) y se pausa o reproduce según lo que avisa la pantalla. Si en 2,5 s la pantalla no
+     * avisa el cambio, se prueba el botón de su servicio, que decide con el estado que él conoce.
+     * false = no aplica (sigue lo de siempre). «origin»: de dónde es la canción de la tarjeta.
+     */
+    boolean twOldCommand(final Context c, int which, String origin) {
+        if (!Tw.old()) return false;
+        MediaController m = isBt(current) ? current : null;
+        if (m == null && "bt".equals(origin)) for (MediaController x : all) if (isBt(x)) { m = x; break; }
+        if (m == null) return false;
+        try {
+            MediaController.TransportControls tc = m.getTransportControls();
+            ui.removeCallbacks(twOldCheck);
+            if (which != 0) {
+                if (which > 0) tc.skipToNext(); else tc.skipToPrevious();
+                BtBridge.log("TW de antes: " + (which > 0 ? "siguiente" : "anterior") + " por la sesión de Bluetooth");
+                return true;
+            }
+            Boolean on = NowPlaying.twOldPlaying;
+            final boolean pause;
+            if (on != null) pause = on;
+            else if (playing(m)) pause = true;
+            else { pause = twOldGuess; twOldGuess = !twOldGuess; }   // la pantalla aún no ha dicho si suena: una vez cada cosa
+            if (pause) tc.pause(); else tc.play();
+            BtBridge.log("TW de antes: " + (pause ? "pausa" : "reproducir") + " por la sesión de Bluetooth" + (on == null ? " (sin aviso de la pantalla)" : "")
+                + " · la sesión decía estado " + (m.getPlaybackState() == null ? "ninguno" : String.valueOf(m.getPlaybackState().getState())));
+            twOldCheck = new Runnable() { public void run() {
+                Boolean now = NowPlaying.twOldPlaying;
+                if (now != null && now != pause) { BtBridge.log("TW de antes: respondió"); return; }
+                BtBridge.log("TW de antes: sin respuesta en 2,5 s, se prueba el servicio del equipo");
+                Tw.command(c, 0);
+            }};
+            ui.postDelayed(twOldCheck, 2500);
+            return true;
+        } catch (Throwable e) { return false; }
+    }
+
+    private Runnable twOldCheck = new Runnable() { public void run() { } };
+    private boolean twOldGuess;
+
+    private static boolean blank(String v, boolean tw) {
+        if (v == null) return false;
+        v = v.trim();
+        // com.tw.bt (Topway TS10S, en español) manda además «Unavailable» como artista, y «Desconocido» en los dos al volver de la radio
+        return "Not Provided".equalsIgnoreCase(v) || tw && ("Unavailable".equalsIgnoreCase(v) || "Desconocido".equalsIgnoreCase(v));
+    }
 
     private void emit() {
         final NowPlaying.Track t = new NowPlaying.Track();
@@ -337,7 +462,14 @@ public class MediaWatcher {
                 if (t.artist == null) t.artist = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
                 t.album = m.getString(MediaMetadata.METADATA_KEY_ALBUM);
                 // 2.58 (#110): el Bluetooth de Android pone «Not Provided» cuando el celular no dice qué suena; no es una canción
-                if (blank(t.title) && (t.artist == null || t.artist.trim().length() == 0 || blank(t.artist))) {
+                boolean tw = tw(current);
+                if (blank(t.title, tw) && (t.artist == null || t.artist.trim().length() == 0 || blank(t.artist, tw))) {
+                    t.title = t.artist = t.album = null;
+                    noSong = true;
+                }
+                // 2.62 (#187, #179): SOPORTE SOLO PARA ESAS PANTALLAS: el Bluetooth de Android abre una sesión con la canción en
+                // blanco («») y la canción de verdad la pone el Bluetooth de fábrica. Solo cuando ya la puso, lo vacío no la tapa.
+                if (btBlank(current) && (t.title == null || t.title.trim().length() == 0) && (t.artist == null || t.artist.trim().length() == 0)) {
                     t.title = t.artist = t.album = null;
                     noSong = true;
                 }
@@ -389,6 +521,7 @@ public class MediaWatcher {
     private static boolean screenApp(MediaController m) {
         try {
             String p = m.getPackageName();
+            if (Tw.old() && btApp.equals(p)) return false;   // 2.62 r2 (#187): el Bluetooth de Android no es una app de la pantalla (ver twOldCommand)
             return p != null && !Tw.PKG.equals(p) && !isZlink(p) && useful(m);
         } catch (Throwable e) { return false; }
     }
@@ -416,6 +549,7 @@ public class MediaWatcher {
      * Bluetooth de la TW (btMovedAt): así, quien sonó de último es quien recibe ▶.
      */
     private MediaController twTarget(long btMovedAt) {
+        if (holds()) return current;   // 2.60: la app elegida en «Fuente del reproductor»
         for (MediaController m : all) if (playing(m) && screenApp(m)) return m;
         if (twAppToken == null || twAppAt <= btMovedAt || SystemClock.elapsedRealtime() - twAppAt > 10 * 60 * 1000L) return null;
         for (MediaController m : all) {

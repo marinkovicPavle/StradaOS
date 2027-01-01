@@ -1764,8 +1764,6 @@ Qué comprar, cómo conectarlo y qué significa cada cosa · sin internet	Шта
 Desbloquear	Откључај
 Se desbloquea con una donación. Todas las funciones de StradaOS siguen siendo gratis.	Откључава се донацијом. Све функције StradaOS-а остају бесплатне.
 Desbloqueado en esta pantalla. ¡Gracias por tu donación!	Откључано на овом екрану. Хвала на донацији!
-Prueba: volver a aplicar sin código	Проба: поново примени без кода
-Prueba: desbloquear como en la versión normal	Проба: откључај као у обичној верзији
 1. Dona 5 USD en Ko-fi: escanea el código con tu celular o entra a {}.	1. Донирај 5 USD на Ko-fi-ју: скенирај код телефоном или иди на {}.
 2. En el mensaje de la donación escribe el ID de esta pantalla:	2. У поруци уз донацију упиши ID овог екрана:
 3. Te enviamos un código STRD-XXXX-XXXX, casi siempre el mismo día. Escríbelo en «Tengo un código».	3. Послаћемо ти код STRD-XXXX-XXXX, обично истог дана. Упиши га под „Имам код".
@@ -2473,7 +2471,6 @@ Esperando datos del escáner	Чекам податке са скенера
 En la barra de arriba de cualquier tema. Tócalos para abrir el panel del vehículo	У горњој траци било које теме. Додирни их да отвориш панел возила
 Botón en la barra	Дугме у траци
 Al lado del Wi-Fi: tócalo para mostrar u ocultar los datos; sostenlo para venir aquí	Поред Wi-Fi-ја: додирни да прикажеш или сакријеш податке, задржи да дођеш овде
-Datos (hasta 4)	Подаци (до 4)
 Lugar {}	Место {}
 Ya hay {}: quita uno para elegir este	Већ их је {}: уклони један да изабереш овај
 Se muestran en el orden en que los eliges. Si en tu pantalla no caben todos juntos, se turnan cada pocos segundos	Приказују се редом којим их бираш. Ако на екран не стају сви, смењују се на неколико секунди
@@ -2780,3 +2777,128 @@ Cambia los íconos de los botones y del cajón de apps	Мења иконе ду�
 La abre la tarjeta al lado de Apps	Отвара је картица поред дугмета „Апликације“
 Los botones vuelven a lo de siempre y se buscan las apps de fábrica	Дугмад се враћају на подразумевана и фабричке апликације се поново траже
 La señal al lado de la velocidad, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, queda un círculo pálido	Знак поред брзине, са рутом или без ње. Подаци су са OpenStreetMap и траже интернет први пут кад прођеш неким путем; ако за пут није унето ограничење, остаје блед круг
+Datos (hasta 8)	Подаци (до 8)
+Se abrió a pantalla completa, aunque las ventanas libres están encendidas. Prueba en este orden:\n\n1. Apaga y enciende la pantalla. Después de encender las ventanas libres hace falta una vez.\n2. Cierra la app en Recientes y vuelve a abrirla desde StradaOS.\n3. Prueba con otra app: algunas no aceptan ventanas.\n\nSi ninguna se abre en ventana, tu pantalla no las permite. Eso depende del fabricante y StradaOS no lo puede cambiar.	Отворила се преко целог екрана, иако су слободни прозори укључени. Пробај овим редом:\n\n1. Угаси и упали јединицу. То је потребно једном, после укључивања слободних прозора.\n2. Затвори апликацију у Недавним и отвори је поново из StradaOS-а.\n3. Пробај другу апликацију: неке не прихватају прозоре.\n\nАко се ниједна не отвори у прозору, твоја јединица их не дозвољава. То зависи од произвођача и StradaOS не може то да промени.
+¿Se ven las barras de Android?	Виде се Андроидове траке?
+Al tener otra app en una ventana	Кад је друга апликација у прозору
+Mientras haya otra app en una ventana, Android muestra sus barras y StradaOS no siempre las puede esconder. Al quitar la ventana, la de arriba (la hora y los avisos) se esconde sola.\n\nLa barra con Atrás, Inicio y Recientes se esconde en Ajustes → Sistema → «Ocultar la barra del sistema». Algunas pantallas la dejan fija.	Док је друга апликација у прозору, Android приказује своје траке и StradaOS не може увек да их сакрије. Кад склониш прозор, горња (сат и обавештења) се сама сакрије.\n\nТрака са Назад, Почетна и Недавне се крије у Подешавања → Систем → „Сакриј системску траку". На неким јединицама је стална.
+Ojo: para ver otras apps en las tarjetas hace falta Android 9 o más nuevo con ventanas libres, y algunas pantallas no las permiten. El mapa y los videos de StradaOS se ven en todas.	Напомена: да би се друге апликације виделе у картицама, треба Android 9 или новији са слободним прозорима, а неке јединице их не дозвољавају. StradaOS мапа и видео снимци раде на свим.
+Llenar el círculo con el ícono	Попуни круг иконом
+El fondo del ícono llega hasta el borde del círculo. Los íconos sin fondo quedan igual	Позадина иконе иде до ивице круга. Иконе без позадине остају исте
+Fuente del reproductor	Извор за плејер
+Automática: lo que suene. Si eliges una app, la tarjeta se queda con la canción de esa app aunque el celular mande otra por Bluetooth. Mientras esa app no tenga canción, sigue en automática	Аутоматски: оно што свира. Ако изабереш апликацију, на картици остаје њена песма и кад телефон шаље другу преко Bluetooth-а. Док та апликација нема песму, важи аутоматски
+Ojo: Android borra esta copia si desinstalas StradaOS. Antes de desinstalarlo usa «Guardar una copia» → «Elegir otra carpeta…»	Напомена: Android брише ову резервну копију ако деинсталираш StradaOS. Пре тога изабери „Сачувај резервну копију" → „Изабери други фолдер…"
+Ojo: Android borra esa carpeta si desinstalas StradaOS. Si vas a desinstalarlo, guarda otra copia con «Elegir otra carpeta…» o copia este archivo a otro lugar.	Напомена: Android брише тај фолдер ако деинсталираш StradaOS. Ако ћеш да га деинсталираш, сачувај још једну копију преко „Изабери други фолдер…" или пребаци овај фајл на друго место.
+Si la guardaste antes de reinstalar StradaOS, Android no la muestra aquí: búscala en la carpeta StradaOS de la memoria o en tu USB	Ако си је сачувао пре поновне инсталације StradaOS-а, Android је овде не приказује: потражи је у фолдеру StradaOS у меморији или на USB-у
+Faltan temas por activar	Неке теме треба поново активирати
+Tus ajustes ya volvieron. Falta activar: {}.\n\nSe activaron con el ID {1} y esta pantalla ahora tiene el ID {2}. El ID cambia al restablecer la pantalla de fábrica o al pasar la copia a otra pantalla.\n\nEscríbenos desde stradaos.org (Contacto) con los dos ID y te los activamos otra vez sin costo.	Твоја подешавања су враћена. Још треба активирати: {}.\n\nАктивиране су са ID-јем {1}, а ова јединица сада има ID {2}. ID се мења после враћања на фабричка подешавања или кад се копија пребаци на другу јединицу.\n\nПиши нам преко stradaos.org (Contact) са оба ID-ја и поново ћемо их активирати бесплатно.
+ID de esta pantalla	ID ове јединице
+Te lo pedimos si escribes por un tema que ya tenías	Тражимо га ако пишеш због теме коју већ имаш
+Datos propios	Сопствени подаци
+Avanzado: agrega los de tu marca (caja, tanque…) o importa una lista de Torque Pro	Напредно: додај податке за своју марку (мењач, резервоар…) или увези Torque Pro листу
+En pausa	Паузирано
+Volver a intentar	Покушај поново
+El escáner se desconectó dos veces al leer tus datos, así que StradaOS los dejó en pausa. Lo demás sigue funcionando	Скенер се двапут искључио док је читао твоје податке, па их је StradaOS паузирао. Све остало ради даље
+Tus datos	Твоји подаци
+También salen en el panel del vehículo, en «Datos en vivo» y, si los eliges, en la barra de arriba. Para que uno avise, tócalo y elige «Avisos»	Виде се и на панелу возила, у „Подаци уживо" и, ако их изабереш, у горњој траци. Да те неки упозори, додирни га и изабери „Обавештења"
+Agregar un dato	Додај податак
+Con su cabecera, su PID y su fórmula	Са заглављем, PID-ом и формулом
+Importar una lista de Torque Pro	Увези Torque Pro листу
+Un archivo .csv de la memoria o de una USB	Фајл .csv из меморије или са USB-а
+Agregar ejemplos	Додај примере
+Cuatro datos que contesta el auto simulado, para conocer la función	Четири податка која шаљу симулирана кола, да упознаш функцију
+Eliminar todos	Обриши све
+Qué son y de dónde salen	Шта су и одакле долазе
+StradaOS solo lee: nunca cambia nada en el auto	StradaOS само чита: никад ништа не мења у колима
+Buscando listas…	Тражим листе…
+No se encontró ninguna lista	Ниједна листа није пронађена
+Copia el archivo .csv de Torque Pro en la memoria de la pantalla o en una USB y vuelve a intentarlo.	Копирај Torque Pro .csv фајл у меморију јединице или на USB и покушај поново.
+Elige la lista	Изабери листу
+Sin aviso	Без обавештења
+Quitar los avisos	Уклони обавештења
+Revisa el dato	Провери податак
+Cabecera (computador)	Заглавље (рачунар)
+General	Опште
+Fórmula	Формула
+Mínimo	Минимум
+Máximo	Максимум
+Leerlo	Читај га
+Eliminar	Обриши
+Ya hay {} encendidos: apaga uno primero	Већ је укључено {}: прво искључи један
+PID (en hexadecimal)	PID (хексадецимално)
+Aceite de la caja	Уље у мењачу
+7E0 = motor · 7E1 = caja · vacío = general	7E0 = мотор · 7E1 = мењач · празно = опште
+21D9 o 221E1C	21D9 или 221E1C
+El máximo tiene que ser mayor que el mínimo	Максимум мора да буде већи од минимума
+Ya hay {} datos guardados: elimina alguno	Већ има {} сачуваних података: обриши неки
+Quedó guardado, pero apagado: ya hay {} encendidos	Сачувано, али искључено: већ је укључено {}
+¿Eliminar este dato?	Обрисати овај податак?
+¿Eliminar todos tus datos?	Обрисати све твоје податке?
+Se borran de esta pantalla. En el auto no cambia nada.	Бришу се са ове јединице. У колима се ништа не мења.
+Preguntándole al auto…	Питам кола…
+Está fuera del mínimo y el máximo que pusiste: revisa la fórmula	Ван минимума и максимума које си унео: провери формулу
+El auto contestó. Falta la fórmula	Кола су одговорила. Недостаје формула
+Respuesta	Одговор
+El auto contestó	Кола су одговорила
+No salió el dato	Податак није добијен
+El escáner no contestó a tiempo. Vuelve a intentarlo	Скенер није одговорио на време. Покушај поново
+Este archivo no es una lista de Torque Pro. Tiene que ser un .csv con las columnas Name, ModeAndPID y Equation.	Овај фајл није Torque Pro листа. Мора да буде .csv са колонама Name, ModeAndPID и Equation.
+Datos agregados: {}	Додато података: {}
+Quedaron apagados: enciende los que quieras ver, hasta {} a la vez.	Остали су искључени: укључи оне које желиш да видиш, највише {} одједном.
+No se agregaron porque pueden cambiar algo en el auto: {}	Нису додати јер могу нешто да промене у колима: {}
+No se agregaron porque StradaOS no entiende su código o su fórmula: {}	Нису додати јер StradaOS не разуме њихов код или формулу: {}
+Ya los tenías: {}	Већ си их имао: {}
+Lista de Torque Pro	Torque Pro листа
+Además de los datos estándar, muchos autos entregan otros que cambian con la marca y el modelo: la temperatura de la caja automática, los litros del tanque, la presión de un turbo…\n\nPara leer uno hacen falta su cabecera (el computador), su PID y su fórmula. Los publican otros dueños en foros de tu modelo, casi siempre como listas para Torque Pro (.csv): puedes importarlas aquí.\n\n1. Agrega el dato o importa la lista.\n2. Tócalo y elige «Probar» con el motor en marcha.\n3. Compáralo con otro escáner o con lo esperable: una fórmula de otro modelo puede dar un número equivocado.\n\nStradaOS solo lee. Los códigos que pueden cambiar algo en el auto no se envían.	Осим стандардних података, многа кола дају и друге, који зависе од марке и модела: температура аутоматског мењача, литри у резервоару, притисак турбине…\n\nЗа читање требају заглавље (рачунар), PID и формула. Објављују их други власници на форумима за твој модел, скоро увек као Torque Pro листе (.csv): овде можеш да их увезеш.\n\n1. Додај податак или увези листу.\n2. Додирни га и изабери „Пробај" док мотор ради.\n3. Упореди га са другим скенером или са очекиваном вредношћу: формула за други модел може да да погрешан број.\n\nStradaOS само чита. Кодови који могу нешто да промене у колима се не шаљу.
+Este escáner no deja usar esa cabecera (les pasa a algunos ELM327 muy básicos)	Овај скенер не дозвољава то заглавље (дешава се код неких врло једноставних ELM327)
+Este auto no usa CAN: aquí solo se pueden leer datos propios sin cabecera	Ова кола не користе CAN: овде могу да се читају само сопствени подаци без заглавља
+Este auto usa cabeceras de 29 bits, como 18DA10F1	Ова кола користе 29-битна заглавља, као 18DA10F1
+Este auto usa cabeceras de 3 cifras, como 7E0	Ова кола користе троцифрена заглавља, као 7E0
+Este escáner no vuelve bien a la lectura normal después de usar esa cabecera, así que StradaOS no la usa	Овај скенер се после тог заглавља не враћа добро на обично читање, па га StradaOS не користи
+El escáner no volvió a la lectura normal	Скенер се није вратио на обично читање
+Se cortó la conexión con el escáner al pedir este dato	Веза са скенером је прекинута при тражењу овог податка
+El PID va en hexadecimal: 4 cifras (21D9) o 6 (221E1C)	PID се пише хексадецимално: 4 знака (21D9) или 6 (221E1C)
+Ese código puede cambiar algo en el auto. StradaOS solo lee, así que no lo envía	Тај код може нешто да промени у колима. StradaOS само чита, па га не шаље
+La cabecera debe ser de diagnóstico: 3 cifras (7E1) o, en autos de 29 bits, 18DAxxF1	Заглавље мора да буде дијагностичко: 3 знака (7E1) или, код 29-битних кола, 18DAxxF1
+El auto no tiene ese dato (lo rechazó)	Кола немају тај податак (одбила су га)
+El auto no contestó. Revisa la cabecera y el PID, y que el motor esté encendido	Кола нису одговорила. Провери заглавље и PID, и да ли мотор ради
+No entiendo la fórmula. Ejemplo: A*256+B o (A-40)/2	Не разумем формулу. Пример: А*256+B или (А-40)/2
+StradaOS todavía no entiende esta función de Torque: {}	StradaOS још не разуме ову Torque функцију: {}
+La fórmula usa {}, pero la respuesta del auto no trae tantos bytes	Формула користи {}, али одговор кола нема толико бајтова
+La fórmula no da un número con esta respuesta	Формула не даје број са овим одговором
+Usa {} gratis durante {1} minutos. No se cobra nada ni tienes que poner una tarjeta.	Користи {} бесплатно {1} минута. Ништа се не наплаћује и не треба ти картица.
+La prueba es una sola vez por tema y los minutos solo cuentan con la pantalla encendida. Al terminar vuelve el tema que tienes ahora; si vas andando, cambia cuando el carro se detenga.	Свака тема може да се проба једном, а минути се рачунају само док је екран упаљен. На крају се враћа тема коју имаш сада; ако си у вожњи, мења се кад кола стану.
+Si empiezas, se termina la prueba de {}.	Ако почнеш, завршава се проба теме {}.
+Empezar la prueba	Почни пробу
+¿Quieres probarlo antes?	Хоћеш прво да је пробаш?
+Ya probaste {} en este equipo. La prueba gratis es una sola vez por tema.	Већ си пробао {} на овом уређају. Бесплатна проба је само једном по теми.
+¿Vas a usar StradaOS en tu carro?	Користићеш StradaOS у колима?
+StradaOS está hecha para la pantalla Android del carro. También sirve una tablet o un celular que ya no uses, fijo en el tablero y acostado.\n\nSi tu carro tiene pantalla Android, instálala allá para aprovecharla mejor.	StradaOS је направљен за Android јединицу у колима. Може и таблет или телефон који више не користиш, причвршћен на табли и положен.\n\nАко кола имају Android јединицу, инсталирај га тамо да га боље искористиш.
+Usarla en este equipo	Користи на овом уређају
+Cómo instalarla en mi pantalla	Како да га инсталирам на јединицу
+Instalar StradaOS en la pantalla del carro	Инсталирање StradaOS-а на јединицу у колима
+1. En la pantalla del carro, abre Google Play y busca «StradaOS».\n2. Instálala y elígela como pantalla de inicio.\n3. Si compraste un tema, entra allá con la misma cuenta de Google y toca «Restaurar compras».\n\nEn stradaos.org está la guía completa.	1. На јединици у колима отвори Google Play и потражи „StradaOS".\n2. Инсталирај га и изабери као почетни екран.\n3. Ако си купио тему, пријави се тамо истим Google налогом и додирни „Врати куповине".\n\nЦело упутство је на stradaos.org.
+1. En la pantalla del carro, abre stradaos.org y descarga StradaOS. También puedes descargarla aquí y pasar el archivo con una memoria USB.\n2. Ábrelo para instalarla. Funciona desde Android 4.1.\n3. Elige StradaOS como pantalla de inicio.	1. На јединици у колима отвори stradaos.org и преузми StradaOS. Можеш и овде да га преузмеш, па да фајл пренесеш USB-ом.\n2. Отвори га да се инсталира. Ради од Андроида 4.1.\n3. Изабери StradaOS као почетни екран.
+Mostrar el saludo	Прикажи поздрав
+«Buenos días» y tu nombre, arriba en la pantalla de inicio	„Добро јутро" и твоје име, горе на почетном екрану
+{} no muestra el saludo	{} не приказује поздрав
+Recorridos y puntos	Руте и тачке
+Agregar un archivo	Додај фајл
+GPX, KML, KMZ o GeoJSON, de la memoria o de una USB: se ve sobre el mapa del inicio	GPX, KML, KMZ или GeoJSON, из меморије или са USB-а: види се на мапи почетног екрана
+Puntos: {}	Тачака: {}
+El archivo no tiene recorridos ni puntos	У фајлу нема рута ни тачака
+El archivo es muy grande para esta pantalla	Фајл је превелик за ову јединицу
+Buscando recorridos…	Тражим руте…
+No se encontró ningún recorrido	Ниједна рута није пронађена
+Copia el archivo .gpx, .kml, .kmz o .geojson en la memoria de la pantalla o en una USB y vuelve a intentarlo.	Копирај .gpx, .kml, .kmz или .geojson фајл у меморију јединице или на USB и покушај поново.
+Elige el recorrido	Изабери руту
+Ya hay {} archivos: quita uno primero	Већ има {} фајлова: прво уклони један
+Ver en el mapa	Погледај на мапи
+Mostrar en el mapa	Прикажи на мапи
+Ir al inicio del recorrido	Иди на почетак руте
+Ir a un punto…	Иди на тачку…
+Punto {}	Тачка {}
+Recorrido agregado: {}	Рута је додата: {}
+Leyendo el archivo…	Читам фајл…
+¿Quitar este recorrido?	Уклонити ову руту?
+Espera a que el mapa encuentre tu ubicación	Сачекај да мапа нађе где си
