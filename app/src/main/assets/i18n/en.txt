@@ -406,7 +406,7 @@ Abrir StradaOS al encender	Open StradaOS at startup
 Para pantallas que siempre arrancan en su menú de fábrica (Android 4 a 9)	For screens that always start on their factory menu (Android 4 to 9)
 ¿La música Bluetooth se corta o no aparece?	Bluetooth music cuts out or doesn't show?
 Qué hacer en cada caso	What to do in each case
-• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• It cuts out when you leave the Bluetooth app: leave with the Home button (the house), not Back. Back closes the factory app, and the music with it.\n\n• It doesn't play until you open the Bluetooth app: turn on “Open the Bluetooth music app when the phone connects” (right here). It opens the app for a moment and returns home.\n\n• The song doesn't show on the home screen (Android 5 or newer): turn on “Music from any app” above and give StradaOS notification access.\n\n• Check in Settings → Shortcuts & apps that “Bluetooth music” is your screen's Bluetooth app.
+• Se corta al salir de la app Bluetooth: sal con el botón Inicio (la casita), no con Atrás. Atrás cierra la app de fábrica y con ella la música.\n\n• No suena hasta abrir la app Bluetooth: activa «Abrir la app de música Bluetooth al conectar el celular» (aquí mismo). Abre la app un instante y vuelve al inicio.\n\n• La canción no aparece en el inicio (Android 5 o más nuevo): activa «Música de cualquier app» arriba y dale acceso a notificaciones a StradaOS.\n\n• Revisa en Ajustes → Accesos y apps que «Música Bluetooth» sea la app Bluetooth de tu pantalla.	• It cuts out when you leave the Bluetooth app: leave with the Home button (the house), not Back. Back closes the factory app, and the music with it.\n\n• It doesn't play until you open the Bluetooth app: turn on “Open the Bluetooth music app when the phone connects” (right here). It opens the app for a moment and returns home.\n\n• The song doesn't show on the home screen (Android 5 or newer): turn on “Music from any app” above and give StradaOS notification access.\n\n• Check in Settings → Apps that “Bluetooth music” is your screen's Bluetooth app.
 Sin permiso	No permission
 GPS apagado	GPS off
 Unidades	Units
@@ -469,7 +469,7 @@ Kilometraje del tablero cuando se hizo	Dashboard odometer when it was done
 Ocultas: {}	Hidden: {}
 Ocultar del cajón	Hide from the drawer
 Información de la app	App info
-Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Hidden. To show it again: Settings → Shortcuts & apps → Hidden apps
+Oculta. Para volver a verla: Ajustes → Accesos y apps → Apps ocultas	Hidden. To show it again: Settings → Apps → Hidden apps
 Cajón de apps	App drawer
 Apps ocultas	Hidden apps
 No se ven en el cajón, pero siguen instaladas y se pueden poner en los botones	Not shown in the drawer, but still installed and available for the buttons
@@ -2028,6 +2028,7 @@ Aurora y Cobalto son gratis. Los demás se desbloquean con una donación. Todas 
 Quitar	Remove
 Ver más	More
 Vista del mapa	Map view
+Según tu dirección, vista 3D	Direction of travel, 3D view
 3D: el mapa se inclina y ves más camino por delante (mejor con «Según tu dirección»). Si la pantalla va lenta, vuelve a 2D	3D: the map tilts so you see more road ahead (best with «Direction of travel»). If the screen gets slow, go back to 2D
 Nombre de la calle	Street name
 Debajo del carro, como en Waze. Con el mapa sin conexión sale del archivo .map; si no, se pregunta por internet	Below the car, like in Waze. With the offline map it comes from the .map file; otherwise it is looked up online
@@ -2125,7 +2126,6 @@ Restaurar compras	Restore purchases
 Pago pendiente	Payment pending
 {} es tuyo. Gracias por apoyar StradaOS.	{} is yours. Thanks for supporting StradaOS.
 Buscando tus compras en Google Play…	Looking for your purchases on Google Play…
-No encontramos temas comprados con esta cuenta de Google.	We didn't find any themes bought with this Google account.
 Listo: tienes 1 tema comprado.	Done: you have 1 theme purchased.
 Listo: tienes {} temas comprados.	Done: you have {} themes purchased.
 Este tema todavía no está a la venta en Google Play. Inténtalo más tarde.	This theme isn't on sale on Google Play yet. Try again later.
@@ -2248,6 +2248,20 @@ no disponible	not available
 sin permiso	no permission
 TW: botón {} por el servicio del equipo	TW: {} button through the unit's service
 NWD: botón {} por el servicio del equipo	NWD: {} button through the unit's service
+TW: la tarjeta mostraba {} / {}	TW: when tapped, the card showed {} / {}
+TW: botón {} a {} por {}	TW: {} button to {} via {}
+sus controles	its controls
+la tecla a su sesión	the key to its session
+la tecla del sistema	the system key
+TW: {}, error con el camino {}: {}	TW: {}, error on path {}: {}
+TW: {} respondió (camino {})	TW: {} responded (path {})
+TW: {} no respondió en 2 s (camino {})	TW: {} didn't respond within 2 s (path {})
+TW: {} no respondió por ningún camino	TW: {} didn't respond on any path
+TW: botón {}: ninguna app de la pantalla sonando (fuente {} / {})	TW: {} button: no app playing on the screen (source {} / {})
+TW: error {}	TW: error {}
+TW: botón {}: suena el Bluetooth de la TW (fuente {} / {})	TW: {} button: the TW Bluetooth is playing (source {} / {})
+TW: botón {}: camino de antes (fuente {} / {})	TW: {} button: previous path (source {} / {})
+botones a una app de la pantalla: {} · {}	buttons to an app on the screen: {} · {}
 siguiente	next
 anterior	previous
 play/pausa	play/pause
@@ -2452,3 +2466,338 @@ Un velocímetro grande en arco con tu color de acento: al acelerar deja una este
 Con {} el reproductor va debajo del velocímetro	With {} the player goes below the speedometer
 El carro que se ve mientras no pongas la foto de tu vehículo (botón «Tu foto» de la tarjeta).	The car shown until you add your vehicle's photo (the «Your photo» button on the card).
 Vuelve a su tamaño y a la esquina de abajo a la izquierda. Sobre el mapa se arrastra y se agranda o achica con su agarradera	Returns it to its size and to the bottom-left corner. On the map you can drag it and make it bigger or smaller with its handle
+# točkić u kolima (Rotary)
+Perilla y teclas del carro	Car knob and keys
+Aprender la perilla	Learn the knob
+Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla	Turn and press the car's knob or the steering wheel arrows to pick each home button without touching the screen
+Aprendida ✓	Learned ✓
+Sin aprender	Not learned
+En este carro la perilla ya funciona sin aprenderla: gírala o empújala para moverte y presiónala para abrir	In this car the knob already works without learning: turn or push it to move, press it to open
+No hace falta ✓	Not needed ✓
+Olvidar la perilla	Forget the knob
+Las flechas vuelven a moverse como siempre	The arrow keys move as usual again
+Gira la perilla un paso a la derecha	Turn the knob one step to the right
+Ahora gírala un paso a la izquierda	Now turn it one step to the left
+Ahora presiónala (aceptar)	Now press it (OK)
+Esperando una tecla…	Waiting for a key…
+Omitir este paso	Skip this step
+Listo: gira la perilla para elegir y presiónala para abrir	Done: turn the knob to choose and press it to open
+No se aprendió ninguna tecla	No key was learned
+Llegó:	Received:
+Es la misma tecla del paso anterior: prueba al otro lado	That's the same key as the previous step: try the other direction
+# 2.32+: luces aprendidas, brillo de día y de noche, señales de encendido (ideas de LiteDash)
+Apaga las luces del carro y toca Siguiente	Turn off the car lights and tap Next
+Ahora enciende las luces (de posición o bajas) y toca Siguiente	Now turn on the lights (parking or low beams) and tap Next
+Leyendo los ajustes de la pantalla…	Reading the screen's settings…
+Aprender las luces del carro	Learn the car lights
+No cambió ningún ajuste	No setting changed
+Esta pantalla no guarda las luces en sus ajustes. Para el tema por horario usa Apariencia → Tema → Auto.	This screen doesn't store the lights in its settings. For a schedule-based theme use Appearance → Theme → Auto.
+¿Cuáles son las luces?	Which one is the lights?
+Luces aprendidas:	Lights learned:
+Auto: por horario. Sistema: sigue las luces del carro	Auto: by schedule. System: follows the car lights
+StradaOS compara los ajustes de la pantalla con las luces apagadas y encendidas para seguir tus faros	StradaOS compares the screen's settings with the lights off and on to follow your headlights
+Aprendidas ✓	Learned ✓
+Olvidar las luces	Forget the lights
+Vuelve al modo oscuro de la pantalla	Goes back to the screen's dark mode
+Esta pantalla no tiene ese ajuste: el brillo cambia solo mientras se ve StradaOS	This screen doesn't have that setting: the brightness changes only while StradaOS is showing
+Brillo de día y de noche	Day and night brightness
+Cambiar el brillo de la pantalla	Change the screen brightness
+De noche baja el brillo solo. Sigue el tema (Auto o Sistema) o, si no, el horario	Lowers the brightness at night by itself. Follows the theme (Auto or System) or, otherwise, the schedule
+Brillo de día	Day brightness
+Brillo de noche	Night brightness
+Noche	Night
+Día	Day
+Permitir cambiar el brillo del sistema	Allow changing the system brightness
+Sin este permiso el brillo cambia solo mientras se ve StradaOS	Without this permission the brightness changes only while StradaOS is showing
+El tema sigue el brillo de la pantalla	The theme follows the screen brightness
+Con esta opción el día y la noche salen del horario fijo o del sol	With this option, day and night come from the fixed hours or the sun
+Último encendido	Last startup
+Señal {} hace {} min	Signal {} {} min ago
+se abrió StradaOS	StradaOS opened
+no se pudo abrir	couldn't open
+No aprendidas	Not learned
+# auto 3D en la tarjeta del vehículo
+Usar la foto en vez del auto 3D	Use the photo instead of the 3D car
+Usar el auto 3D (W204)	Use the 3D car (W204)
+Auto 3D en la tarjeta	3D car on the card
+En vez de la foto: un W204 que giras con el dedo	Instead of the photo: a W204 you spin with your finger
+Auto 3D	3D car
+«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0, modificado	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0, modified
+Queda en la memoria de la pantalla. En la USB no se escribe nada.	It stays in the screen storage. Nothing is written to the USB drive.
+Cada vez que cambias algo se actualiza una copia en la memoria de la pantalla	Every time you change something, a copy is updated in the screen storage
+Seguir con la música al encender	Resume music at startup
+Le da ▶ a {} sin abrirla. No con CarPlay o Android Auto conectado	Presses ▶ in {} without opening it. Not while CarPlay or Android Auto is connected
+Le da ▶ a la última app de música. No con CarPlay o Android Auto conectado	Presses ▶ in the last music app. Not while CarPlay or Android Auto is connected
+El de fábrica, sin preguntar	The factory one, without asking
+StradaOS ✓ · sin preguntar	StradaOS ✓ · no question
+Para Android el launcher es el de fábrica, y StradaOS se abre sola encima al encender y al tocar Inicio. Así no hay nada que preguntar.\n\nEstá bien así: no hace falta elegir nada más.	For Android the launcher is the factory one, and StradaOS opens on top of it at startup and when you tap Home. That way there is nothing to ask.\n\nThis is how it should be: you don't need to choose anything else.
+¿Desactivar «Sin preguntar qué launcher usar»?	Turn off “Don't ask which launcher to use”?
+StradaOS vuelve a la lista de launchers y la pantalla preguntará otra vez cuál usar al encender. Algunas pantallas olvidan el «Siempre».	StradaOS goes back to the list of launchers and the screen will ask again which one to use at startup. Some screens forget “Always”.
+Dejar activada	Keep it on
+Sin preguntar qué launcher usar	Don't ask which launcher to use
+Para pantallas que lo preguntan en cada encendido aunque elijas «Siempre»: queda solo el de fábrica y StradaOS se abre sola encima	For screens that ask at every startup even if you choose “Always”: only the factory launcher stays and StradaOS opens by itself on top
+Esta pantalla olvidó el «Siempre»	This screen forgot your “Always”
+Ya habías elegido StradaOS como pantalla de inicio, pero la pantalla borró esa elección y volverá a preguntar en cada encendido.\n\nStradaOS puede evitar la pregunta.	You had already chosen StradaOS as your home screen, but this screen erased that choice and will ask again at every startup.\n\nStradaOS can avoid the question.
+Ver cómo	See how
+Android pregunta porque hay dos launchers, y esta pantalla olvida el «Siempre» al apagarse. Con esto StradaOS deja de ser uno de ellos: ya no hay nada que preguntar.\n\n• Al encender, StradaOS se abre sola encima del menú de fábrica (puede verse unos segundos).\n• Al tocar Inicio, vuelve a StradaOS. Para eso Android pide activar la Accesibilidad de StradaOS.\n\nEl menú de fábrica no se toca y puedes deshacerlo aquí mismo.	Android asks because there are two launchers, and this screen forgets “Always” when it turns off. With this, StradaOS stops being one of them, so there is nothing left to ask.\n\n• At startup, StradaOS opens by itself on top of the factory menu (which may show for a few seconds).\n• When you tap Home, you come back to StradaOS. For that, Android asks you to turn on StradaOS Accessibility.\n\nThe factory menu isn't touched and you can undo this right here.
+Esta pantalla no lo permite	This screen doesn't allow it
+Hay otro launcher instalado	Another launcher is installed
+Por él la pantalla sigue preguntando cuál usar. Si no lo usas, desinstálalo; si lo usas, guarda antes una copia de sus ajustes.	Because of it the screen keeps asking which one to use. If you don't use it, uninstall it; if you do, back up its settings first.
+También es launcher: por él la pantalla sigue preguntando. Toca para desinstalarlo	It's a launcher too: because of it the screen keeps asking. Tap to uninstall it
+★  Pantalla original del carro (su radio)	★  Original car screen (its radio)
+Pantalla original del carro	Original car screen
+Guardado: Pantalla original del carro	Saved: Original car screen
+La pantalla siempre informa el mismo valor, así que no la mide: se mostrará solo si empieza a cambiar	The screen always reports the same value, so it isn't measuring it: it will only be shown if it starts changing
+Estado del launcher	Launcher status
+Qué launchers ve Android y qué preguntó. Si sigue preguntando, una foto de esto dice por qué	Which launchers Android sees and what it asked. If it keeps asking, a photo of this shows why
+Datos de la caja CAN	CAN box data
+Actualizar	Refresh
+Velocidad, combustible, puertas… lo que tu carro le envía a la pantalla. Solo se leen	Speed, fuel, doors… what your car sends to the screen. Read only
+Listo: la pantalla ya no preguntará	Done: the screen won't ask anymore
+Apagar pantalla	Screen off
+Queda negra y la música sigue. Se enciende al tocarla. También puede ser un botón de la barra: déjalo presionado y elige la función	It goes black and the music keeps playing. Touch it to turn it back on. It can also be a bar button: hold the button and pick the function
+Lo que informa el sistema de fábrica de la pantalla	What the head unit's factory system reports
+Contacto:	Ignition:
+Aviso pequeño de puertas	Small door notice
+En lugar del aviso de fábrica que tapa toda la pantalla: uno pequeño arriba, hasta que cierres la puerta	Instead of the factory notice that covers the whole screen: a small one at the top, until you close the door
+Puerta delantera izquierda	Front left door
+Puerta delantera derecha	Front right door
+Puerta trasera izquierda	Rear left door
+Puerta trasera derecha	Rear right door
+Maletero	Trunk
+Capó	Hood
+Abierto	Open
+Auto del aviso de puertas	Car in the door notice
+«Mercedes-Benz W204 2007-2014» de Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0	“Mercedes-Benz W204 2007-2014” by Mercedesiarz_2025 (sketchfab.com/szymonpasterczyk) · CC BY 4.0
+Sonido del celular sin abrir Bluetooth	Phone sound without opening Bluetooth
+Pones música en el celular y suena enseguida. Si la pantalla no cambia el sonido sola, StradaOS abre un instante su app de Bluetooth y vuelve	Play a song on the phone and hear it right away. If the screen doesn't switch the sound by itself, StradaOS opens its Bluetooth app for a moment and comes back
+Para pantallas que vuelven a su menú de fábrica aunque StradaOS sea el launcher	For screens that go back to their factory menu even when StradaOS is the launcher
+Acceso a notificaciones	Notification access
+Con él StradaOS abre antes al encender y sigue atento al menú de fábrica. Android no lo quita cuando la pantalla cierra la app al apagarse, como hace con la Accesibilidad	With it StradaOS opens sooner at startup and keeps watching for the factory menu. Unlike Accessibility, Android keeps it on when the screen closes the app at shutdown
+Esta vez no llegó ninguna señal de encendido	No startup signal arrived this time
+Para dibujar el aviso sobre otras apps, Android pide el permiso «Mostrar sobre otras apps». StradaOS solo dibuja ese aviso.\n\nEn la ventana que se abre, busca StradaOS y actívalo. Si la pantalla no tiene ese ajuste, sirve también la Accesibilidad de StradaOS.	To draw the notice over other apps, Android asks for the “Display over other apps” permission. StradaOS only draws that notice.\n\nIn the window that opens, find StradaOS and turn it on. If the screen doesn't have that setting, StradaOS Accessibility works too.
+Barra del clima	Climate bar
+En lugar de la barra de fábrica cuando cambias la temperatura o la ventilación. Solo muestra: el clima se maneja con los botones del carro	Instead of the factory bar when you change the temperature or the fan. Display only: the climate is controlled with the car's own buttons
+Climatización apagada	Climate off
+Ventilación	Fan
+La barra de fábrica vuelve después de poner la reversa o de encender de nuevo la pantalla	The factory bar comes back after you use reverse gear or restart the screen
+# 2.56: accesos propios (#141, #155) y errores del escáner USB (#158)
++ Acceso	+ Shortcut
++  Nuevo acceso	+  New shortcut
++  Nuevo acceso (Radio, Ecualizador, MacroDroid…)	+  New shortcut (Radio, Equalizer, MacroDroid…)
+Nuevo acceso	New shortcut
+Acceso	Shortcut
+Accesos propios	Your own shortcuts
+Una pantalla suelta de una app (la radio o el ecualizador de tu pantalla) o un acceso de otra, como MacroDroid	A single screen of an app (your unit's radio or equalizer) or a shortcut made by another one, like MacroDroid
+Ese acceso ya no existe	That shortcut no longer exists
+Una pantalla de una app	A screen of an app
+Radio, Ecualizador, Bluetooth, Ajustes del carro… sueltos, sin pasar por el menú de fábrica	Radio, Equalizer, Bluetooth, Car settings… on their own, without going through the factory menu
+Un acceso de otra app	A shortcut from another app
+Lo crea la propia app: una macro de MacroDroid, un contacto, una ruta…	The app itself creates it: a MacroDroid macro, a contact, a route…
+¿Qué app crea el acceso?	Which app creates the shortcut?
+Esa app solo crea accesos si StradaOS es tu pantalla de inicio (Ajustes → Sistema)	That app only creates shortcuts if StradaOS is your home screen (Settings → System)
+La app no entregó ningún acceso	The app didn't provide any shortcut
+¿Agregar este acceso?	Add this shortcut?
+Agregar	Add
+No se pudo agregar el acceso	Couldn't add the shortcut
+Listo: está en el cajón de apps	Done: it's in the app drawer
+Guardado	Saved
+Acceso creado	Shortcut created
+«{}» ya está en el cajón de apps. ¿Quieres ponerlo también en la barra?	“{}” is now in the app drawer. Do you want to put it on the bar too?
+Elegir botón	Choose a button
+No, gracias	No, thanks
+¿En qué botón?	On which button?
+Buscando pantallas…	Looking for screens…
+No encontré apps con pantallas para abrir	No apps with screens to open were found
+Todas bloqueadas por el fabricante	All blocked by the manufacturer
+1 pantalla	1 screen
+{} pantallas	{} screens
+¿De qué app?	From which app?
+Bloqueada por el fabricante	Blocked by the manufacturer
+Pantalla bloqueada	Blocked screen
+El fabricante no deja que otras apps abran esta pantalla, así que StradaOS tampoco puede. Prueba con otra de la lista: a veces la misma función está en una pantalla abierta.	The manufacturer doesn't let other apps open this screen, so StradaOS can't either. Try another one from the list: sometimes the same feature is on a screen that isn't blocked.
+Nombre	Name
+Toca el ícono para cambiarlo. «Probar» la abre: vuelve con Atrás o Inicio	Tap the icon to change it. “Test” opens it: come back with Back or Home
+Íconos de StradaOS	StradaOS icons
+Una imagen	An image
+Dejar el de antes	Keep the previous one
+Editar acceso	Edit shortcut
+Editar nombre e ícono	Edit name and icon
+Poner en la barra	Put on the bar
+Acceso quitado	Shortcut removed
+Este acceso necesita Android 8 o más nuevo	This shortcut needs Android 8 or newer
+Por seguridad, StradaOS no abre este acceso	For security, StradaOS doesn't open this shortcut
+El fabricante no deja abrir esta pantalla desde otra app. Prueba con otra pantalla de la misma app	The manufacturer doesn't allow opening this screen from another app. Try another screen of the same app
+Ese acceso ya no existe: la app cambió o se desinstaló	That shortcut no longer exists: the app changed or was uninstalled
+No se pudo abrir el acceso	Couldn't open the shortcut
+Android solo deja abrir este acceso si StradaOS es tu pantalla de inicio (Ajustes → Sistema)	Android only lets this shortcut open if StradaOS is your home screen (Settings → System)
+Ese acceso ya no existe: créalo otra vez desde su app	That shortcut no longer exists: create it again from its app
+El cable USB no responde. Si usas un hub, prueba el escáner directo o un hub con corriente propia	The USB cable isn't responding. If you use a hub, connect the scanner directly or try a powered hub
+Se cortó la conexión con el cable USB	The connection with the USB cable was lost
+El escáner no contesta: revisa que esté encendido y cerca	The scanner isn't answering: check that it's on and nearby
+No se pudo conectar con el escáner: revisa que la pantalla esté en su red Wi-Fi	Couldn't connect to the scanner: check that the unit is on its Wi-Fi network
+Se cortó la conexión con el escáner	The connection with the scanner was lost
+# 2.56.1: música de fábrica NWD (diagnóstico)
+Música de fábrica NWD: {}	NWD factory music: {}
+avisos de tiempo: {} · botones enviados: {} · archivo: {}	time events: {} · buttons sent: {} · file: {}
+avisos que no se pudieron leer: {}	events that couldn't be read: {}
+NWD: botón {} a la música de fábrica	NWD: {} button to the factory music app
+NWD: error {}	NWD: error {}
+con carátula	with cover art
+sin carátula	no cover art
+no se pudo leer ({})	couldn't be read ({})
+Recorrido	Distance
+En marcha	Driving time
+Promedio	Average
+Altitud	Altitude
+Tu viaje	Your trip
+Tu viaje (GPS)	Your trip (GPS)
+Motor (escáner OBD)	Engine (OBD scanner)
+Poner el viaje en cero	Reset the trip
+Datos del inicio	Home screen data
+Ajustes de StradaOS	StradaOS settings
+Ajustes de la pantalla (Android)	Head unit settings (Android)
+Ajustar	Adjust
+Según la hora	By time of day
+Día	Day
+Tarde	Evening
+Noche	Night
+Según la hora: de día, de tarde (también al amanecer) y de noche. Si además pones Apariencia → Modo en Auto, de día pasa a claro	By time of day: day, evening (also at dawn) and night. If you also set Appearance → Mode to Auto, it turns light during the day
+Esconder las tarjetas	Hide the cards
+Hacia dónde se van	Which way they go
+Hacia abajo	Downwards
+Hacia arriba	Upwards
+¿Qué abrimos aquí?	What should we open here?
+Mostrar u ocultar	Show or hide
+Mostrar u ocultar las dos	Show or hide both
+Cambiar de lado	Switch sides
+Una sobre otra	One above the other
+En esta pantalla no caben dos apps una sobre otra	Two apps one above the other don’t fit on this screen
+Con {} eliges desde la barra qué va en cada tarjeta	With {} you choose from the bar what goes in each card
+Abrir otra app en una tarjeta necesita Android 9 o más nuevo. Aquí puedes poner el mapa o los videos de StradaOS	Opening another app in a card requires Android 9 or newer. You can put the StradaOS map or videos here
+Para poder moverla y esconderla, cierra la app en Recientes y ábrela otra vez desde StradaOS	To be able to move and hide it, close the app in Recents and open it again from StradaOS
+Dos apps a la vez, cada una en su tarjeta: desde la barra eliges cuál va en cada lado, las muestras, las escondes, las cambias de lado o las pones una sobre otra. En una tarjeta también puedes poner el mapa de StradaOS o los videos de tu memoria. Sin tarjetas queda un tablero limpio: el velocímetro de aro iluminado con tu color, la hora en puntos, los datos de tu viaje o del motor, tus mantenimientos y la música, sobre un degradado que cambia de día, de tarde y de noche. Las apps en tarjetas necesitan Android 9 o más nuevo con ventanas libres; en las demás pantallas, las tarjetas muestran el mapa y los videos de StradaOS.	Two apps at once, each in its own card: from the bar you choose which one goes on each side, show them, hide them, switch sides or put one above the other. A card can also hold the StradaOS map or the videos in your storage. Without cards you get a clean dashboard: the ring speedometer lit in your color, the time in dots, your trip or engine data, your maintenance and the music, over a gradient that changes by day, evening and night. Apps in cards require Android 9 or newer with free-form windows; on other head units, the cards show the StradaOS map and videos.
+Video	Video
+Botón de navegación en la barra	Navigation button in the bar
+El primero de la barra. Sin él se navega con «Ir a…», sobre el mapa	The first one in the bar. Without it, you navigate with “Go to…” on the map
+Bluetooth de la pantalla ({}): {}	Head unit Bluetooth ({}): {}
+avisos: {} · botones enviados: {}	events: {} · buttons sent: {}
+último aviso: hace {} s	last event: {} s ago
+canción: {} — {}	song: {} — {}
+celular: {} · {}	phone: {} · {}
+escuchando	listening
+otra versión de la app de fábrica	different version of the factory app
+la app de fábrica no respondió	the factory app did not respond
+fuente del sonido FYT: {} · devuelta después de un aviso: {} · {}	FYT sound source: {} · given back after an alert: {} · {}
+Microntek: botón {}	Microntek: {} button
+nFore: botón {}	nFore: {} button
+Goodocom: botón {}	Goodocom: {} button
+FYT: botón {}	FYT: {} button
+# 2.59: arreglos de casos reales
+Ocultar	Hide
+Para volver a verlos: Ajustes → Personalización → Ajustes de Halo	To see it again: Settings → Personalization → Halo settings
+Automático: los del motor con el escáner OBD conectado; si no, los de tu viaje	Automatic: engine data when the OBD scanner is connected; otherwise, your trip
+La app no se abrió en una ventana	The app didn't open in a window
+Se abrió a pantalla completa. Puede ser por tres razones:\n\n• Ya estaba abierta de antes. Ciérrala en Recientes y vuelve a intentarlo.\n• Faltan las ventanas libres. Se encienden en las opciones de desarrollador, y después hay que apagar y encender la pantalla.\n• Tu pantalla no las permite aunque las enciendas. Eso depende del fabricante y StradaOS no lo puede cambiar.\n\nPuedes seguir usando el mapa de StradaOS en el inicio y abrir la otra app a pantalla completa.	It opened in full screen. There are three possible reasons:\n\n• It was already open. Close it in Recents and try again.\n• Free-form windows are off. You turn them on in the developer options, and then restart the head unit.\n• Your head unit doesn't allow them even if you turn them on. That depends on the manufacturer and StradaOS can't change it.\n\nYou can keep using the StradaOS map on the home screen and open the other app in full screen.
+Ver cómo encenderlas	See how to turn them on
+Dejar el mapa de StradaOS	Keep the StradaOS map
+Hay conexión, pero la pantalla no pudo comprobar que es segura. Casi siempre es porque la fecha está mal. Tu pantalla dice: {}\n\nRevisa la fecha, la hora y el año en los ajustes de la pantalla y vuelve a intentarlo. También puedes pedir el archivo de licencia y pasarlo por USB.	There is a connection, but the head unit couldn't check that it is secure. This is almost always because the date is wrong. Your head unit says: {}\n\nCheck the date, time and year in the head unit's settings and try again. You can also ask for the license file and copy it via USB.
+No encontramos compras	No purchases found
+Google Play no tiene temas comprados con la cuenta que está usando ahora. Si ya compraste uno, revisa la cuenta, sobre todo si tienes varias:\n\n1. Abre Play Store y toca tu foto, arriba a la derecha.\n2. Elige la cuenta con la que compraste. Es la del correo donde te llegó el recibo de Google.\n3. Vuelve a StradaOS y toca «Restaurar compras» otra vez.\n\nSi todavía no sale, apaga y enciende la pantalla e inténtalo de nuevo.	Google Play has no themes bought with the account it is using right now. If you already bought one, check the account, especially if you have more than one:\n\n1. Open Play Store and tap your photo at the top right.\n2. Choose the account you bought it with. It's the email address where you got Google's receipt.\n3. Come back to StradaOS and tap “Restore purchases” again.\n\nIf it still doesn't show up, restart the head unit and try again.
+Abrir Play Store	Open Play Store
+Volumen de Android: {} · fijo: {} · último toque: {}	Android volume: {} · fixed: {} · last tap: {}
+# fabričke ikonice (naše)
+Íconos de las apps de fábrica	Factory app icons
+Las apps que trae la pantalla con íconos de StradaOS, en la barra y en el cajón. Un ícono propio o un pack van primero	The apps that came with the unit get StradaOS icons, in the bar and in the app drawer. Your own icon or an icon pack comes first
+De color	Color
+De un color	One color
+De fábrica	Factory
+# kilometraža i svetla sa CAN kutije (naše)
+Kilometraje del carro (caja CAN)	Car mileage (CAN box)
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo, para avisarte cuando toque el cambio.	Your car reports its mileage to the head unit. Check that it matches the dashboard and StradaOS will keep track of it, to let you know when the change is due.
+Tu carro le informa el kilometraje a la pantalla. Comprueba que sea el mismo del tablero y StradaOS lo seguirá solo.	Your car reports its mileage to the head unit. Check that it matches the dashboard and StradaOS will keep track of it.
+Comprobar	Check
+Lo informa tu carro por la caja CAN	Reported by your car through the CAN box
+Usar el kilometraje del carro	Use the car's mileage
+La caja CAN informa {}. Actívalo si es el mismo del tablero	The CAN box reports {}. Turn it on if it matches the dashboard
+Las informa tu carro por la caja CAN	Reported by your car through the CAN box
+Enciende las luces una vez para que StradaOS las reconozca	Turn the lights on once so StradaOS recognizes them
+Celular no conectado	Phone not connected
+Celular conectado	Phone connected
+Solo Bluetooth	Bluetooth only
+{} · Bluetooth	{} · Bluetooth
+{} · conectado	{} · connected
+hoy	today
+Kilómetros	Distance
+total %s	total %s
+Desde el encendido	Since start
+Últimos 7 días	Last 7 days
+Por día	By day
+promedio %s	average %s
+promedio %s al día	average %s a day
+viajes: %s	trips: %s
+desde el %s	since %s
+Kilómetros sobre el auto	Distance above the car
+Lo recorrido hoy, según el odómetro del carro. Al tocarlo: por día, desde el encendido y del mes	Distance driven today, from the car's odometer. Tap it for the daily, since-start and monthly figures
+Direccionales en el auto	Turn signals on the car
+Mientras una direccional está encendida: la flecha y las luces del auto 3D	While a turn signal is on: the arrow and the lights on the 3D car
+Cambiar izquierda y derecha	Swap left and right
+Solo si al poner la izquierda se enciende la derecha	Only if the right one lights up when you signal left
+Batería y señal del celular	Phone battery and signal
+Junto al Bluetooth, mientras el celular está conectado al Bluetooth de la pantalla (con CarPlay no llegan). Se leen del registro del sistema, con root	Next to the Bluetooth icon, while the phone is on the screen's Bluetooth (not available with CarPlay). Read from the system log, using root
+Accesos rápidos	Quick settings
+Esconder el auto	Hide the car
+Mostrar el auto	Show the car
+Todas las apps	All apps
+Modo nocturno	Night mode
+Ecualizador	Equalizer
+Auto en el inicio	Show car
+Liberar memoria	Free up memory
+Pantalla de fábrica	Factory screen
+Ajustes de Android	Android settings
+Encendido	On
+Toca para volver	Tap to wake
+Escondido	Hidden
+Toca para liberar	Tap to free
+libre: %s	%s free
+Esta pantalla no tiene ecualizador	This unit has no equalizer
+Liberados %s MB	Freed %s MB
+La memoria ya estaba libre	There was nothing left to free
+Brillo	Brightness
+Con el mapa en toda la pantalla, la velocidad es digital	With the full-screen map, the speed is always digital
+El mapa ocupa toda la pantalla	The map takes up the whole screen
+Mapa en toda la pantalla	Full-screen map
+Las tarjetas van sobre el mapa y las apps se abren con el botón Apps. Apagado, vuelve la barra de botones	The cards sit on top of the map and the apps open with the Apps button. Turn it off to get the button bar back
+Esconder el auto al manejar	Hide the car while driving
+Se guarda al pasar de 10 km/h y vuelve tras 30 segundos detenido. La pestaña del costado lo abre y lo esconde cuando quieras	It slides away above 10 km/h and comes back after 30 seconds of standing still. The tab on the side opens and hides it whenever you want
+La tarjeta del vehículo está oculta	The vehicle card is hidden
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba. Elige cuáles y en qué orden	What opens when you tap the Wi-Fi and Bluetooth icons at the top. Choose which tiles and in what order
+Apagada, tampoco sale su pestaña en el costado	When it's off, its tab on the side is hidden too
+Abajo, junto a los kilómetros de hoy. Apágalo si tu pantalla no tiene GPS	At the bottom, next to today's distance. Turn it off if your unit has no GPS
+Arriba, junto al clima. Al tocarlos se abren los accesos rápidos	At the top, next to the weather. Tapping them opens the quick settings
+Se abren al tocar los íconos de Wi-Fi y Bluetooth de arriba	Opens when you tap the Wi-Fi and Bluetooth icons at the top
+En el panel	In the panel
+Toca para agregar	Tap to add
+Vacío	Empty
+Mostrar	Show
+Mantén presionado un botón y arrástralo para cambiar el orden. En el panel, mantén presionado Wi-Fi o Bluetooth para abrir todos sus ajustes.	Hold a tile and drag it to change the order. In the panel, hold Wi-Fi or Bluetooth to open its full settings.
+El panel está lleno: quita uno primero	The panel is full: remove one first
+Cualquier app…	Any app…
+¿Qué app quieres agregar?	Which app do you want to add?
+En la tarjeta al lado de Apps. Con ninguno, Apps ocupa todo el ancho	On the card next to Apps. With none, Apps takes the full width
+Botón Apps	Apps button
+Vuelve si apagas «Mapa en toda la pantalla» en Pantalla de inicio	It comes back if you turn off “Full-screen map” in Home screen
+%s puertas	%s doors
+Abierto en marcha	Open while driving
+Si CarPlay o Android Auto van sin cable, se cortan. La pantalla también se queda sin internet.	If CarPlay or Android Auto is wireless, it will disconnect. The screen also loses internet.
+Las tarjetas van sobre el mapa, las apps se abren con el botón Apps y el auto se esconde al manejar	The cards sit on the map, apps open with the Apps button and the car hides while you drive
+«{}» ya está en el cajón de apps. ¿Quieres ponerlo también en la ventana Apps?	“{}” is now in the app drawer. Do you want to put it in the Apps window too?
+Poner en la ventana Apps	Put in the Apps window
+Kilómetros de hoy	Distance today
+Queda negra y la música sigue. Se enciende al tocarla. También está en los accesos rápidos	The screen goes black and the music keeps playing. Touch it to turn it back on. It's in the quick settings too
+Íconos de los botones	Button icons
+Las apps que trae la pantalla con íconos de StradaOS. Un ícono propio o un pack van primero	The apps that came with the unit get StradaOS icons. Your own icon or an icon pack comes first
+Cambia los íconos de los botones y del cajón de apps	Changes the icons of the buttons and the app drawer
+La abre la tarjeta al lado de Apps	The card next to Apps opens it
+Los botones vuelven a lo de siempre y se buscan las apps de fábrica	The buttons go back to default and factory apps are searched again
+La señal al lado de la velocidad, con o sin ruta. Los datos son de OpenStreetMap y necesitan internet la primera vez que pasas por un camino; si la vía no tiene el límite cargado, queda un círculo pálido	The sign next to the speed, with or without a route. The data comes from OpenStreetMap and needs internet the first time you drive a road; if the road has no limit mapped, a faint circle stays

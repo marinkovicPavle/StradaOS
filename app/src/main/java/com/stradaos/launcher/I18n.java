@@ -13,7 +13,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Idiomas de StradaOS (español, inglés, portugués, italiano, alemán, malayo, árabe, turco, francés, chino, húngaro, polaco, ruso). El código se escribe en español y cada texto se traduce al
+ * Idiomas de StradaOS (español, inglés, portugués, italiano, alemán, malayo, árabe, turco, francés, chino, húngaro, polaco, ruso, japonés). El código se escribe en español y cada texto se traduce al
  * mostrarse (tv(), toast(), ventanas TB, etc.) buscándolo en assets/i18n/LANG.txt.
  *
  * Formato del archivo: una línea por texto, «español<TAB>traducción». «\n» representa un salto de línea.
@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
  * tabla. En la traducción, {1}, {2}… permiten cambiar el orden. Si un texto no está en la tabla queda en español.
  */
 public class I18n {
-    static final String[] CODES = {"es", "en", "pt", "it", "de", "ms", "ar", "tr", "fr", "zh", "hu", "pl", "ru"};
-    static final String[] NAMES = {"Español", "English", "Português", "Italiano", "Deutsch", "Melayu", "العربية", "Türkçe", "Français", "中文", "Magyar", "Polski", "Русский"};
+    static final String[] CODES = {"es", "en", "pt", "it", "de", "ms", "ar", "tr", "fr", "zh", "hu", "pl", "ru", "ja", "sr", "sr-Cyrl"};
+    static final String[] NAMES = {"Español", "English", "Português", "Italiano", "Deutsch", "Melayu", "العربية", "Türkçe", "Français", "中文", "Magyar", "Polski", "Русский", "日本語", "Srpski", "Српски"};
 
     static String lang = "es";
     static Locale loc = new Locale("es", "CO");
@@ -37,12 +37,14 @@ public class I18n {
     private static final java.util.regex.Pattern WORD = java.util.regex.Pattern.compile("[a-záéíóúñ]{3,}");
 
     private static class Pat {
+        String src;        // izraz se prevodi tek kad početak i kraj teksta odgovaraju: ima ih oko 300, a pri paljenju zatreba nekoliko
         Pattern re;
+        String pre, suf;
         String out;
         int lit;   // letras fijas: se prueban primero los patrones más específicos
     }
 
-    /** Idioma guardado («auto», «es», «en», «pt», «it», «de», «ms», «ar», «tr», «fr», «zh», «hu»). Instalaciones anteriores a los idiomas siguen en español. */
+    /** Idioma guardado («auto», «es», «en», «pt», «it», «de», «ms», «ar», «tr», «fr», «zh», «hu», «pl», «sr», «sr-Cyrl»). Instalaciones anteriores a los idiomas siguen en español. */
     static String pref(SharedPreferences p) {
         String v = p.getString("lang", null);
         if (v == null) {
@@ -55,6 +57,11 @@ public class I18n {
     /** Idioma del sistema si es uno de los disponibles; si no, inglés. */
     static String system() {
         String l = Locale.getDefault().getLanguage();
+        if ("sr".equals(l)) {
+            // Android bez oznake pisma prikazuje srpski ćirilicom
+            boolean latn = android.os.Build.VERSION.SDK_INT >= 21 && "Latn".equals(Locale.getDefault().getScript());
+            return latn ? "sr" : "sr-Cyrl";
+        }
         for (String c : CODES) if (c.equals(l)) return l;
         return "en";
     }
@@ -62,6 +69,13 @@ public class I18n {
     static void init(Context c, SharedPreferences p) {
         String v = pref(p);
         set(c, "auto".equals(v) ? system() : v);
+    }
+
+    /** Kao {@link #init}, ali jezik koji je već učitan ne čita ponovo: prozor preko drugih aplikacija mora da izađe odmah. */
+    static void ensure(Context c, SharedPreferences p) {
+        String v = pref(p);
+        if ("auto".equals(v)) v = system();
+        if (!v.equals(lang)) set(c, v);
     }
 
     static synchronized void set(Context c, String code) {
@@ -75,6 +89,8 @@ public class I18n {
             : "tr".equals(code) ? new Locale("tr", "TR") : "fr".equals(code) ? Locale.FRANCE
             : "zh".equals(code) ? Locale.SIMPLIFIED_CHINESE : "hu".equals(code) ? new Locale("hu", "HU")
             : "pl".equals(code) ? new Locale("pl", "PL") : "ru".equals(code) ? new Locale("ru", "RU")
+            : "sr".equals(code) ? serbian("Latn") : "sr-Cyrl".equals(code) ? serbian("Cyrl")
+            : "ja".equals(code) ? Locale.JAPAN
             : new Locale("es", "CO");
         num = "ar".equals(code) ? Locale.US : loc;
         map.clear();
@@ -113,7 +129,9 @@ public class I18n {
         }
         re.append("$");
         Pat p = new Pat();
-        p.re = Pattern.compile(re.toString(), Pattern.DOTALL);
+        p.src = re.toString();
+        p.pre = parts[0];
+        p.suf = parts[parts.length - 1];
         p.out = t;
         p.lit = lit;
         pats.add(p);
@@ -167,6 +185,8 @@ public class I18n {
         }
         if (out == s) {
             for (Pat p : pats) {
+                if (s.length() <= p.lit || !s.startsWith(p.pre) || !s.endsWith(p.suf)) continue;
+                if (p.re == null) p.re = Pattern.compile(p.src, Pattern.DOTALL);
                 Matcher m = p.re.matcher(s);
                 if (!m.matches()) continue;
                 String r = p.out;
@@ -230,6 +250,26 @@ public class I18n {
         if ("zh".equals(lang)) return "EEEE, M月d日";
         if ("hu".equals(lang)) return "MMMM d., EEEE";
         if ("pl".equals(lang) || "ru".equals(lang)) return "EEEE, d MMMM";
+        if (serbian()) return "EEEE, d. MMMM";
+        if ("ja".equals(lang)) return "M月d日 EEEE";
         return "EEEE, d 'de' MMMM";
+    }
+
+    /** Srpski sa pismom (Latn ili Cyrl): bez pisma u Locale-u Android daje ćirilične nazive dana i meseci. */
+    static Locale serbian(String script) {
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            return new Locale.Builder().setLanguage("sr").setRegion("RS").setScript(script).build();
+        }
+        return new Locale("sr", "RS");
+    }
+
+    /** Da li je izabran srpski (latinica ili ćirilica). */
+    static boolean serbian() {
+        return "sr".equals(lang) || "sr-Cyrl".equals(lang);
+    }
+
+    /** Jezik za upite servisima za pretragu i mesta: srpski latinicom traži latinične nazive, ćirilicom ćirilične. */
+    static String webLang() {
+        return "sr".equals(lang) ? "sr-Latn,sr" : "sr-Cyrl".equals(lang) ? "sr" : lang;
     }
 }

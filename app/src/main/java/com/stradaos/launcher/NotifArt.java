@@ -20,7 +20,11 @@ import java.util.List;
  */
 public class NotifArt extends AccessibilityService {
 
-    public interface Listener { void onAaNotification(Bitmap art, List<String> texts); }
+    public interface Listener {
+        void onAaNotification(Bitmap art, List<String> texts);
+        /** Pritisnut je Početak dok StradaOS nije launcher (NoAsk): zatvori ono što je otvoreno preko početnog ekrana. */
+        void onHome();
+    }
 
     static Listener listener;
     static Bitmap lastArt;
@@ -60,11 +64,39 @@ public class NotifArt extends AccessibilityService {
     protected void onServiceConnected() {
         running = true;
         self = this;
+        NoAsk.accessOn(this);
+        getSharedPreferences("launcher", 0).edit().putBoolean(P_KEEP, true).apply();
+        NoAsk.heal(this);   // pre otvaranja: jedinica je možda pri paljenju zaboravila da StradaOS nije launcher
         applyGuard();
+        Wwc2.start(this);   // ovaj servis drži proces živim i kad je preko StradaOS-a otvorena druga aplikacija
+        Doors.refresh(this);   // Wwc2 je možda već pokrenuo Main, a obaveštenje o vratima crta tek ovaj servis
+        Climate.refresh(this);
+        // Bez StradaOS-a među launcherima („Bez pitanja koji launcher"): Android pokreće ovaj servis pre nego što javi
+        // kraj paljenja, pa se StradaOS otvara odmah, umesto da fabrički meni stoji dok ne stigne BOOT_COMPLETED.
+        openAtBoot(this);
+    }
+
+    /** Prvi od servisa koje pokreće sam sistem (ovaj ili MediaListener) otvara StradaOS, jednom po paljenju. */
+    static void openAtBoot(android.content.Context c) {
+        if (bootOpened || !NoAsk.on(c) || !guardOn(c) || listener != null || android.os.SystemClock.elapsedRealtime() >= 180000) return;
+        bootOpened = true;
+        openMain(c);
+    }
+
+    /** StradaOS je već otvoren pri ovom paljenju: BootReceiver ne treba ponovo da ga dovodi napred. */
+    static volatile boolean bootOpened;
+
+    private static void openMain(android.content.Context c) {
+        try {
+            c.startActivity(new android.content.Intent(c, Main.class)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        } catch (Throwable ignored) { }
     }
 
     // ───── 2.47: «Volver a StradaOS si aparece el menú de fábrica» (pantallas que no respetan el launcher elegido) ─────
     private static NotifArt self;
+    /** Servis dok je uključen, za prozor preko drugih aplikacija bez posebne dozvole (Doors). */
+    static android.accessibilityservice.AccessibilityService service() { return self; }
     /** true mientras el usuario abrió el launcher de fábrica desde StradaOS (Salir de StradaOS): no se le saca de ahí. */
     static volatile boolean factoryAllowed;
     static volatile long guardAt;
@@ -73,8 +105,10 @@ public class NotifArt extends AccessibilityService {
     static volatile java.util.HashSet<String> homes = new java.util.HashSet<String>();
 
     /** StradaOS abre otra app: si es el launcher de fábrica (Salir de StradaOS, el cajón de apps), se deja ahí. */
-    static void noteLaunch(android.content.Intent i) {
-        if (i == null || homes.isEmpty()) return;
+    static void noteLaunch(android.content.Context c, android.content.Intent i) {
+        if (i == null) return;
+        if (homes.isEmpty() && !running && HomeWatch.supported() && guardOn(c)) homes = otherHomes(c);
+        if (homes.isEmpty()) return;
         try {
             String p = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage();
             if (p == null && i.getCategories() != null && i.getCategories().contains(android.content.Intent.CATEGORY_HOME)) { factoryAllowed = true; return; }
@@ -99,9 +133,18 @@ public class NotifArt extends AccessibilityService {
             boolean on = guardOn(this);
             if (on) {
                 info.eventTypes = AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED | AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-                info.packageNames = null;
                 homes = otherHomes(this);
+                // Android 8 (i još neki) pakete samo dodaje na one iz accessibility_service.xml: sa null bi ostao jedino Open
+                // Headunit i fabrički meni se nikad ne bi video. Zato se navode redom: on, StradaOS i svi drugi launcheri.
+                java.util.HashSet<String> pk = new java.util.HashSet<String>();
+                pk.add("com.andrerinas.headunitrevived");
+                pk.add(getPackageName());
+                for (String h : homes) pk.add(h.substring(0, h.indexOf('/')));
+                pk.add("android");   // Android-ovo pitanje koji launcher (ResolverActivity)
+                info.packageNames = pk.toArray(new String[0]);
+                info.notificationTimeout = 0;   // bez čekanja od 200 ms: fabrički meni se vidi kraće
             } else {
+                info.notificationTimeout = 200;
                 info.eventTypes = AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED;
                 info.packageNames = new String[]{"com.andrerinas.headunitrevived"};
             }
@@ -121,6 +164,15 @@ public class NotifArt extends AccessibilityService {
                 out.add(p + "/" + n);
                 if (r.activityInfo.targetActivity != null) out.add(p + "/" + r.activityInfo.targetActivity);
             }
+            // fabrički launcher ume da se prijavi pod jednim imenom, a da na ekranu bude druga njegova strana (wwc2:
+            // .entry.MainActivity i .ui.MainActivity); ta druga stoji u zapamćenom izboru
+            java.util.List<android.content.IntentFilter> f = new ArrayList<android.content.IntentFilter>();
+            java.util.List<android.content.ComponentName> a = new ArrayList<android.content.ComponentName>();
+            c.getPackageManager().getPreferredActivities(f, a, null);
+            for (int k = 0; k < f.size() && k < a.size(); k++) {
+                if (!f.get(k).hasCategory(android.content.Intent.CATEGORY_HOME)) continue;
+                for (String h : new ArrayList<String>(out)) if (h.startsWith(a.get(k).getPackageName() + "/")) out.add(a.get(k).getPackageName() + "/" + a.get(k).getClassName());
+            }
         } catch (Throwable ignored) { }
         return out;
     }
@@ -128,22 +180,131 @@ public class NotifArt extends AccessibilityService {
     private void onWindow(AccessibilityEvent e) {
         String pkg = String.valueOf(e.getPackageName());
         if (getPackageName().equals(pkg)) { factoryAllowed = false; return; }
-        if (factoryAllowed || !homes.contains(pkg + "/" + e.getClassName()) || !guardOn(this)) return;
+        boolean asks = "android".equals(pkg) && String.valueOf(e.getClassName()).endsWith(".ResolverActivity");
+        if (asks) {
+            CharSequence title = e.getText().isEmpty() ? null : e.getText().get(0);
+            NoAsk.noteAsked(this, title);
+            asks = NoAsk.on(this) && NoAsk.isQuestion(this, title);   // dok opcija nije uključena, na pitanje odgovara vozač
+        }
+        if (factoryAllowed && !asks || !asks && !homes.contains(pkg + "/" + e.getClassName()) || !guardOn(this)) return;
+        back(this, pkg);
+    }
+
+    /** Fabrički meni je napred: vraća StradaOS. Zove ga i HomeWatch, dok ovaj servis ne radi. */
+    static boolean back(android.content.Context c, String what) {
         long now = android.os.SystemClock.elapsedRealtime();
-        if (now - guardAt < 1500) return;
+        if (now - guardAt < 1500) return false;
         guardAt = now;
         guardCount++;
+        // Posle tastera Početak Android 5 s zadržava aplikacije koje se same otvaraju; sopstveni zadatak ne zadržava
+        if (android.os.Build.VERSION.SDK_INT < 21 || !Modern.ownTaskToFront(c)) openMain(c);
+        if (listener != null && NoAsk.on(c)) listener.onHome();
+        BtBridge.log("Inicio: apareció " + what + " y se volvió a StradaOS");
+        return true;
+    }
+
+    /** Pristupačnost je na Android-ovom spisku uključenih; ako jeste a {@link #running} nije, sistem je još nije pokrenuo. */
+    static boolean enabled(android.content.Context c) {
         try {
-            startActivity(new android.content.Intent(this, Main.class)
-                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-            BtBridge.log("Inicio: apareció " + pkg + " y se volvió a StradaOS");
-        } catch (Throwable ignored) { }
+            String s = android.provider.Settings.Secure.getString(c.getContentResolver(), "enabled_accessibility_services");
+            return s != null && s.contains(c.getPackageName() + "/");
+        } catch (Throwable e) { return false; }
+    }
+
+    /** false = korisnik je sam isključio pristupačnost, pa se ne vraća. */
+    private static final String P_KEEP = "home_log_acc_keep";
+
+    /** Root na jedinici u W204 (su je klijent, odgovara mu sudaemon). Nije final zbog testova. */
+    static String su = "/system/xbin/su";
+    private static volatile boolean asking;
+
+    /** StradaOS je uključen, a pristupačnost mu je ugašena i nije je ugasio korisnik. */
+    private static boolean wanted(android.content.Context c) {
+        return !running && !enabled(c) && c.getSharedPreferences("launcher", 0).getBoolean(P_KEEP, true)
+            && c.getPackageManager().getComponentEnabledSetting(new android.content.ComponentName(c, Main.class))
+                != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+    }
+
+    /** Spisak uključenih servisa sa StradaOS-om na kraju; ostali servisi na njemu se ne diraju. */
+    private static String withMe(android.content.Context c) {
+        String all = android.provider.Settings.Secure.getString(c.getContentResolver(), "enabled_accessibility_services");
+        String me = new android.content.ComponentName(c, NotifArt.class).flattenToString();
+        return all == null || all.length() == 0 || "null".equals(all) ? me : all + ":" + me;
+    }
+
+    /**
+     * Jedinica pre spavanja prinudno zaustavi aplikacije, a Android zaustavljenoj obriše pristupačnost sa spiska
+     * uključenih. StradaOS se vraća na spisak sam, sa dozvolom WRITE_SECURE_SETTINGS (daje se jednom preko adb-a), a na
+     * jedinici koja je ne prihvata preko root-a. Bez dozvole i bez root-a ne radi ništa.
+     */
+    static void restore(final android.content.Context c) {
+        try {
+            if (!wanted(c)) return;
+            if (c.checkCallingOrSelfPermission("android.permission.WRITE_SECURE_SETTINGS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                NoAsk.accessAtBoot(c);   // broji gašenje dok se na spisku još vidi
+                android.content.ContentResolver r = c.getContentResolver();
+                android.provider.Settings.Secure.putString(r, "enabled_accessibility_services", withMe(c));
+                android.provider.Settings.Secure.putInt(r, "accessibility_enabled", 1);
+                NoAsk.note(c, "pristupačnost vraćena");
+            } else if (!Canal.PLAY && !asking && Wwc2.detect(c) && new java.io.File(su).canExecute()) {
+                NoAsk.accessAtBoot(c);
+                asking = true;
+                byRoot(c.getApplicationContext());
+            }
+        } catch (Throwable e) { Guard.log("Pristupačnost: " + e); }
+    }
+
+    /** Pri paljenju sudaemon ume da krene posle StradaOS-a, pa se pokušava nekoliko puta. Root radi samo ovu komandu. */
+    private static void byRoot(final android.content.Context c) {
+        new Thread("pristupacnost") { @Override public void run() {
+            try {
+                for (int i = 0; i < 6; i++) {
+                    if (i > 0) Thread.sleep(5000);
+                    if (!wanted(c)) return;
+                    String list = withMe(c);
+                    if (!list.matches("[\\w.$/:]+")) return;   // u komandu ide samo spisak servisa, ništa drugo
+                    root("/system/bin/settings put secure enabled_accessibility_services '" + list
+                        + "' && /system/bin/settings put secure accessibility_enabled 1");
+                    if (enabled(c)) { NoAsk.note(c, "pristupačnost vraćena preko root-a"); return; }
+                }
+                Guard.log("Pristupačnost: root nije odgovorio");
+            } catch (Throwable e) { Guard.log("Pristupačnost: " + e); }
+            finally { asking = false; }
+        }}.start();
+    }
+
+    /** Pušta jednu komandu preko root-a i vraća šta je ispisala; null ako ne završi za 10 s. Ne zvati sa glavne niti. */
+    static String root(String cmd) throws Exception {
+        Process p = new ProcessBuilder(su, "-c", cmd).redirectErrorStream(true).start();
+        try {
+            p.getOutputStream().close();
+            java.io.InputStream in = p.getInputStream();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            for (int i = 0; i < 200; i++) {
+                boolean done = true;
+                try { p.exitValue(); } catch (IllegalThreadStateException e) { done = false; }
+                while (in.available() > 0) { int n = in.read(buf); if (n <= 0) break; out.write(buf, 0, n); }
+                if (done) return out.toString("UTF-8");
+                Thread.sleep(50);
+            }
+            return null;
+        } finally { p.destroy(); }
     }
 
     @Override
     public boolean onUnbind(android.content.Intent intent) {
         running = false;
         self = null;
+        final android.content.Context app = getApplicationContext();
+        // Kad jedinica zaustavi aplikaciju, proces nestane pre ove provere; ako je i dalje živ, isključio ju je korisnik.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { public void run() {
+            if (!running && !enabled(app)) app.getSharedPreferences("launcher", 0).edit().putBoolean(P_KEEP, false).apply();
+        }}, 2000);
+        HomeWatch.start(this);
+        Doors.refresh(this);
+        Climate.refresh(this);
         return super.onUnbind(intent);
     }
 

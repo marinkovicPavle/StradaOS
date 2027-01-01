@@ -28,6 +28,30 @@ final class Projection {
 
     static void clear() { any.clear(); media.clear(); notes.clear(); }
 
+    private static final String P_OPEN = "proj_open";
+
+    /**
+     * StradaOS je otvorio CarPlay / Android Auto. Važi dok se StradaOS ponovo ne pojavi na ekranu. Upisuje se u
+     * podešavanja jer Android može da ugasi proces dok jedinica spava. Ne traži pristup obaveštenjima, za razliku od media.
+     */
+    static void launched(android.content.Context c, android.content.Intent i) {
+        try {
+            String p = i == null ? null : i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage();
+            if (isProjection(p)) c.getSharedPreferences("launcher", 0).edit().putBoolean(P_OPEN, true).apply();
+        } catch (Throwable ignored) { }
+    }
+
+    /** StradaOS je ponovo na ekranu. */
+    static void closed(android.content.Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences("launcher", 0);
+        if (p.contains(P_OPEN)) p.edit().remove(P_OPEN).apply();
+    }
+
+    /** CarPlay / Android Auto svira ili je poslednje otvoren: posle buđenja jedinice ne diraju se ni ekran ni zvuk. */
+    static boolean inUse(android.content.Context c) {
+        return !media.isEmpty() || c.getSharedPreferences("launcher", 0).getBoolean(P_OPEN, false);
+    }
+
     // ── 2.54: qué dicen esas apps (solo para el diagnóstico: con esto se sabe si la canción viene por ahí) ──
 
     /** Última notificación de cada app de proyección: título, texto y subtexto. */

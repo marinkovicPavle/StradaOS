@@ -353,7 +353,7 @@ final class Cockpit {
      * junto al velocímetro», debajo del número aparecen la barra de las revoluciones y su valor. El límite de la vía
      * (navegación integrada) va abajo, en el hueco de la escala. Se acerca a la velocidad nueva cuadro a cuadro.
      */
-    static final class Gauge extends View {
+    static final class Gauge extends View implements FocusRing.Shaped {
         private static final float START = 150f, SWEEP = 240f, TAU = 0.42f;
         private final float k;
         private boolean light, mph, ok;
@@ -368,6 +368,13 @@ final class Cockpit {
             zone = new Paint(Paint.ANTI_ALIAS_FLAG), needle = new Paint(Paint.ANTI_ALIAS_FLAG),
             bar = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rc = new RectF();
+
+        /** Okvir točkića ide oko kruga instrumenta, ne oko kvadrata u kome je. */
+        @Override public float focusShape(RectF box) {
+            float half = Math.min(box.width(), box.height()) / 2, r = half * 0.97f;
+            box.set(box.centerX() - r, box.centerY() - r, box.centerX() + r, box.centerY() + r);
+            return r;
+        }
 
         Gauge(Context c, float scale) {
             super(c);

@@ -1,0 +1,59 @@
+name: APK za W204
+
+# Pri svakom push-u na granu pravi „StradaOS Prueba" sa stalnim potpisom i objavljuje je na uvek istoj adresi, pa se nova
+# verzija instalira preko stare, sa svim podešavanjima. Potpis je u tajni POTPIS_W204 (Settings → Secrets → Actions).
+# Odvojeno od android.yml, da spajanje sa originalom ne pravi sukobe.
+on:
+  push:
+    branches: [ w204-perilla ]
+    paths-ignore: [ '**.md', 'docs/**', 'fastlane/**', 'changelogs/**', 'site/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: w204-apk
+  cancel-in-progress: false
+
+env:
+  # SHA-256 sertifikata (javan podatak): APK sa drugim potpisom Android ne bi hteo da instalira preko prethodnog
+  OTISAK: 4280a6932ffe83ea23f10d41ae70aa59d02f3462df82e27b6093815667f0c0c6
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Stalni potpis
+        id: potpis
+        env:
+          POTPIS_W204: ${{ secrets.POTPIS_W204 }}
+        run: bash .github/scripts/potpis.sh "$OTISAK"
+      - run: ./gradlew --no-daemon assembleDebug
+      - name: Provera potpisa
+        if: steps.potpis.outputs.ima == 'da'
+        run: |
+          cp app/build/outputs/apk/debug/*.apk StradaOS-W204.apk
+          A=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$A" verify --print-certs StradaOS-W204.apk | tee potpis.txt
+          grep -qi "SHA-256 digest: $OTISAK" potpis.txt
+      - name: Objavi APK
+        if: steps.potpis.outputs.ima == 'da'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n "s/^ *versionName '\(.*\)'/\1/p" app/build.gradle)
+          NASLOV="StradaOS za W204 · $V · $(TZ=Europe/Belgrade date '+%d.%m.%Y. %H:%M')"
+          printf '„StradaOS Prueba" za W204, komit %s: %s\n\nInstalira se preko prethodne sa ove strane, podešavanja ostaju.\n\nSHA-256: %s\n' \
+            "$(git rev-parse --short HEAD)" "$(git log -1 --pretty=%s)" "$(sha256sum StradaOS-W204.apk | cut -d' ' -f1)" > opis.txt
+          git tag -f w204-najnovija && git push -f origin refs/tags/w204-najnovija
+          if gh release view w204-najnovija >/dev/null 2>&1; then
+            gh release upload w204-najnovija StradaOS-W204.apk --clobber
+            gh release edit w204-najnovija --title "$NASLOV" --notes-file opis.txt --prerelease --latest=false
+          else
+            gh release create w204-najnovija StradaOS-W204.apk --title "$NASLOV" --notes-file opis.txt --prerelease --latest=false
+          fi

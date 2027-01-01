@@ -37,7 +37,8 @@ public class Backup {
 
     /** Datos que no se copian ni se restauran: son de este equipo o de este momento (descargas, cachés, pruebas). */
     static final String[] SKIP = {"map_dl_", "map_file", "map_provider", "upd_last", "sim_screen", "city_key", "city_name",
-        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo"};
+        "opens", "donate_url", "backup_", "first_use", "enjoy_", "theme_last_dark", "ai_key", "lic_seed", "lic_test", "obd_speed_demo", "home_log",
+        "map_win_proved", "map_win_failed"};   // lo que se sabe de ESTA pantalla
 
     static boolean skip(String k) {
         for (String p : SKIP) if (k.startsWith(p)) return true;
@@ -240,23 +241,17 @@ public class Backup {
     }
 
     /**
-     * Copia automática: un solo archivo (siempre el mismo nombre) en la memoria de la pantalla y en cada USB conectada.
-     * Devuelve cuántas se guardaron.
+     * Automatska kopija: jedan fajl, uvek istog imena, u memoriji ekrana. Na USB ne ide: upisivalo bi se u pozadini, posle
+     * svake promene, dok sa istog USB-a možda svira muzika. Na USB može samo ručno („Guardar una copia"). Vraća da li je uspela.
      */
-    static int auto(Context c) {
-        int ok = 0;
+    static boolean auto(Context c) {
         try {
-            String json = build(c);
-            ArrayList<File> roots = new ArrayList<File>();
-            roots.add(primary());
-            roots.addAll(removable(c));
-            for (File r : roots) {
-                try { save(c, r, AUTO, json); ok++; } catch (Throwable ignored) { }
-            }
+            save(c, primary(), AUTO, build(c));
+            return true;
         } catch (Throwable e) {
             Guard.log("Copia automática: " + e);
+            return false;
         }
-        return ok;
     }
 
     // ───────────────────────── buscar y leer ─────────────────────────
@@ -353,6 +348,7 @@ public class Backup {
         if (root.optInt("format", 1) > FORMAT) return "Esta copia se hizo con una versión más nueva de StradaOS. Actualiza StradaOS y vuelve a intentarlo";
         try {
             SharedPreferences p = c.getSharedPreferences("launcher", 0);
+            boolean noAsk = NoAsk.wanted(c);
             SharedPreferences.Editor e = p.edit();
             // se quita lo actual (menos lo propio de este equipo) y se pone lo de la copia
             for (String k : p.getAll().keySet()) if (!skip(k)) e.remove(k);
@@ -387,6 +383,7 @@ public class Backup {
                 while (ik.hasNext()) { String n = ik.next(); icons.put(n, Base64.decode(ic.getString(n), Base64.DEFAULT)); }
             }
             if (!e.commit()) return "No se pudo guardar la configuración";
+            NoAsk.restored(c, noAsk);
             if (data != null && data.length > 0) {
                 FileOutputStream os = new FileOutputStream(new File(c.getFilesDir(), CarPhoto.FILE));
                 try { os.write(data); } finally { os.close(); }

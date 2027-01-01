@@ -10,28 +10,34 @@ import android.os.Build;
 import android.os.Environment;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.util.List;
 import java.util.Locale;
 
-/** Exporta las apps de audio/Bluetooth de fábrica para analizar cómo comparten la pista. */
+/**
+ * Izveštaj za podršku: folder StradaDiag u memoriji ekrana, nekoliko tekstualnih fajlova.
+ *
+ * Na USB se ništa ne upisuje i APK-ovi se ne kopiraju. Ranije je izvoz kopirao skoro sve fabričke aplikacije (338 MB na
+ * wwc2 jedinici), pa sve to još jednom na USB sa kog je svirala muzika. Verovatno je za vreme tog upisa 2026-12-29 pao
+ * USB drajver jedinice, posle čega se restartovala. Aplikacije se, kad zatrebaju, izvoze posebno ({@link BtExport}).
+ */
 public class Diag {
 
     static final String[] KEYS = {"bt", "blue", "music", "audio", "media", "radio", "mcu", "car", "avrcp",
             "a2dp", "goc", "syu", "can", "phone", "dial", "aux", "service", "launcher", "setting", "auto", "nav",
             "conn", "usb", "easy", "carbit", "link"};
 
-    /** Devuelve la carpeta donde quedó todo (o un mensaje de error). */
+    /** Vraća folder u kom je izveštaj. Fajlovi su uvek istog imena, pa se izveštaji ne gomilaju. */
     public static String export(Context c) {
         File out = new File(Canal.PLAY ? Store.root() : Environment.getExternalStorageDirectory(), "StradaDiag");
         out.mkdirs();
+        // bez dozvole za memoriju (Android 6+ je traži posebno): u folder aplikacije, koji je ne traži (Android 4.4+)
+        if (!out.canWrite()) {
+            File app = c.getExternalFilesDir(null);
+            if (app != null) { out = new File(app, "StradaDiag"); out.mkdirs(); }
+        }
         PackageManager pm = c.getPackageManager();
-        int copied = 0;
-        long bytes = 0;
         PrintWriter w = null;
         try {
             w = new PrintWriter(new FileOutputStream(new File(out, "info.txt")));
@@ -39,6 +45,9 @@ public class Diag {
             w.println("Android: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") " + Build.DISPLAY);
             w.println("Fingerprint: " + Build.FINGERPRINT);
             w.println();
+            w.println(NoAsk.report(c));
+            w.println(Aot.report(c));
+            w.println(Wwc2.report(c));
             List<ApplicationInfo> list = pm.getInstalledApplications(0);
             for (ApplicationInfo ai : list) {
                 String label = String.valueOf(pm.getApplicationLabel(ai));
@@ -51,20 +60,11 @@ public class Diag {
                 if (!want) continue;
                 try {
                     PackageInfo pi = pm.getPackageInfo(ai.packageName,
-                            PackageManager.GET_SERVICES | PackageManager.GET_RECEIVERS | PackageManager.GET_ACTIVITIES | PackageManager.GET_PROVIDERS);
+                            PackageManager.GET_SERVICES | PackageManager.GET_RECEIVERS | PackageManager.GET_PROVIDERS);
                     if (pi.services != null) for (ServiceInfo si : pi.services) w.println("      service  " + si.name + (si.exported ? " (exported)" : ""));
                     if (pi.receivers != null) for (ActivityInfo ri : pi.receivers) w.println("      receiver " + ri.name + (ri.exported ? " (exported)" : ""));
                     if (pi.providers != null) for (android.content.pm.ProviderInfo pr : pi.providers) w.println("      provider " + pr.name + " auth=" + pr.authority);
                 } catch (Throwable ignored) { }
-                // versión Play: solo la lista (no se copian APK de otras apps: en un celular eran cientos de MB)
-                if (Canal.PLAY) { copied++; continue; }
-                File src = new File(ai.sourceDir);
-                if (src.length() > 40L * 1024 * 1024) continue;
-                bytes += copy(src, new File(out, ai.packageName + ".apk"));
-                String base = ai.sourceDir.substring(0, ai.sourceDir.length() - 4);
-                File odex = new File(base + ".odex");
-                if (odex.exists()) bytes += copy(odex, new File(out, ai.packageName + ".odex"));
-                copied++;
             }
         } catch (Throwable e) {
             if (w != null) w.println("ERROR: " + e);
@@ -99,24 +99,6 @@ public class Diag {
         } finally {
             if (bw != null) bw.close();
         }
-        return out.getAbsolutePath() + "  (" + copied + " apps" + (Canal.PLAY ? ")" : ", " + (bytes / 1024 / 1024) + " MB)");
-    }
-
-    private static long copy(File a, File b) {
-        InputStream in = null;
-        OutputStream os = null;
-        long n = 0;
-        try {
-            in = new FileInputStream(a);
-            os = new FileOutputStream(b);
-            byte[] buf = new byte[65536];
-            int r;
-            while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); n += r; }
-        } catch (Throwable ignored) {
-        } finally {
-            try { if (in != null) in.close(); } catch (Throwable ignored) { }
-            try { if (os != null) os.close(); } catch (Throwable ignored) { }
-        }
-        return n;
+        return out.getAbsolutePath();
     }
 }
