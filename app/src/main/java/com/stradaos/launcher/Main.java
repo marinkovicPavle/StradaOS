@@ -18411,7 +18411,7 @@ public class Main extends Activity {
             .setNegativeButton("Cerrar", null).show();
     }
 
-    private static final int REQ_DIAG_W = 85;
+    private static final int REQ_DIAG_W = 96;   // svoj broj: 85 je i REQ_BTEXP_W, pa se umesto dijagnostike otvarao izvoz aplikacija
     private boolean askedDiagWrite;
     private static volatile boolean diagRunning;
 
@@ -21997,7 +21997,7 @@ public class Main extends Activity {
             .setPositiveButton("OK", null).show();
     }
 
-    private static final int REQ_STORAGE = 79, REQ_STORAGE_W = 80, REQ_VIDEO = 85;
+    private static final int REQ_STORAGE = 79, REQ_STORAGE_W = 80, REQ_VIDEO = 97;
 
     private void pickVideo(final VideoCard v) { pickVideo(v, null); }
 
