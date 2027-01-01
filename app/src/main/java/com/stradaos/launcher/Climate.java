@@ -178,6 +178,8 @@ final class Climate {
         static final int LEFT = 1, RIGHT = 2, FAN = 4, AIR = 8, AC = 16, AUTO = 32, DEFROST = 64, POWER = 128;
         /** Promena koja se ne ističe: suvozačeva strana, koju traka ne crta, ili se ne zna šta je tačno okrenuto. */
         static final int REST = 256;
+        /** Vazduh ka šoferšajbni; AIR su lice i noge. */
+        static final int GLASS = 512;
         /** Temperature kako ih šalje kutija: 0 = LO, 128 ili 255 = HI; NaN = nema podatka. */
         final float left, right;
         /** Ventilacija 0–14, u pola stepena. */
@@ -214,8 +216,10 @@ final class Climate {
         int changed(State o) {
             if (power != o.power) return POWER;
             int t = (Float.compare(left, o.left) != 0 ? LEFT : 0) | (Float.compare(right, o.right) != 0 ? RIGHT : 0);
-            return t != 0 ? t : defrost != o.defrost ? DEFROST : auto && !o.auto ? AUTO : fan != o.fan ? FAN
-                : up != o.up || face != o.face || feet != o.feet ? AIR : ac != o.ac ? AC : auto != o.auto ? AUTO : other != o.other ? REST : 0;
+            int air = (up != o.up ? GLASS : 0) | (face != o.face || feet != o.feet ? AIR : 0);
+            // odmrzavanje samo preuzme smer, a kad se isključi vidi se i kuda vazduh sada ide
+            return t != 0 ? t : defrost != o.defrost ? DEFROST | (defrost ? 0 : air) : auto && !o.auto ? AUTO : fan != o.fan ? FAN
+                : air != 0 ? air : ac != o.ac ? AC : auto != o.auto ? AUTO : other != o.other ? REST : 0;
         }
 
         /** Da li je sa {@code a} na {@code b} toplije (1) ili hladnije (−1); 0 ako se ne zna. */
@@ -241,9 +245,9 @@ final class Climate {
         }
     }
 
-    /** Zaobljena traka: leva temperatura, ventilacija, smer vazduha, A/C, AUTO, desna temperatura. Mere su za visinu 480. */
+    /** Zaobljena traka: leva temperatura, ventilacija, šoferšajbna, putnik (lice i noge), A/C, AUTO, desna temperatura. Mere su za visinu 480. */
     static final class Bar extends View {
-        private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFA4ABB6, OFF = 0x2EFFFFFF, WARM = 0xFFFF7A4D;
+        private static final int BLUE = 0xFF4DA3FF, GREEN = 0xFF46C98B, AMBER = 0xFFFFB347, WHITE = 0xFFF5F6F8, SOFT = 0xFFA4ABB6, OFF = 0x2EFFFFFF, WARM = 0xFFFF7A4D, BODY = 0xFFC9CED6, DIM = 0x4CFFFFFF;
         final float u;
         /** Crta se i jačina ventilacije; bez nje je traka uža, a ostalo pomereno na sredinu. */
         final boolean fan;
@@ -335,14 +339,16 @@ final class Climate {
                 if (is(State.FAN)) lit(c, m - 226, m - 48, BLUE);
                 fan(c, m - 194, y, 34, is(State.FAN) ? WHITE : SOFT);
                 bars(c, m - 163, y + 15);
-            } else m -= 90;
-            if (is(State.AIR)) lit(c, m - 38, m + 46, BLUE);
-            if (is(State.AC)) lit(c, m + 54, m + 130, BLUE);
-            if (is(State.AUTO)) lit(c, m + 131, m + 217, GREEN);
-            if (is(State.DEFROST)) lit(c, m + 131, m + 217, AMBER);
-            seat(c, m + 6, y);
-            chip(c, "A/C", m + 92, y, s.ac, BLUE);
-            if (s.defrost) screen(c, m + 174, y); else chip(c, "AUTO", m + 174, y, s.auto, GREEN);
+            }
+            float g = fan ? m - 17 : m - 112;   // šoferšajbna, pa udesno putnik, A/C i AUTO
+            boolean glass = is(State.GLASS | State.DEFROST);
+            if (glass || is(State.AIR)) lit(c, glass ? g - 35 : g + 39, is(State.AIR) ? g + 106 : g + 35, glass && s.defrost ? AMBER : BLUE);
+            if (is(State.AC)) lit(c, g + 107, g + 177, BLUE);
+            if (is(State.AUTO)) lit(c, g + 175, g + 257, GREEN);
+            glass(c, g, y);
+            seat(c, g + 75, y);
+            chip(c, "A/C", g + 142, y, s.ac, BLUE);
+            chip(c, "AUTO", g + 216, y, s.auto, GREEN);
             c.restore();
         }
 
@@ -435,14 +441,46 @@ final class Climate {
             }
         }
 
-        /** Putnik u sedištu i strelice vazduha: ka šoferšajbni, u lice i u noge. */
+        /** Šoferšajbna i tri mlaza vazduha, kao na dugmetu u kolima: plavo kad vazduh ide na staklo, žuto za odmrzavanje. */
+        private void glass(Canvas c, float x, float y) {
+            boolean on = s.up || s.defrost;
+            c.save();
+            c.translate(x, y);
+            c.scale(.95f, .95f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            line(!on ? DIM : s.defrost ? AMBER : BODY, 2.8f);
+            q.reset();
+            q.moveTo(-18.2f, 8.4f);
+            q.lineTo(-20, 9);
+            q.lineTo(-27, -11);
+            q.quadTo(0, -25, 27, -11);
+            q.lineTo(20, 9);
+            q.lineTo(18.2f, 8.4f);
+            c.drawPath(q, p);
+            line(air(on), 2.6f);
+            q.reset();
+            for (int i = -1; i <= 1; i++) {
+                float a = i * 11.5f;
+                q.moveTo(a, 21);
+                q.cubicTo(a - 5.5f, 14.5f, a + 5.5f, 9, a, 2.5f);
+                q.lineTo(a, -6.5f);
+                tip(a, -7, -Math.PI / 2, 4.8f);
+            }
+            c.drawPath(q, p);
+            c.restore();
+            p.setStrokeCap(Paint.Cap.BUTT);
+            p.setStrokeJoin(Paint.Join.MITER);
+        }
+
+        /** Putnik u sedištu i strelice vazduha u lice i u noge. */
         private void seat(Canvas c, float x, float y) {
             c.save();
             c.translate(x, y);
-            c.scale(1.15f, 1.15f);
-            fill(0xFFC9CED6);
+            c.scale(1.2f, 1.2f);
+            fill(BODY);
             c.drawCircle(7, -13, 4.6f, p);
-            line(0xFFC9CED6, 6.4f);
+            line(BODY, 6.4f);
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeJoin(Paint.Join.ROUND);
             q.reset();
@@ -451,25 +489,30 @@ final class Climate {
             q.lineTo(-2, 8.6f);
             q.lineTo(-6, 18);
             c.drawPath(q, p);
-            arrow(c, s.face && !s.defrost, -21, -4.5f, -6, -4.5f);
-            arrow(c, s.feet && !s.defrost, -21, 5, -13, 15);
-            arrow(c, s.up || s.defrost, -13, -11.5f, -6, -20);
+            arrow(c, s.face && !s.defrost, -21, -6, -5, -6);
+            arrow(c, s.feet && !s.defrost, -20, 4, -12.5f, 14.5f);
             p.setStrokeCap(Paint.Cap.BUTT);
             p.setStrokeJoin(Paint.Join.MITER);
             c.restore();
         }
 
         private void arrow(Canvas c, boolean on, float x0, float y0, float x1, float y1) {
-            line(on ? s.defrost ? AMBER : BLUE : 0x3CFFFFFF, 2.7f);
-            double a = Math.atan2(y1 - y0, x1 - x0);
+            line(air(on), 2.8f);
             q.reset();
             q.moveTo(x0, y0);
             q.lineTo(x1, y1);
-            for (int i = -1; i <= 1; i += 2) {
-                q.moveTo(x1, y1);
-                q.lineTo(x1 - (float) (5.2 * Math.cos(a + i * .7)), y1 - (float) (5.2 * Math.sin(a + i * .7)));
-            }
+            tip(x1, y1, Math.atan2(y1 - y0, x1 - x0), 5.6f);
             c.drawPath(q, p);
+        }
+
+        private int air(boolean on) { return !on ? DIM : s.defrost ? AMBER : BLUE; }
+
+        /** Dodaje na putanju vrh strelice okrenut pod uglom {@code a}. */
+        private void tip(float x, float y, double a, float size) {
+            for (int i = -1; i <= 1; i += 2) {
+                q.moveTo(x, y);
+                q.lineTo(x - (float) (size * Math.cos(a + i * .72)), y - (float) (size * Math.sin(a + i * .72)));
+            }
         }
 
         private void pill(Canvas c, float x, float y, float w, boolean on, int color) {
@@ -486,25 +529,6 @@ final class Climate {
             pill(c, x, y, w + 22, on, color);
             fill(on ? WHITE : 0x70FFFFFF);
             c.drawText(t, x - w / 2, y + 5.4f, p);
-        }
-
-        /** Odmrzavanje šoferšajbne: staklo i tri mlaza, na mestu oznake AUTO. */
-        private void screen(Canvas c, float x, float y) {
-            pill(c, x, y, 62, true, AMBER);
-            line(WHITE, 1.8f);
-            p.setStrokeCap(Paint.Cap.ROUND);
-            q.reset();
-            q.moveTo(x - 14, y - 4);
-            q.quadTo(x, y - 12, x + 14, y - 4);
-            q.lineTo(x + 10, y + 5);
-            q.quadTo(x, y, x - 10, y + 5);
-            q.close();
-            for (int i = -1; i <= 1; i++) {
-                q.moveTo(x + i * 6, y + 9);
-                q.cubicTo(x + i * 6 - 3, y + 5, x + i * 6 + 3, y + 1, x + i * 6, y - 3);
-            }
-            c.drawPath(q, p);
-            p.setStrokeCap(Paint.Cap.BUTT);
         }
     }
 }
