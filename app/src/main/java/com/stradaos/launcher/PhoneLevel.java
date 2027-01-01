@@ -160,9 +160,15 @@ final class PhoneLevel {
 
     static String report() { return state + ", čitanja " + reads + ", signal/baterija " + (raw.length() > 0 ? raw : "nije stiglo"); }
 
-    /** Stubići signala i baterija od pet delova, uz Bluetooth ikonu na gornjoj traci. */
+    /**
+     * iPhone crta 4 crtice, a preko Bluetooth-a javlja 0–5: 1. 1. 2027. su 3 crtice na telefonu stigle kao 3. Pet je, kao i
+     * četiri, pun signal. Za bateriju stiže samo petina (58 % kao 3), pa procenta nema: Pavle neće približan.
+     */
+    static int bars(int signal) { return Math.min(signal, 4); }
+
+    /** Četiri crtice signala i baterija od pet delova, uz Bluetooth ikonu na gornjoj traci. */
     static final class Bars extends View {
-        static final float W = 68, H = 20;
+        static final float W = 64, H = 20;
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
         private final float s;
@@ -187,15 +193,15 @@ final class PhoneLevel {
 
         @Override protected void onDraw(Canvas c) {
             float mid = getHeight() / 2f;
-            if (sig >= 0) for (int i = 0; i < 5; i++) {
-                float x = i * 5 * s, h = (4.5f + i * 2.4f) * s;
+            if (sig >= 0) for (int i = 0; i < 4; i++) {
+                float x = i * 5.6f * s, h = (4.8f + i * 3) * s;
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(i < sig ? text : off);
-                r.set(x, mid + 7 * s - h, x + 3.4f * s, mid + 7 * s);
+                p.setColor(i < bars(sig) ? text : off);
+                r.set(x, mid + 7 * s - h, x + 3.9f * s, mid + 7 * s);
                 c.drawRoundRect(r, 1.2f * s, 1.2f * s, p);
             }
             if (bat < 0) return;
-            float x = (sig >= 0 ? 35 : 0) * s, w = 28 * s, h = 14.5f * s, st = 1.6f * s;
+            float x = (sig >= 0 ? 31 : 0) * s, w = 28 * s, h = 14.5f * s, st = 1.6f * s;
             int col = bat <= 1 ? low : ok;
             p.setColor(col);
             p.setStyle(Paint.Style.STROKE);

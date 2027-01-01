@@ -1849,6 +1849,8 @@ Aprender la perilla	Научи точкић
 Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla	Окрећи и притискај точкић у колима или стрелице на волану да бираш свако дугме на почетном екрану без додиривања екрана
 Aprendida ✓	Научен ✓
 Sin aprender	Није научен
+En este carro la perilla ya funciona sin aprenderla: gírala o empújala para moverte y presiónala para abrir	У овом ауту точкић ради и без учења: окрећи га или гурај да се крећеш, притисни да отвориш
+No hace falta ✓	Не треба ✓
 Olvidar la perilla	Заборави точкић
 Las flechas vuelven a moverse como siempre	Стрелице се опет померају као и обично
 Gira la perilla un paso a la derecha	Окрени точкић један корак удесно

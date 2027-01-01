@@ -9,6 +9,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -47,6 +48,9 @@ final class FocusRing {
     /** Element ili pozadina koja sama crta svoj oblik: po potrebi suzi `box` i vraća poluprečnik uglova (px). */
     interface Shaped { float focusShape(RectF box); }
 
+    /** Pozadina kojoj je jedna strana ravna (naslonjena na karticu ili ivicu ekrana): -1 leva, 1 desna. */
+    interface Flat { int flatSide(); }
+
     /** Providna oblast za dodir iznad nečeg okruglog (mapa u temi Cockpit): okvir je krug. */
     static final class Disc extends View implements Shaped {
         Disc(android.content.Context c) { super(c); }
@@ -63,7 +67,7 @@ final class FocusRing {
     private ValueAnimator anim;
     private boolean shown, onAccent, fill;
     private float radius;
-    private int accent, contrast, halo;
+    private int accent, contrast, halo, flat;
     private float s = 1f;
 
     FocusRing(ViewGroup decor) { this.decor = decor; }
@@ -95,6 +99,7 @@ final class FocusRing {
             reveal(v);
         }
         int color = onAccent ? contrast : accent;
+        ring.flat(flat);
         if (!shown) {
             shown = true;
             decor.getOverlay().add(ring);
@@ -144,6 +149,7 @@ final class FocusRing {
         float line = Math.max(2f, 2.5f * s), gap = 3 * s;
         onAccent = false;
         fill = true;
+        flat = 0;
         clip.set(0, 0, decor.getWidth(), decor.getHeight());
         View sc = scroller(v);
         if (sc != null) {
@@ -178,6 +184,7 @@ final class FocusRing {
             box.set(ox + part.left * kx, oy + part.top * ky, ox + part.right * kx, oy + part.bottom * ky);
             r *= Math.min(kx, ky);
             onAccent = close(fillOf(shape.getBackground()), accent);
+            if (shape.getBackground() instanceof Flat) flat = ((Flat) shape.getBackground()).flatSide();
             fill = !onAccent && !(shape instanceof PlayerArt) && box.width() * box.height() < 24000 * s * s;
             // razmak se smanjuje ako je natpis odmah ispod ili je element uz ivicu svoje kartice
             float out = Math.min(gap + line, below - 1 * s);
@@ -185,6 +192,7 @@ final class FocusRing {
                     Math.min(box.top - limit.top, limit.bottom - box.bottom)));
             out = Math.max(out, 0) - line / 2;
             box.inset(-out, -out);
+            if (flat < 0) box.left += out + line / 2; else if (flat > 0) box.right -= out + line / 2;   // uz karticu, ne preko nje
             radius = r <= 0 ? 0 : Math.max(2 * s, r + out);
             return true;
         }
@@ -409,7 +417,8 @@ final class FocusRing {
         float nowR, toR;
         private final RectF start = new RectF(), d = new RectF();
         private float startR, line = 2;
-        private int color, under, tint;
+        private int color, under, tint, flat;
+        private final Path path = new Path();
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Rect dirty = new Rect();
 
@@ -419,6 +428,16 @@ final class FocusRing {
             this.color = color; this.under = under; this.tint = tint;
             line = ln;
             invalidateSelf();
+        }
+
+        void flat(int side) { if (side != flat) { flat = side; invalidateSelf(); } }
+
+        private void shape(Canvas c) {
+            if (flat == 0) { c.drawRoundRect(now, nowR, nowR, p); return; }
+            float l = flat < 0 ? 0 : nowR, r = flat < 0 ? nowR : 0;
+            path.rewind();
+            path.addRoundRect(now, new float[]{l, l, r, r, r, r, l, l}, Path.Direction.CW);
+            c.drawPath(path, p);
         }
 
         void from(RectF b, float r, float grow) {
@@ -449,15 +468,15 @@ final class FocusRing {
             if (tint != 0) {
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(tint);
-                c.drawRoundRect(now, nowR, nowR, p);
+                shape(c);
             }
             p.setStyle(Paint.Style.STROKE);
             p.setColor(under);           // tanka tamnija ivica: okvir se vidi i preko mape i preko fotografije
             p.setStrokeWidth(line + 2);
-            c.drawRoundRect(now, nowR, nowR, p);
+            shape(c);
             p.setColor(color);
             p.setStrokeWidth(line);
-            c.drawRoundRect(now, nowR, nowR, p);
+            shape(c);
             c.restoreToCount(save);
         }
 

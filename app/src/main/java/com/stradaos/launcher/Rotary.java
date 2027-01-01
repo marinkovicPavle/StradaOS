@@ -4,16 +4,19 @@ import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.AbsListView;
+import android.widget.AbsSeekBar;
 import android.widget.AdapterView;
 import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -35,6 +38,11 @@ import java.util.WeakHashMap;
  * ide redom čitanja (red po red, sleva nadesno, a unutar kartice njenim redom), nezavisno od geometrije kao kod
  * Android strelica. Strelice koje nisu naučene rade kao i ranije.
  *
+ * W204 ({@link #knob}): točkić stiže kao strelice i radi bez učenja. Okretanje je dole / gore, guranje u stranu
+ * levo / desno, i uz guranje često stigne i dole / gore, pa bi se jedan pokret računao dvaput (vidi {@link #strela}).
+ * Na mapi preko celog ekrana jedan pokret je jedan korak ({@link #column}), bez skoka sa jednog kraja na drugi, a
+ * izabrano mesto se ne gubi kad se nešto na ekranu sakrije ({@link #hold}).
+ *
  * Izgled izabranog dugmeta je u {@link FocusRing}.
  */
 final class Rotary {
@@ -49,9 +57,17 @@ final class Rotary {
         View[] roots();
         /** true na početnom ekranu: točkić ide po karticama i redovima (vidi {@link #order}). */
         boolean home();
+        /** Mapa preko celog ekrana: {dokle je leva strana, odakle desna, dokle gornja traka, odakle donji red, 1 = muzika levo}, u px; prazno = otvoren prozor; null = drugi raspored. */
+        int[] cols();
+        /** Odakle se kreće kad ništa još nije bilo izabrano. */
+        View start();
     }
 
     private static final WeakHashMap<View, View> PROXY = new WeakHashMap<View, View>();
+    /** Dodiruje se, ali točkić ga preskače (radi isto što i dugme pored). */
+    private static final WeakHashMap<View, Boolean> SKIP = new WeakHashMap<View, Boolean>();
+
+    static void skip(View v) { SKIP.put(v, true); }
 
     static void load(SharedPreferences p) {
         next = p.getInt(P_NEXT, -1);
@@ -114,7 +130,10 @@ final class Rotary {
             public void onGlobalLayout() { try { apply(); } catch (Throwable ignored) { } }
         });
         vto.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            public boolean onPreDraw() { try { moveRing(); } catch (Throwable ignored) { } return true; }
+            public boolean onPreDraw() { try { hold(); moveRing(); } catch (Throwable ignored) { } return true; }
+        });
+        vto.addOnTouchModeChangeListener(new ViewTreeObserver.OnTouchModeChangeListener() {
+            public void onTouchModeChanged(boolean touch) { if (!touch) try { wake(); } catch (Throwable ignored) { } }
         });
     }
 
@@ -122,6 +141,15 @@ final class Rotary {
 
     /** Ko može da dobije fokus: računa se posle svake promene rasporeda (jeftino je, nekoliko desetina view-ova). */
     void apply() {
+        who();
+        // ako je fokus ostao na nečemu što više ne može da se izabere (iza Podešavanja), pušta se
+        View f = act.getCurrentFocus();
+        if (f != null && !f.isFocusable() && f != root) { try { f.clearFocus(); } catch (Throwable ignored) { } }
+        restorePlace();
+        hold();
+    }
+
+    private void who() {
         View[] roots = scope.roots();
         List<View> tap = new ArrayList<View>();
         collect(root, tap);
@@ -135,7 +163,7 @@ final class Rotary {
         }
         for (int i = 0; i < n; i++) {
             View v = tap.get(i);
-            boolean want = in[i] && !r[i].isEmpty();
+            boolean want = in[i] && !r[i].isEmpty() && !SKIP.containsKey(v);
             if (want && !(v instanceof AdapterView)) {
                 for (int j = 0; j < n && want; j++) {
                     if (j == i || !in[j] || r[j].isEmpty()) continue;
@@ -156,10 +184,6 @@ final class Rotary {
             noHighlight(stand);
             if (stand.isFocusable() != want) stand.setFocusable(want);
         }
-        // ako je fokus ostao na nečemu što više ne može da se izabere (iza Podešavanja), pušta se
-        View f = act.getCurrentFocus();
-        if (f != null && !f.isFocusable() && f != root) { try { f.clearFocus(); } catch (Throwable ignored) { } }
-        restorePlace();
     }
 
     private int keep = -1;
@@ -180,8 +204,157 @@ final class Rotary {
         t.requestFocusFromTouch();
     }
 
-    /** Naučeni taster točkića. true = iskorišćen. */
-    boolean key(KeyEvent e) { return handle(e, scope.roots(), act.getCurrentFocus(), scope.home()); }
+    /** Taster točkića. true = iskorišćen. */
+    boolean key(KeyEvent e) {
+        if (e.getAction() == KeyEvent.ACTION_UP && e.getKeyCode() == eaten) { eaten = 0; return true; }
+        if (e.getAction() == KeyEvent.ACTION_DOWN && SystemClock.uptimeMillis() - wokeAt < 150) {   // posle dodira prvi pokret samo pokaže gde je okvir
+            wokeAt = -1000;
+            eaten = e.getKeyCode();
+            strela(e);
+            return true;
+        }
+        int[] cols = scope.cols();
+        View f = root.getRootView().findFocus();
+        if (cols == null) return handle(e, scope.roots(), f, scope.home());
+        int code = e.getKeyCode(), dir = side(code);
+        if (dir == 0) return handle(e, scope.roots(), f, false);   // naučen pritisak
+        if (e.getAction() == KeyEvent.ACTION_DOWN && strela(e)) step(dir, column(cols), f);
+        return true;
+    }
+
+    // ───────────────────────── mapa preko celog ekrana ─────────────────────────
+
+    private WeakReference<View> at = new WeakReference<View>(null), homeAt = at;
+    private final Rect atR = new Rect(), homeR = new Rect();
+    private boolean window;
+    private long wokeAt = -1000;
+    private int eaten;
+    private static int touchX = -1, touchY;
+
+    /** Gde je ekran poslednji put dodirnut: točkić odatle nastavlja. */
+    static void touched(float x, float y) { touchX = (int) x; touchY = (int) y; }
+
+    private void step(int dir, List<View> all, View f) {
+        if (all.isEmpty()) return;
+        int i = f == null || f.isInTouchMode() || at.get() == null ? -1 : all.indexOf(f);
+        if (i < 0) { go(place(all)); wokeAt = -1000; return; }
+        int k = i + dir;
+        if (k >= 0 && k < all.size()) go(all.get(k));   // na kraju staje: prelazak na drugi kraj bi bio skok preko ekrana
+    }
+
+    private boolean go(View v) {
+        at = new WeakReference<View>(v);
+        screenRect(v, atR);
+        touchX = -1;
+        return v.requestFocusFromTouch();
+    }
+
+    /** Odakle se nastavlja: poslednji dodir, pa poslednje izabrano (ili ono što mu je najbliže), pa početno dugme. */
+    private View place(List<View> all) {
+        if (touchX >= 0) return nearest(all, new Rect(touchX, touchY, touchX + 1, touchY + 1));
+        View v = at.get();
+        if (v != null && all.contains(v)) return v;
+        if (!atR.isEmpty()) return nearest(all, atR);
+        View s = scope.start();
+        return s != null && all.contains(s) ? s : all.get(0);
+    }
+
+    private static View nearest(List<View> all, Rect to) {
+        View best = null;
+        long min = Long.MAX_VALUE;
+        Rect r = new Rect();
+        for (View v : all) {
+            screenRect(v, r);
+            long dx = Math.max(0, Math.max(r.left - to.right, to.left - r.right)), dy = Math.max(0, Math.max(r.top - to.bottom, to.top - r.bottom));
+            long d = (dx * dx + dy * dy) * 64 + Math.abs(r.centerX() - to.centerX()) + Math.abs(r.centerY() - to.centerY());
+            if (d < min) { min = d; best = v; }
+        }
+        return best;
+    }
+
+    /** Izlazak iz režima dodira: Android bi izabrao prvo dugme od gornjeg levog ugla, a mi nastavljamo gde se stalo. */
+    private void wake() {
+        int[] cols = scope.cols();
+        if (cols == null && (!knob || touchX < 0)) return;
+        List<View> all = cols != null ? column(cols) : order(scope.roots(), scope.home());
+        if (all.isEmpty()) return;
+        wokeAt = SystemClock.uptimeMillis();
+        if (cols != null) go(place(all));
+        else nearest(all, new Rect(touchX, touchY, touchX + 1, touchY + 1)).requestFocus();
+    }
+
+    /**
+     * Izabrano ostaje izabrano. Kad se izabrani element sakrije (auto se skloni u vožnji, GPS oznaka nestane, prozor se
+     * otvori), Android sam izabere prvo dugme na ekranu, pa bi sledeći pokret krenuo sa sasvim druge strane. Zato se
+     * prelazi na najbliže, a kad se prozor zatvori, na dugme koje ga je otvorilo.
+     */
+    private void hold() {
+        int[] cols = scope.cols();
+        if (cols == null) return;
+        boolean win = cols.length == 0;
+        if (win != window) {
+            window = win;
+            if (win) { homeAt = at; homeR.set(atR); } else { at = homeAt; atR.set(homeR); }
+        }
+        View v = at.get();
+        if (!used || atR.isEmpty() || root.isInTouchMode()) return;
+        View f = root.getRootView().findFocus();
+        if (v != null && f == v && v.isFocusable() && v.isShown()) { screenRect(v, atR); return; }
+        List<View> all = column(cols);
+        if (all.isEmpty()) return;
+        if (!go(v != null && all.contains(v) ? v : nearest(all, atR))) atR.setEmpty();
+    }
+
+    /**
+     * Redosled na mapi preko celog ekrana prati ono što se vidi: leva strana odozgo nadole, ceo donji red sleva
+     * nadesno (kilometri, ulje, dugmad na mapi, Apps, CarPlay), desna strana odozdo naviše, pa gornja traka. Ono što
+     * stoji visoko na mapi dolazi uz muziku, jer je do nje. Svaki korak ide na susedno dugme, a red se ne prekida.
+     * U prozoru: red po red.
+     */
+    private List<View> column(int[] cols) {
+        who();   // pojavljivanje i skrivanje bez promene mera ne javlja nov raspored
+        List<View> all = new ArrayList<View>();
+        for (View r : scope.roots()) if (r != null && r.isShown()) focusables(r, all);
+        for (int i = all.size() - 1; i >= 0; i--) if (hidden(all.get(i))) all.remove(i);
+        if (cols.length == 0) return lines(all, true);
+        List<View> left = new ArrayList<View>(), mid = new ArrayList<View>(), right = new ArrayList<View>(), top = new ArrayList<View>(), low = new ArrayList<View>();
+        final Rect r = new Rect();
+        for (View v : all) {
+            int x = screenRect(v, r).centerX(), y = r.centerY();
+            (y < cols[2] ? top : y > cols[3] ? low : x < cols[0] ? left : x >= cols[1] ? right : mid).add(v);
+        }
+        Comparator<View> byX = new Comparator<View>() {
+            public int compare(View a, View b) { int x = screenRect(a, r).centerX(); return x - screenRect(b, r).centerX(); }
+        };
+        Collections.sort(low, byX);
+        Collections.sort(mid, Collections.reverseOrder(byX));
+        List<View> out = new ArrayList<View>();
+        if (cols[4] == 1) out.addAll(mid);
+        out.addAll(lines(left, true));
+        out.addAll(low);
+        out.addAll(lines(right, false));
+        if (cols[4] != 1) out.addAll(mid);
+        out.addAll(lines(top, true));
+        return out;
+    }
+
+    /** Red po red, odozgo nadole ili naviše, u svakom sleva nadesno. */
+    private static List<View> lines(List<View> in, boolean down) {
+        final WeakHashMap<View, Rect> at = new WeakHashMap<View, Rect>();
+        for (View v : in) at.put(v, screenRect(v, new Rect()));
+        List<View> all = new ArrayList<View>(in), out = new ArrayList<View>();
+        Collections.sort(all, new Comparator<View>() { public int compare(View a, View b) { return at.get(a).centerY() - at.get(b).centerY(); } });
+        for (int i = 0; i < all.size(); ) {
+            Rect a = at.get(all.get(i));
+            int end = i + 1;
+            while (end < all.size() && at.get(all.get(end)).centerY() - a.centerY() <= Math.min(a.height(), at.get(all.get(end)).height()) / 2) end++;
+            List<View> line = new ArrayList<View>(all.subList(i, end));
+            Collections.sort(line, new Comparator<View>() { public int compare(View a, View b) { return at.get(a).centerX() - at.get(b).centerX(); } });
+            out.addAll(down ? out.size() : 0, line);
+            i = end;
+        }
+        return out;
+    }
 
     // ───────────────────────── obilazak ─────────────────────────
 
@@ -193,9 +366,71 @@ final class Rotary {
 
     private static long okDown;
 
+    /** Jedinica u W204: točkić stiže kao strelice. */
+    static boolean knob;
+    /** Uz guranje u stranu stigne i taster okretanja iste strane: 38 do 80 ms pre ili 139 do 240 ms posle (izmereno). */
+    private static final long BEFORE_MS = 100, AFTER_MS = 300;
+    private static long turnAt = -1000, pushAt = -1000;
+    private static int turnSide, pushSide;
+    private static WeakReference<View> before = new WeakReference<View>(null);
+
+    private static boolean push(int code) { return code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT; }
+    private static boolean turn(int code) { return code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN; }
+
+    /** 1 napred, -1 nazad, 0 nije taster točkića. */
+    static int side(int code) {
+        if (knob && (push(code) || turn(code))) return code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1;
+        return code <= 0 ? 0 : code == next ? 1 : code == prev ? -1 : 0;
+    }
+
+    /** Da li je ovo nov pokret, ili drugi taster pokreta koji je već izbrojan. */
+    private static boolean strela(KeyEvent e) {
+        int code = e.getKeyCode(), dir = side(code);
+        if (!knob) return true;
+        long t = e.getEventTime() > 0 ? e.getEventTime() : SystemClock.uptimeMillis();
+        if (push(code)) {
+            pushAt = t;
+            pushSide = dir;
+            return !(dir == turnSide && t - turnAt < BEFORE_MS);
+        }
+        if (!turn(code)) return true;
+        if (dir == pushSide && t - pushAt < AFTER_MS) return false;
+        turnAt = t;
+        turnSide = dir;
+        return true;
+    }
+
+    /**
+     * Točkić u W204 van mape preko celog ekrana (Podešavanja, prozori): okretanje ide stavku po stavku, a guranje u
+     * stranu prelazi na ono što je zaista sa te strane (iz menija u stavke i nazad); kad tamo nema ničega, i ono je korak.
+     */
+    private static boolean arrow(KeyEvent e, View[] roots, View focus, boolean rows) {
+        int code = e.getKeyCode(), dir = side(code);
+        if (e.getAction() != KeyEvent.ACTION_DOWN) return !(focus instanceof AbsSeekBar && push(code));
+        boolean fresh = strela(e);
+        if (turn(code)) {
+            if (!fresh) return true;
+            before = new WeakReference<View>(focus);
+            move(roots, focus, dir, rows);
+            return true;
+        }
+        View from = fresh || before.get() == null || !before.get().isShown() ? focus : before.get();   // korak od pratioca se ne računa
+        if (from != null && listOf(from) == null) {
+            if (from instanceof AbsSeekBar) { if (from != focus) from.requestFocus(); return false; }
+            View n = from.focusSearch(dir > 0 ? View.FOCUS_RIGHT : View.FOCUS_LEFT);
+            if (n != null && n != from && (screenRect(n, new Rect()).centerX() - screenRect(from, new Rect()).centerX()) * dir > 0) {
+                n.requestFocusFromTouch();
+                return true;
+            }
+        }
+        if (fresh) move(roots, focus, dir, rows);
+        return true;
+    }
+
     private static boolean handle(KeyEvent e, View[] roots, View focus, boolean rows) {
         int code = e.getKeyCode();
         if (code <= 0) return false;
+        if (knob && (push(code) || turn(code))) return arrow(e, roots, focus, rows);
         boolean isNext = code == next, isPrev = code == prev, isOk = code == ok && !isConfirm(code);
         if (!isNext && !isPrev && !isOk) return false;
         if (isOk) {

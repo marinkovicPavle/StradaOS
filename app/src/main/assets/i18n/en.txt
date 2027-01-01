@@ -2472,6 +2472,8 @@ Aprender la perilla	Learn the knob
 Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla	Turn and press the car's knob or the steering wheel arrows to pick each home button without touching the screen
 Aprendida ✓	Learned ✓
 Sin aprender	Not learned
+En este carro la perilla ya funciona sin aprenderla: gírala o empújala para moverte y presiónala para abrir	In this car the knob already works without learning: turn or push it to move, press it to open
+No hace falta ✓	Not needed ✓
 Olvidar la perilla	Forget the knob
 Las flechas vuelven a moverse como siempre	The arrow keys move as usual again
 Gira la perilla un paso a la derecha	Turn the knob one step to the right

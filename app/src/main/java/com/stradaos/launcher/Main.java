@@ -251,8 +251,11 @@ public class Main extends Activity {
         setContentView(root);
         // točkić i tasteri: svako dugme posebno i okvir oko izabranog (vidi Rotary)
         Rotary.load(prefs);
+        Rotary.knob = Wwc2.hasCar(this);
         rotary = new Rotary(this, root, new Rotary.Scope() {
             public View[] roots() { return focusRoots(); }
+            public int[] cols() { return home() ? fmCols() : null; }
+            public View start() { return fmApps; }
             public boolean home() {
                 return settingsView == null && drawer == null && (vpanel == null || !vpanel.isOpen()) && (ppanel == null || !ppanel.isOpen());
             }
@@ -646,7 +649,7 @@ public class Main extends Activity {
             if (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL) { idleSwallow = false; idleReset(); }
             return true;
         }
-        if (e.getAction() == MotionEvent.ACTION_DOWN) idleReset();
+        if (e.getAction() == MotionEvent.ACTION_DOWN) { idleReset(); Rotary.touched(e.getX(), e.getY()); }
         if (fmTouch(e)) return true;
         if (SDK >= 29 && e.getAction() == MotionEvent.ACTION_DOWN) winStill(e);
         if (hlWin != null && e.getAction() == MotionEvent.ACTION_UP) hlWin.onTouchUp();
@@ -683,8 +686,19 @@ public class Main extends Activity {
         if (vpanel != null && vpanel.isOpen()) return new View[]{vpanel};
         if (ppanel != null && ppanel.isOpen()) return new View[]{ppanel};
         if (idleView != null || darkView != null) return new View[0];
-        if (fmPop != null) return new View[]{fmPop};
+        // uz prozor i dugme koje ga je otvorilo: na njemu piše „Close", pa se zatvara i točkićem
+        if (fmPop != null) return fmPopKind == FM_APPS ? new View[]{fmPop, fmApps} : fmPopKind == FM_QUICK ? new View[]{fmPill, fmPop} : new View[]{fmPop};
         return new View[]{board, vhandle};
+    }
+
+    /** Za točkić na mapi preko celog ekrana: gde su strane, gornja traka i donji red (vidi {@link Rotary}). */
+    private int[] fmCols() {
+        if (!fullMap || board == null || idleView != null || darkView != null) return null;
+        if (fmPop != null) return new int[0];
+        float all = 1024 + ex, music = FM_PAD + FM_AUD, car = FM_X + Math.max(FM_W + FM_GRIP, fmTrip == null ? 0 : fmTrip.getWidth() / s);
+        board.getLocationInWindow(fmLoc);
+        return new int[]{fmLoc[0] + (int) ((playerLeft ? music : car) * s), fmLoc[0] + (int) ((all - (playerLeft ? car : music)) * s),
+            fmLoc[1] + (int) (55 * s), fmLoc[1] + (int) ((boardH - 15 - FM_BTN) * s), playerLeft ? 1 : 0};
     }
 
     /**
@@ -5666,7 +5680,7 @@ public class Main extends Activity {
     private LinearLayout fmPill;
     private ImageView fmPillIc, fmAppsIc;
     private TextView fmAppsTv, fmCpTv, fmTodayTv, fmTodaySub;
-    private View fmToday;
+    private View fmToday, fmTrip;
     private int fmPopKind;
     private float fmOpen = 1;
     private boolean fmReopen, fmSwallow, fmDown;
@@ -5700,7 +5714,7 @@ public class Main extends Activity {
     private void fmClear() {
         if (fmAnim != null) { fmAnim.cancel(); fmAnim = null; }
         fmBlur = null; fmRing = null; fmCar = fmTab = fmPop = fmApps = fmCp = null; fmPill = null; fmPillIc = fmAppsIc = null;
-        fmAppsTv = fmCpTv = fmTodayTv = fmTodaySub = null; fmToday = null;
+        fmAppsTv = fmCpTv = fmTodayTv = fmTodaySub = null; fmToday = fmTrip = null;
         fmPopKind = 0;
         fmSwallow = false;
         fmHits.clear();
@@ -5726,7 +5740,7 @@ public class Main extends Activity {
         buildAudioCard();
         View aud = showPlayer ? board.getChildAt(n) : null;
         if (aud != null) { fmLift(aud, 8); fmHits.add(aud); }
-        View trip = buildTripFull();
+        View trip = fmTrip = buildTripFull();
         buildAppsFull();
         fmPlace(fmCar != null && fmAuto.shown ? 1 : 0);
         if (liveMap != null) liveMap.setFloating(mapTagBox, navHud, followBtn, fmNavBtn, fmCar != null ? fmCar.getChildAt(1) : null, fmTab, trip, aud, fmApps, fmCp);
@@ -5775,6 +5789,7 @@ public class Main extends Activity {
         greetTv.setGravity(Gravity.CENTER_VERTICAL);
         greetTv.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { openSettings(); } });
         right.addView(greetTv, new LinearLayout.LayoutParams(-2, (int) (45 * s)));
+        Rotary.skip(greetTv);   // otvara isto što i zupčanik odmah pored
         obdHide.add(greetTv);
         place(board, right, mapW - 72.5f - 860, 6.25f, 860, 45);
         obdBarAttach(board, new View[]{row}, right, Float.NaN, 12.5f, 32, false);
@@ -5851,13 +5866,7 @@ public class Main extends Activity {
 
     // ── kartica auta ──
 
-    private GradientDrawable fmSide(int color, boolean right) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        float r = 16 * s;
-        g.setCornerRadii(right ? new float[]{0, 0, r, r, r, r, 0, 0} : new float[]{r, r, 0, 0, 0, 0, r, r});
-        return g;
-    }
+    private GradientDrawable fmSide(int color, boolean right, float under) { return new FullMap.Side(color, 16 * s, right, under * s); }
 
     private void buildCarFull() {
         fmCar = null;
@@ -5867,7 +5876,7 @@ public class Main extends Activity {
         FrameLayout f = new FrameLayout(this);
         f.setClipChildren(false);
         FrameLayout grip = new FrameLayout(this);
-        grip.setBackground(fmSide(CARD, !playerLeft));
+        grip.setBackground(fmSide(CARD, !playerLeft, 8));
         fmLift(grip, 5);
         FrameLayout.LayoutParams gl = new FrameLayout.LayoutParams((int) (28 * s), (int) (28 * s));
         gl.gravity = Gravity.CENTER;
@@ -5886,6 +5895,8 @@ public class Main extends Activity {
         place(board, f, fx(FM_X, FM_W + FM_GRIP), rowY, FM_W + FM_GRIP, cardH);
 
         carPicture(card, 16, 58, FM_W - 32, cardH - 58 - 18);
+        Rotary.skip(card);
+        if (turnCar != null) Rotary.skip(turnCar);   // auto se okreće prstom, a pritisak na njega ne radi ništa
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         carTv = tv(prefs.getString("car_name", "Mi vehículo"), 22.5f, TEXT, true);
@@ -5908,7 +5919,7 @@ public class Main extends Activity {
         }
 
         fmTab = new FrameLayout(this);
-        fmTab.setBackground(fmSide(CARD, !playerLeft));
+        fmTab.setBackground(fmSide(CARD, !playerLeft, 0));
         fmLift(fmTab, 8);
         LinearLayout in = new LinearLayout(this);
         in.setOrientation(LinearLayout.VERTICAL);
@@ -5986,6 +5997,15 @@ public class Main extends Activity {
         return f;
     }
 
+    /** Deo koji se dodiruje ceo: polje u njemu je i ono što se oboji i ono što točkić uokviri. */
+    private FrameLayout fmField(LinearLayout row, float w) {
+        FrameLayout in = new FullMap.Field(this, s);
+        FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(-1, -1);
+        il.setMargins((int) (3 * s), (int) (7.5f * s), (int) (3 * s), (int) (7.5f * s));
+        fmPart(row, w).addView(in, il);
+        return in;
+    }
+
     private LinearLayout fmNumber(TextView n, String unit, float size, float gap) {
         LinearLayout l = new LinearLayout(this);
         l.setBaselineAligned(true);
@@ -6024,6 +6044,7 @@ public class Main extends Activity {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackground(round(CARD, 20));
         row.setClickable(true);
+        Rotary.skip(row);
         // brzina se pravi i kad je sakrivena: ostatak aplikacije računa na ova polja
         speedTv = tv("0", 60, TEXT, true);
         gpsTv = tv("GPS", 11, MUTED, false);
@@ -6042,11 +6063,7 @@ public class Main extends Activity {
         }
         if (carSpeed || prefs.getBoolean("road_limit", true)) fmSign(row);
         if (Wwc2.hasCar(this)) {
-            FrameLayout f = fmPart(row, 135);
-            FrameLayout in = new FrameLayout(this);
-            FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(-1, -1);
-            il.setMargins((int) (3 * s), (int) (7.5f * s), (int) (3 * s), (int) (7.5f * s));
-            f.addView(in, il);
+            FrameLayout in = fmField(row, 135);
             fmMid(in, tv("Hoy", 15.5f, SOFT, true), 16, 15);
             fmTodayTv = tv("", 31, TEXT, true);
             fmMid(in, fmNumber(fmTodayTv, unit(), 18.5f, 5), 16, 53);
@@ -6057,7 +6074,7 @@ public class Main extends Activity {
         }
         oilValTv = null; oilBar = null; oilBarBg = null; oilLblTv = null; oilIc = null;
         if (oilHome) {
-            FrameLayout f = fmPart(row, 115);
+            FrameLayout f = fmField(row, 115);
             fmRing = new FullMap.Ring(this, 7.5f * s, mix(CARD, TEXT, LIGHT ? 0.12f : 0.18f));
             oilIc = icon("water_drop", 26);
             FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams((int) (26 * s), (int) (26 * s));
@@ -6065,12 +6082,12 @@ public class Main extends Activity {
             fmRing.addView(oilIc, ol);
             FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams((int) (60 * s), (int) (60 * s));
             rl.gravity = Gravity.CENTER_HORIZONTAL;
-            rl.topMargin = (int) (16 * s);
+            rl.topMargin = (int) (8.5f * s);
             f.addView(fmRing, rl);
             oilLblTv = tv("", 11, MUTED, false);   // naziv se ne vidi, ali ga čita čitač ekrana (fmService)
             oilValTv = tv("", 17, TEXT, true);
             oilValTv.setGravity(Gravity.CENTER);
-            place(f, oilValTv, 0, 87.5f, 115 * Math.max(1, FONT), 22);
+            place(f, oilValTv, 0, 80, 115 * Math.max(1, FONT) - 6, 22);
             f.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { badgeMenu(); } });
             updateOilBadge();
         }
@@ -6250,6 +6267,7 @@ public class Main extends Activity {
         fmPop = null;
         fmPopKind = 0;
         fmPaint();
+        f.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);   // dok bledi, točkić ga više ne bira
         f.animate().cancel();
         if (anim && front) f.animate().alpha(0).setDuration(120).withEndAction(new Runnable() { public void run() { fmDrop(f); } });
         else fmDrop(f);
@@ -22449,8 +22467,9 @@ public class Main extends Activity {
         }});
         // točkić u kolima (W204 sa COMAND-om): nauči njegove tastere da se početni ekran obilazi bez dodira
         LinearLayout kn = section(body, "Perilla y teclas del carro");
-        row(kn, "Aprender la perilla", "Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla",
-            Rotary.learned() ? "Aprendida ✓" : "Sin aprender", new Runnable() { public void run() { learnKnob(); } });
+        row(kn, "Aprender la perilla", Rotary.knob ? "En este carro la perilla ya funciona sin aprenderla: gírala o empújala para moverte y presiónala para abrir"
+                : "Gira y presiona la perilla o las flechas del volante: así eliges cada botón del inicio sin tocar la pantalla",
+            Rotary.knob ? "No hace falta ✓" : Rotary.learned() ? "Aprendida ✓" : "Sin aprender", new Runnable() { public void run() { learnKnob(); } });
         if (Rotary.learned()) {
             row(kn, "Olvidar la perilla", "Las flechas vuelven a moverse como siempre", null, new Runnable() { public void run() {
                 prefs.edit().remove(Rotary.P_NEXT).remove(Rotary.P_PREV).remove(Rotary.P_OK).apply();

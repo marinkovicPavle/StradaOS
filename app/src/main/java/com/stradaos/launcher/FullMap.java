@@ -181,6 +181,40 @@ final class FullMap {
 
     // ── ulje ──
 
+    /** Deo kartice koji se dodiruje ceo (kilometri danas, ulje): okvir točkića je ivica polja koje se oboji kad je otvoren. */
+    static final class Field extends FrameLayout implements FocusRing.Shaped {
+        private final float s;
+
+        Field(Context c, float s) { super(c); this.s = s; }
+
+        @Override public float focusShape(RectF box) {
+            float in = 5.5f * s;   // FocusRing širi okvir za razmak i liniju: ovako legne tačno na ivicu polja
+            box.inset(in, in);
+            return 14 * s - in;
+        }
+    }
+
+    /** Ručica uz ivicu: zaobljena samo sa spoljne strane; `under` je deo koji je zaklonjen karticom. */
+    static final class Side extends GradientDrawable implements FocusRing.Shaped, FocusRing.Flat {
+        private final float r, under;
+        private final boolean right;
+
+        Side(int color, float r, boolean right, float under) {
+            this.r = r;
+            this.right = right;
+            this.under = under;
+            setColor(color);
+            setCornerRadii(right ? new float[]{0, 0, r, r, r, r, 0, 0} : new float[]{r, r, 0, 0, 0, 0, r, r});
+        }
+
+        @Override public float focusShape(RectF box) {
+            if (right) box.left += under; else box.right -= under;
+            return r;
+        }
+
+        @Override public int flatSide() { return right ? -1 : 1; }
+    }
+
     /** Prsten koji se prazni: koliko je od intervala ostalo do zamene. U sredini stoji ikona. */
     static final class Ring extends FrameLayout {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
