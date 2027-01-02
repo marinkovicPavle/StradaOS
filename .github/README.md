@@ -7,17 +7,17 @@ Izmenjena verzija launchera [StradaOS](https://github.com/lordnordic-debug/Strad
 <img src="../docs/w204/sr/pocetni.webp" alt="Početni ekran: mapa preko celog ekrana, 3D auto, brzina, znak za ograničenje, kilometri i muzika" width="100%">
 
 > [!NOTE]
-> Ovo **nije zvanični StradaOS**. Original pravi [lordnordic-debug](https://github.com/lordnordic-debug/StradaOS) sa saradnicima i za svaki drugi ekran treba uzeti njihovu verziju sa [stradaos.org](https://stradaos.org/). Ovde su izmene za jedan auto, rađene od novembra 2026. na osnovi originala **2.62.0**.
+> Ovo **nije zvanični StradaOS**. Original pravi [lordnordic-debug](https://github.com/lordnordic-debug/StradaOS) sa saradnicima i za svaki drugi ekran treba uzeti njihovu verziju sa [stradaos.org](https://stradaos.org/). Ovde su izmene za jedan auto, rađene od novembra 2026. na osnovi originala **2.63.0**.
 
 ## Pre i posle
 
 Isti ekran (1280×480), isto mesto na mapi i ista pesma.
 
-| Original 2.62.0 | Ova verzija |
+| Original 2.63.0 | Ova verzija |
 |---|---|
 | <img src="../docs/w204/original.webp" alt="Početni ekran originala: kartica vozila, mapa u sredini i traka sa aplikacijama"> | <img src="../docs/w204/sr/pocetni.webp" alt="Početni ekran ove verzije: mapa preko celog ekrana"> |
 
-Ceo spisak promena u kodu: [poređenje sa originalom 2.62.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/a66e1c7471afe65a94ac3285196d920224bd661a...main).
+Ceo spisak promena u kodu: [poređenje sa originalom 2.63.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
 
 ## Šta je promenjeno
 
@@ -73,7 +73,7 @@ Ceo spisak promena u kodu: [poređenje sa originalom 2.62.0](https://github.com/
 
 ### Šta je iz originala
 
-Sve ostalo: navigacija i mape bez interneta, teme, OBD-II, StradaOS Link, podsetnici za održavanje, rezervna kopija i ostalih 14 jezika. Opis je u [README-u originala](../README.en.md) (na engleskom). Podaci i dozvole su opisani u [PRIVACY.md](../PRIVACY.md) (na španskom).
+Sve ostalo: navigacija i mape bez interneta, teme, OBD-II, StradaOS Link, podsetnici za održavanje, rezervna kopija i ostalih 14 jezika. Opis je u [README-u originala](../README.en.md) (na engleskom). Slanje izveštaja autorima originala je ovde ugašeno, da im ne stižu greške iz ove verzije. Podaci i dozvole su opisani u [PRIVACY.md](../PRIVACY.md) (na španskom).
 
 ## Za koju jedinicu
 
@@ -86,7 +86,7 @@ Sve ostalo: navigacija i mape bez interneta, teme, OBD-II, StradaOS Link, podset
 
 Vrata, klima, kilometri, spoljna temperatura i pesma sa telefona rade samo na wwc2 jedinicama. Mapa preko celog ekrana, 3D auto, točkić i srpski ne zavise od toga, ali su probani samo na ovoj.
 
-**Provereno u kolima (1. januar 2027):** verzija na osnovi 2.59 sa novim početnim ekranom. Osnova 2.62, znak za ograničenje i poslednja ispravka točkića za sada su provereni samo testovima na računaru.
+**Provereno u kolima (1. januar 2027):** verzija na osnovi 2.59 sa novim početnim ekranom. Osnova 2.63, znak za ograničenje i poslednja ispravka točkića za sada su provereni samo testovima na računaru.
 
 ## Instalacija
 

@@ -7,17 +7,17 @@ A modified version of the [StradaOS](https://github.com/lordnordic-debug/StradaO
 <img src="../docs/w204/en/pocetni.webp" alt="Home screen: full-screen map, 3D car, speed, speed limit sign, distance and music" width="100%">
 
 > [!NOTE]
-> This is **not the official StradaOS**. The original is made by [lordnordic-debug](https://github.com/lordnordic-debug/StradaOS) and contributors, and for any other screen you should get their version from [stradaos.org](https://stradaos.org/). The changes here are for one car, made since November 2026 on top of the original **2.62.0**.
+> This is **not the official StradaOS**. The original is made by [lordnordic-debug](https://github.com/lordnordic-debug/StradaOS) and contributors, and for any other screen you should get their version from [stradaos.org](https://stradaos.org/). The changes here are for one car, made since November 2026 on top of the original **2.63.0**.
 
 ## Before and after
 
 Same screen (1280×480), same spot on the map, same song.
 
-| Original 2.62.0 | This version |
+| Original 2.63.0 | This version |
 |---|---|
 | <img src="../docs/w204/original.webp" alt="Original home screen: vehicle card, map in the middle and an app bar"> | <img src="../docs/w204/en/pocetni.webp" alt="This version's home screen: full-screen map"> |
 
-Every change in the code: [comparison with the original 2.62.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/a66e1c7471afe65a94ac3285196d920224bd661a...main).
+Every change in the code: [comparison with the original 2.63.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
 
 ## What was changed
 
@@ -73,7 +73,7 @@ Every change in the code: [comparison with the original 2.62.0](https://github.c
 
 ### What comes from the original
 
-Everything else: navigation and offline maps, themes, OBD-II, StradaOS Link, maintenance reminders, backup and the other 14 languages. See the [original README](../README.en.md). Data and permissions are described in [PRIVACY.md](../PRIVACY.md) (in Spanish).
+Everything else: navigation and offline maps, themes, OBD-II, StradaOS Link, maintenance reminders, backup and the other 14 languages. See the [original README](../README.en.md). Sending reports to the original's authors is turned off here, so they don't get errors from this version. Data and permissions are described in [PRIVACY.md](../PRIVACY.md) (in Spanish).
 
 ## Which unit it is for
 
@@ -86,7 +86,7 @@ Everything else: navigation and offline maps, themes, OBD-II, StradaOS Link, mai
 
 Doors, climate, distance, outside temperature and the song from the phone work only on wwc2 units. The full-screen map, the 3D car, the knob and Serbian don't depend on that, but they have only been tried on this one.
 
-**Tested in the car (January 1, 2027):** the version based on 2.59, with the new home screen. The 2.62 base, the speed limit sign and the latest knob fix have so far only been checked with tests on a computer.
+**Tested in the car (January 1, 2027):** the version based on 2.59, with the new home screen. The 2.63 base, the speed limit sign and the latest knob fix have so far only been checked with tests on a computer.
 
 ## Install
 
