@@ -6235,7 +6235,10 @@ public class Main extends Activity {
             fmTab.setVisibility(tab > 0 ? View.VISIBLE : View.INVISIBLE);
         }
         if (liveMap != null) {
-            float near = (165 + 250 * k) * s, far = (mapW - fmRight()) * s;
+            float far = (mapW - fmRight()) * s, low = 165 * s;
+            // sa XXL i 3XL je kartica brzine šira od pola mape: strelica se tada pomeri uz nju, da je ne pokrije
+            if (fmTrip != null && fmTrip.getWidth() > 0) low = Math.max(low, 2 * (FM_X * s + fmTrip.getWidth() + 38 * s) - fmRight() * s);
+            float near = Math.max(low, low + (415 * s - low) * k);
             liveMap.setPads(playerLeft ? far : near, playerLeft ? near : far, 0);
         }
         float shift = (1 - k) * (fx((70 + fmRight()) / 2, 0) - fmMidX()) * s;
@@ -6369,6 +6372,7 @@ public class Main extends Activity {
         final View tag = mapTagBox;
         if (tag != null) row.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {   // krupna slova šire karticu: GPS oznaka se pomera
             public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l != or - ol) tag.post(new Runnable() { public void run() { if (fullMap && fmTrip != null) fmPlace(fmOpen); } });
                 final int m = (int) (Math.max(FM_W * s, r - l) + (FM_X + 15) * s);
                 final FrameLayout.LayoutParams tp = (FrameLayout.LayoutParams) tag.getLayoutParams();
                 if ((playerLeft ? tp.rightMargin : tp.leftMargin) == m) return;
