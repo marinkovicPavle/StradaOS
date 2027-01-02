@@ -2902,3 +2902,54 @@ Recorrido agregado: {}	Ruta je dodata: {}
 Leyendo el archivo…	Čitam fajl…
 ¿Quitar este recorrido?	Ukloniti ovu rutu?
 Espera a que el mapa encuentre tu ubicación	Sačekaj da mapa nađe gde si
+Gigante	Gigantsko
+Ubicación por internet · aproximada	Lokacija sa interneta · približno
+Sin GPS	Nema GPS-a
+¿Dónde quieres ver la ruta?	Gde želiš da vidiš rutu?
+En el mapa de StradaOS la ruta sale aquí mismo. En otra app se abre Google Maps, Waze u otra.\n\nLo puedes cambiar después en Ajustes → Mapa y clima.	Na StradaOS mapi se ruta vidi baš ovde. Druga aplikacija otvara Google Maps, Waze ili sličnu.\n\nKasnije možeš da promeniš u Podešavanja → Mapa i vreme.
+En otra app	U drugoj aplikaciji
+¿Qué no funciona?	Šta ne radi?
+La música no aparece o los botones no responden	Muzika se ne vidi ili dugmad ne reaguju
+El mapa o la velocidad no funcionan	Mapa ili brzina ne rade
+Otra cosa	Nešto drugo
+StradaOS puede leer la canción de tus apps	StradaOS može da pročita pesmu iz tvojih aplikacija
+StradaOS no tiene permiso para leer la canción. Toca para activarlo	StradaOS nema dozvolu da pročita pesmu. Dodirni da je uključiš
+Hay música sonando	Muzika svira
+No se detecta música. Pon una canción, cámbiala una vez y vuelve aquí	Muzika nije prepoznata. Pusti pesmu, promeni je jednom i vrati se ovde
+La fuente del reproductor está en automática	Izvor za plejer je na automatskom
+El reproductor está fijo en una sola app. Toca para ponerlo en automático	Plejer je vezan za samo jednu aplikaciju. Dodirni da ga vratiš na automatski
+StradaOS tiene permiso de ubicación	StradaOS ima dozvolu za lokaciju
+Falta el permiso de ubicación. Toca para darlo	Nedostaje dozvola za lokaciju. Dodirni da je daš
+La ubicación de la pantalla está encendida	Lokacija na jedinici je uključena
+La ubicación de la pantalla está apagada. Toca para encenderla	Lokacija na jedinici je isključena. Dodirni da je uključiš
+La ubicación por internet está encendida	Lokacija sa interneta je uključena
+La ubicación por internet está apagada. Toca y elige «Alta precisión», si tu pantalla la tiene	Lokacija sa interneta je isključena. Dodirni i izaberi „Visoka preciznost", ako je tvoja jedinica ima
+El GPS de la pantalla funciona	GPS na jedinici radi
+El GPS todavía no da señal. Saca el carro a cielo abierto 5 minutos; si sigue igual, revisa la antena GPS	GPS još nema signal. Izvezi kola pod otvoreno nebo na 5 minuta; ako ostane isto, proveri GPS antenu
+El mapa en vivo está encendido	Mapa uživo je uključena
+El mapa en vivo está apagado. Toca para abrir sus ajustes	Mapa uživo je isključena. Dodirni da otvoriš njena podešavanja
+Revisa esto primero	Prvo proveri ovo
+Sigue sin funcionar	I dalje ne radi
+Ya funciona	Sada radi
+Enviar el reporte desde tu celular	Pošalji izveštaj sa telefona
+Guarda el archivo con «Exportar la app de Bluetooth de fábrica», toma fotos del Diagnóstico del reproductor y súbelos en esta página:	Sačuvaj fajl preko „Izvezi fabričku Bluetooth aplikaciju", slikaj Dijagnostiku plejera i pošalji ih na ovoj stranici:
+Toma fotos del diagnóstico y súbelas en esta página:	Slikaj dijagnostiku i pošalji slike na ovoj stranici:
+Se envía al equipo de StradaOS: el diagnóstico, el modelo de tu pantalla y lo que escribas aquí. No se envía tu ubicación, tus contactos ni nada de tu celular.	Šalje se StradaOS timu: dijagnostika, model tvoje jedinice i ono što ovde napišeš. Ne šalju se tvoja lokacija, kontakti ni bilo šta sa telefona.
+También las apps de fábrica de Bluetooth, música y radio, para aprender a leerlas	Šalju se i fabričke aplikacije za Bluetooth, muziku i radio, da bi se naučilo kako da se čitaju
+¿Qué pasa? Marca y modelo del carro o la pantalla	Šta se dešava? Marka i model kola ili jedinice
+Tu correo o usuario, para responderte (opcional)	Tvoj imejl ili korisničko ime, za odgovor (nije obavezno)
+Enviar reporte	Pošalji izveštaj
+Enviar	Pošalji
+Enviando… no apagues la pantalla	Slanje… ne gasi jedinicu
+Enviando…	Slanje…
+Ya enviaste varios reportes hoy. Inténtalo mañana	Već si danas poslao više izveštaja. Pokušaj sutra
+No se pudo enviar. Revisa el internet de la pantalla	Slanje nije uspelo. Proveri internet na jedinici
+¡Gracias! Reporte enviado	Hvala! Izveštaj je poslat
+Tu número de reporte es	Broj tvog izveštaja je
+Consulta la respuesta en stradaos.org/reporte con ese número.	Odgovor potraži na stradaos.org/reporte sa tim brojem.
+El archivo no alcanzó a subir, pero el diagnóstico sí llegó.	Fajl nije stigao da se pošalje, ali dijagnostika jeste.
+¿No aparece la música?	Muzika se ne vidi?
+Revisa qué falta y, si sigue igual, envía el reporte	Proveri šta nedostaje i, ako ostane isto, pošalji izveštaj
+¿El mapa o la velocidad no funcionan?	Mapa ili brzina ne rade?
+Ayuda y reportes	Pomoć i izveštaji
+Revisa qué falta	Proveri šta nedostaje
