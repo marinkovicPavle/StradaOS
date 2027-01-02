@@ -17,7 +17,7 @@ Same screen (1280×480), same spot on the map, same song.
 |---|---|
 | <img src="../docs/w204/original.webp" alt="Original home screen: vehicle card, map in the middle and an app bar"> | <img src="../docs/w204/en/pocetni.webp" alt="This version's home screen: full-screen map"> |
 
-Every change in the code: [comparison with the original 2.63.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
+Every change in the code: [comparison with the original 2.63.0](https://github.com/marinkovicPavle/StradaOS/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
 
 ## What was changed
 
@@ -90,11 +90,11 @@ Doors, climate, distance, outside temperature and the song from the phone work o
 
 ## Install
 
-The ready-made APK in [releases](https://github.com/marinkovicPavle/StradaOS-W204/releases) is from December 23, 2026 and **does not have the new home screen**. To get what the pictures show, build your own. You need JDK 17 and Android SDK 35:
+The ready-made APK in [releases](https://github.com/marinkovicPavle/StradaOS/releases) is from December 23, 2026 and **does not have the new home screen**. To get what the pictures show, build your own. You need JDK 17 and Android SDK 35:
 
 ```bash
-git clone https://github.com/marinkovicPavle/StradaOS-W204.git
-cd StradaOS-W204
+git clone https://github.com/marinkovicPavle/StradaOS.git
+cd StradaOS
 ./gradlew assembleDebug
 ```
 
@@ -112,8 +112,8 @@ The app still tells you when a new version of the original comes out. This versi
 
 | Branch | What is in it |
 |---|---|
-| [`main`](https://github.com/marinkovicPavle/StradaOS-W204/tree/main) | this version |
-| [`original`](https://github.com/marinkovicPavle/StradaOS-W204/tree/original) | the untouched original 2.55.1, where merging started |
+| [`main`](https://github.com/marinkovicPavle/StradaOS/tree/main) | this version |
+| [`original`](https://github.com/marinkovicPavle/StradaOS/tree/original) | the untouched original 2.55.1, where merging started |
 
 Commit messages and code comments for the changes are in Serbian; the original's are in Spanish.
 

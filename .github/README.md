@@ -17,7 +17,7 @@ Isti ekran (1280×480), isto mesto na mapi i ista pesma.
 |---|---|
 | <img src="../docs/w204/original.webp" alt="Početni ekran originala: kartica vozila, mapa u sredini i traka sa aplikacijama"> | <img src="../docs/w204/sr/pocetni.webp" alt="Početni ekran ove verzije: mapa preko celog ekrana"> |
 
-Ceo spisak promena u kodu: [poređenje sa originalom 2.63.0](https://github.com/marinkovicPavle/StradaOS-W204/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
+Ceo spisak promena u kodu: [poređenje sa originalom 2.63.0](https://github.com/marinkovicPavle/StradaOS/compare/9a87d2a3223c91c01153055e43c95c05a01a9613...main).
 
 ## Šta je promenjeno
 
@@ -90,11 +90,11 @@ Vrata, klima, kilometri, spoljna temperatura i pesma sa telefona rade samo na ww
 
 ## Instalacija
 
-Gotov APK u [izdanjima](https://github.com/marinkovicPavle/StradaOS-W204/releases) je od 23. decembra 2026. i **nema novi početni ekran**. Za ono što je na slikama napravi svoj APK. Treba ti JDK 17 i Android SDK 35:
+Gotov APK u [izdanjima](https://github.com/marinkovicPavle/StradaOS/releases) je od 23. decembra 2026. i **nema novi početni ekran**. Za ono što je na slikama napravi svoj APK. Treba ti JDK 17 i Android SDK 35:
 
 ```bash
-git clone https://github.com/marinkovicPavle/StradaOS-W204.git
-cd StradaOS-W204
+git clone https://github.com/marinkovicPavle/StradaOS.git
+cd StradaOS
 ./gradlew assembleDebug
 ```
 
@@ -112,8 +112,8 @@ Aplikacija i dalje javlja kad izađe nova verzija originala. Ova verzija se ne a
 
 | Grana | Sadržaj |
 |---|---|
-| [`main`](https://github.com/marinkovicPavle/StradaOS-W204/tree/main) | ova verzija |
-| [`original`](https://github.com/marinkovicPavle/StradaOS-W204/tree/original) | čist original 2.55.1, od kog je spajanje počelo |
+| [`main`](https://github.com/marinkovicPavle/StradaOS/tree/main) | ova verzija |
+| [`original`](https://github.com/marinkovicPavle/StradaOS/tree/original) | čist original 2.55.1, od kog je spajanje počelo |
 
 ## Licenca i zasluge
 
